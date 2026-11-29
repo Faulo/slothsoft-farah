@@ -24,6 +24,9 @@ final class StreamingHttpTest extends TestCase {
                 'http' => ['timeout' => 3]
             ]));
             $this->assertIsResource($client);
+            $responseHeaders = array_map('strtolower', $http_response_header);
+            $this->assertContains('x-content-type-options: nosniff', $responseHeaders);
+            $this->assertContains('x-accel-buffering: no', $responseHeaders);
             stream_set_timeout($client, 3);
             $prefix = $query === '?unbuffered=1' ? '' : 'prefix:';
             $firstLine = $prefix . 'event:start';
@@ -44,7 +47,6 @@ final class StreamingHttpTest extends TestCase {
             $this->assertFileExists($gate . '/completed');
             $this->assertBufferStackPreserved($gate);
             $this->assertStringContainsString('text/plain', implode('\n', $http_response_header));
-            $this->assertStringContainsString('X-Accel-Buffering: no', implode('\n', $http_response_header));
         } finally {
             touch($gate . '/next');
             touch($gate . '/finish');
@@ -78,7 +80,7 @@ final class StreamingHttpTest extends TestCase {
                 'http' => ['timeout' => 3]
             ]));
             $this->assertSame("PREFIX:EVENT:START\nDATA:\n\nEVENT:NEXT\nDATA:SECOND\n\n", $body);
-            $this->assertStringNotContainsString('X-Accel-Buffering', implode('\n', $http_response_header));
+            $this->assertContains('x-accel-buffering: yes', array_map('strtolower', $http_response_header));
             $this->assertFileExists($gate . '/completed');
             $this->assertBufferStackPreserved($gate);
         } finally {

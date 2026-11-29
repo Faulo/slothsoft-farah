@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Http;
 
-use Psr\Http\Message\StreamInterface;
 use RuntimeException;
 use Slothsoft\Core\IO\HTTPFile;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
@@ -45,19 +44,15 @@ class MessageFactoryTest extends AbstractTestCase {
         }
     }
     
-    public function testNonBufferableResponseRetainsMarkerThroughPsr7Clones(): void {
-        $response = MessageFactory::createServerResponse(200, ['Content-Type' => 'application/octet-stream'], MessageFactory::createStreamFromContents('small'), false);
-        $this->assertInstanceOf(StreamingResponse::class, $response->withHeader('Example', 'value')->withStatus(201));
-        $this->assertSame('no', $response->getHeaderLine('X-Accel-Buffering'));
+    public function testTypedResponseUsesOnlyCallerHeaders(): void {
+        $response = MessageFactory::createServerResponse(200, ['Content-Type' => 'application/octet-stream'], MessageFactory::createStreamFromContents('small'));
+        $this->assertSame(['Content-Type' => ['application/octet-stream']], $response->getHeaders());
         $this->assertSame(5, $response->getBody()->getSize());
     }
     
-    public function testSseMediaTypeAndUnknownLengthDoNotImplyStreaming(): void {
-        $body = $this->createMock(StreamInterface::class);
-        $body->method('getSize')->willReturn(null);
-        $response = MessageFactory::createServerResponse(200, ['Content-Type' => 'text/event-stream'], $body);
-        $this->assertNotInstanceOf(StreamingResponse::class, $response);
-        $this->assertFalse($response->hasHeader('X-Accel-Buffering'));
+    public function testResponsePreservesExplicitHeaders(): void {
+        $headers = ['Content-Type' => ['text/event-stream'], 'X-Accel-Buffering' => ['no'], 'X-Content-Type-Options' => ['nosniff']];
+        $this->assertSame($headers, MessageFactory::createServerResponse(200, $headers)->getHeaders());
     }
     
     public function testCreateServerRequest(): void {

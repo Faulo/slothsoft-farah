@@ -47,7 +47,7 @@ final class SendBodyStrategyTest extends TestCase {
      */
     public function testAlternateDestinationDoesNotChangeOutputBuffers(): void {
         $file = temp_file(__CLASS__);
-        $response = MessageFactory::createServerResponse(200, [], MessageFactory::createStreamFromContents('body'), false);
+        $response = MessageFactory::createServerResponse(200, ['X-Accel-Buffering' => 'no'], MessageFactory::createStreamFromContents('body'));
         ob_start();
         try {
             echo 'prefix:';
@@ -64,21 +64,22 @@ final class SendBodyStrategyTest extends TestCase {
     /**
      * @dataProvider bufferabilityProvider
      * @runInSeparateProcess
+     * @param array<string, string> $headers
      */
-    public function testDestinationSeesStreamingChunksBeforeProducerFinishes(bool $isBufferable): void {
+    public function testDestinationSeesStreamingChunksBeforeProducerFinishes(array $headers, bool $flush): void {
         $this->assertTrue(stream_wrapper_register('farah-test-output', BufferedOutputStream::class));
         ob_start();
         try {
             echo 'unrelated output';
             $level = ob_get_level();
-            $writer = new ChunkWriterFromChunksDelegate(function () use ($isBufferable): iterable {
+            $writer = new ChunkWriterFromChunksDelegate(function () use ($flush): iterable {
                 yield 'first';
-                $this->assertSame($isBufferable ? '' : 'first', BufferedOutputStream::$published);
+                $this->assertSame($flush ? 'first' : '', BufferedOutputStream::$published);
                 yield 'second';
-                $this->assertSame($isBufferable ? '' : 'firstsecond', BufferedOutputStream::$published);
+                $this->assertSame($flush ? 'firstsecond' : '', BufferedOutputStream::$published);
             });
             $input = (new StreamWriterFromChunkWriter($writer, false))->toStream();
-            $response = MessageFactory::createServerResponse(200, [], $input, $isBufferable);
+            $response = MessageFactory::createServerResponse(200, $headers, $input)->withStatus(201);
             (new SendBodyStrategy('farah-test-output://destination'))->process($response);
             $this->assertSame('firstsecond', BufferedOutputStream::$published);
             $this->assertSame($level, ob_get_level());
@@ -90,10 +91,11 @@ final class SendBodyStrategyTest extends TestCase {
     }
     
     /**
-     * @return iterable<array{0: bool}>
+     * @return iterable<array{array<string, string>, bool}>
      */
     public function bufferabilityProvider(): iterable {
-        yield 'non-bufferable response flushes each chunk' => [false];
-        yield 'bufferable response waits for stream closure' => [true];
+        yield 'explicit streaming header flushes each chunk' => [['x-accel-buffering' => 'NO'], true];
+        yield 'explicit buffering waits for stream closure' => [['X-Accel-Buffering' => 'yes'], false];
+        yield 'SSE and unknown size wait for stream closure by default' => [['Content-Type' => 'text/event-stream'], false];
     }
 }

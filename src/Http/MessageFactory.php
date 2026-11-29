@@ -37,10 +37,8 @@ abstract class MessageFactory {
     }
     
     /** @param array<string, mixed> $headers */
-    public static function createServerResponse(int $statusCode, array $headers, ?StreamInterface $stream = null, bool $isBufferable = true): ResponseInterface {
-        return $isBufferable
-            ? new Response($statusCode, $headers, $stream)
-            : (new StreamingResponse($statusCode, $headers, $stream))->withHeader('X-Accel-Buffering', 'no');
+    public static function createServerResponse(int $statusCode, array $headers, ?StreamInterface $stream = null): ResponseInterface {
+        return new Response($statusCode, $headers, $stream);
     }
     
     /** @param resource $resource */

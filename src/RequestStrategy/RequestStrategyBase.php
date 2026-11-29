@@ -167,7 +167,14 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
         } catch (HttpStatusException $e) {
             $isBufferable = true;
             $statusCode = $e->getCode();
-            $headers = $e->getAdditionalHeaders();
+            $headers = [];
+            foreach ($e->getAdditionalHeaders() as $name => $value) {
+                $name = strtolower((string) $name);
+                if (isset($headers[$name])) {
+                    $value = array_merge((array) $headers[$name], (array) $value);
+                }
+                $headers[$name] = $value;
+            }
             $body = MessageFactory::createStreamFromContents(StatusCode::getMessage($statusCode, $e->getMessage()) . PHP_EOL);
             if ($statusCode === StatusCode::STATUS_REQUESTED_RANGE_NOT_SATISFIABLE) {
                 // The error body is plain text, even when the selected representation is encoded.
@@ -181,7 +188,15 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
             $body = null;
         }
         
-        return MessageFactory::createServerResponse($statusCode, $headers, $body, $isBufferable);
+        $headers['x-accel-buffering'] = $isBufferable
+            ? 'yes'
+            : 'no';
+        
+        if (isset($headers['content-type'])) {
+            $headers['x-content-type-options'] = 'nosniff';
+        }
+        
+        return MessageFactory::createServerResponse($statusCode, $headers, $body);
     }
     
     private static function validateBodyLength(mixed $size): ?int {

@@ -6,7 +6,6 @@ namespace Slothsoft\Farah\ResponseStrategy;
 use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Core\IO\Memory;
 use Slothsoft\Core\StreamWrapper\StreamWrapperInterface;
-use Slothsoft\Farah\Http\StreamingResponse;
 
 /**
  * Response strategy that emits only the response body.
@@ -36,7 +35,7 @@ final readonly class SendBodyStrategy implements ResponseStrategyInterface {
         
         if (is_resource($output)) {
             try {
-                $streaming = $response instanceof StreamingResponse;
+                $streaming = strcasecmp($response->getHeaderLine('X-Accel-Buffering'), 'no') === 0;
                 while (! $input->eof()) {
                     fwrite($output, $input->read($this->chunkSize));
                     if ($streaming) {

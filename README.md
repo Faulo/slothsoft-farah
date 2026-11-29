@@ -74,6 +74,12 @@ These parts are suitable for use in new or maintained Farah code:
 - `scripts/farah-asset` and `scripts/farah-page`
     - Composer binaries for resolving a Farah asset URL or page URL from the command line.
 
+## HTTP Content Type
+
+Farah's request strategies set `X-Content-Type-Options: nosniff` on responses with a `Content-Type` header. This lets browsers use the declared type and display short plain-text chunks as they arrive.
+
+Request strategies send `X-Accel-Buffering: yes` for bufferable results and `no` for non-bufferable results. Farah's body sender uses `no` to flush each chunk. When creating a response directly with `MessageFactory::createServerResponse()`, pass the header explicitly to request flushing.
+
 ## HTTP Byte Ranges
 
 Request strategies support single bounded, open-ended, and suffix byte ranges on GET requests. Local files and virtual streams use native integer sizes and offsets. An uncompressed stream whose PSR-7 size is unknown can supply a nonnegative integer `size` in its result file statistics. For compressed content, the size describes the compressed representation.

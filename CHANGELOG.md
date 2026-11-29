@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.30.2] - 2026-11-29
+
+### Fixed
+
+- Farah request strategies send `X-Content-Type-Options: nosniff` for typed HTTP responses so browsers can display short plain-text chunks as they arrive.
+
+### Changed
+
+- Farah request strategies set `X-Accel-Buffering: yes` for bufferable results and `no` for non-bufferable results. The body sender uses `no` to flush chunks. Callers constructing responses directly can supply the header to `MessageFactory::createServerResponse()`. The factory's `$isBufferable` argument has been removed.
+
 ## [1.30.1] - 2026-11-22
 
 ### Changed
@@ -1386,7 +1396,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/1.30.1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...HEAD
+[1.30.2]: https://github.com/Faulo/slothsoft-farah/compare/1.30.1...1.30.2
 [1.30.1]: https://github.com/Faulo/slothsoft-farah/compare/1.30.0...1.30.1
 [1.30.0]: https://github.com/Faulo/slothsoft-farah/compare/1.29.8...1.30.0
 [1.29.8]: https://github.com/Faulo/slothsoft-farah/compare/1.29.7...1.29.8
