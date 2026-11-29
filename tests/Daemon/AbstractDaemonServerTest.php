@@ -30,16 +30,8 @@ final class AbstractDaemonServerTest extends TestCase {
             }
         };
         $server->init(FarahUrlArguments::createEmpty());
-        $socket = (new \ReflectionProperty(AbstractDaemonServer::class, 'socket'))->getValue($server);
-        $this->assertInstanceOf(Socket::class, $socket);
-        $this->assertTrue(socket_getsockname($socket, $address, $port));
-        $client = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-        $this->assertInstanceOf(Socket::class, $client);
+        $client = $this->connectTo($server);
         try {
-            $this->assertTrue(socket_set_option($client, SOL_SOCKET, SO_RCVTIMEO, ['sec' => 5, 'usec' => 0]));
-            $this->assertTrue(socket_connect($client, $address, $port));
-            $this->assertSame(7, socket_write($client, '"hello"'));
-            
             $this->assertSame([], iterator_to_array($server->toChunks()));
             $response = '';
             while (($chunk = socket_read($client, 65535)) !== false && $chunk !== '') {
@@ -76,12 +68,16 @@ final class AbstractDaemonServerTest extends TestCase {
     }
     
     private function connectTo(AbstractDaemonServer $server): Socket {
-        $this->assertTrue(socket_getsockname($this->listener($server), $address, $port));
+        $listener = $this->listener($server);
+        $this->assertTrue(socket_getsockname($listener, $address, $port));
         $client = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
         $this->assertInstanceOf(Socket::class, $client);
         $this->assertTrue(socket_set_option($client, SOL_SOCKET, SO_RCVTIMEO, ['sec' => 5, 'usec' => 0]));
         $this->assertTrue(socket_connect($client, $address, $port));
         $this->assertSame(7, socket_write($client, '"hello"'));
+        $read = [$listener];
+        $write = $except = null;
+        $this->assertSame(1, socket_select($read, $write, $except, 5), 'Daemon listener did not become ready to accept the test client.');
         return $client;
     }
     
