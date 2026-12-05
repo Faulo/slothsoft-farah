@@ -33,7 +33,7 @@ final class LookupPageStrategy extends RequestStrategyBase {
     
     public function createUrl(ServerRequestInterface $request): FarahUrl {
         Kernel::setCurrentRequest($request);
-        $this->domain ??= Domain::createWithDefaultSitemap();
+        $domain = $this->domain ??= Domain::createWithDefaultSitemap();
         $uri = $request->getUri();
         $body = $request->getParsedBody();
         $params = $request->getQueryParams();
@@ -59,13 +59,13 @@ final class LookupPageStrategy extends RequestStrategyBase {
             throw new HttpStatusException($e->getMessage(), StatusCode::STATUS_GONE, $e);
         }
         
-        $this->domain->setCurrentPageNode($pageNode);
+        $domain->setCurrentPageNode($pageNode);
         
         if (! $pageNode->hasAttribute(Domain::ATTR_REFERENCE)) {
-            throw new HttpStatusException("The URL $uri does not contain an asset.\n{$this->domain->getDocument()->saveXML($pageNode)}", StatusCode::STATUS_NOT_IMPLEMENTED);
+            throw new HttpStatusException("The URL $uri does not contain an asset.\n{$domain->getDocument()->saveXML($pageNode)}", StatusCode::STATUS_NOT_IMPLEMENTED);
         }
         
-        $url = $this->domain->lookupAssetUrl($pageNode, $args);
+        $url = $domain->lookupAssetUrl($pageNode, $args);
         if ($url->getStreamIdentifier() === FarahUrlStreamIdentifier::createEmpty() and $this->defaultStream !== null) {
             $url = $url->withStreamIdentifier($this->defaultStream);
         }

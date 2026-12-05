@@ -14,10 +14,17 @@ use Slothsoft\Core\DBMS\Manager;
 
 final class QueryTest extends TestCase {
     
+    /** @var list<mysqli_result|false> */
+    private array $queryResults = [];
+    
     protected function setUp(): void {
         if (! extension_loaded('mysqli')) {
             $this->markTestSkipped('Tracking database tests require mysqli.');
         }
+    }
+    
+    protected function tearDown(): void {
+        $this->assertSame([], $this->queryResults, 'Expected tracking queries did not run.');
     }
     
     /** @return iterable<string, array{string}> */
@@ -83,9 +90,18 @@ final class QueryTest extends TestCase {
     
     /** @param list<mysqli_result|false> $results */
     private function configureConnection(array $results): void {
+        $this->queryResults = $results;
         $connection = $this->createMock(mysqli::class);
         $connection->method('ping')->willReturn(true);
-        $connection->expects($this->exactly(count($results)))->method('query')->with($this->stringStartsWith('SELECT '))->willReturnOnConsecutiveCalls(...$results);
+        $connection->method('query')->willReturnCallback(function (string $sql): mysqli_result|bool {
+            if ($sql === 'DO 1') {
+                return true;
+            }
+            
+            $this->assertStringStartsWith('SELECT ', $sql);
+            $this->assertNotEmpty($this->queryResults, 'Unexpected tracking query.');
+            return array_shift($this->queryResults);
+        });
         $client = Manager::getClient();
         (new ReflectionProperty(Client::class, 'sqli'))->setValue($client, $connection);
         (new ReflectionProperty(Client::class, 'connected'))->setValue($client, true);

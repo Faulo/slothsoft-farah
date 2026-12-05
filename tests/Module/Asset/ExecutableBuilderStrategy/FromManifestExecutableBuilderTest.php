@@ -25,6 +25,7 @@ final class FromManifestExecutableBuilderTest extends TestCase {
     
     /**
      *
+     * @runInSeparateProcess
      * @dataProvider provideURLsAndQuery
      */
     public function testManifestIsValidXml(string $url): void {
@@ -39,6 +40,7 @@ final class FromManifestExecutableBuilderTest extends TestCase {
     
     /**
      *
+     * @runInSeparateProcess
      * @dataProvider provideURLsAndQuery
      */
     public function testManifestContainsDocument(string $url, string $query): void {
