@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<assets xmlns="http://schema.slothsoft.net/farah/module" version="1.1">
+    <fragment name="data">
+        <custom-asset name="oracle" executable-builder="Slothsoft\Farah\Module\PrintQueryExecutableBuilder" />
+        <use-document name="tokens-raw" ref="/data/oracle?search-query[type]=Token&amp;search-query[expansion_abbr_prefix]=custom-&amp;search-query[encoded]=%255B%26%2B%23" />
+        <use-document name="tokens-encoded" ref="/data/oracle?search-query%5Btype%5D=Token&amp;search-query%5Bexpansion_abbr_prefix%5D=custom-&amp;search-query%5Bencoded%5D=%255B%26%2B%23" />
+    </fragment>
+</assets>

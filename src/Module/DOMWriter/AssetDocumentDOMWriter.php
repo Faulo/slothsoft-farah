@@ -43,7 +43,7 @@ final class AssetDocumentDOMWriter implements DOMWriterInterface {
         $node->setAttribute('version', '1.1');
         $node->setAttribute('name', $this->name);
         $node->setAttribute('url', $url);
-        $node->setAttribute('href', substr($url, strlen('farah:/')));
+        $node->setAttribute('href', AssetHref::fromUrl($this->url));
         
         $node->appendChild($childNode);
         

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Module 1.1 manifests and generated Farah URLs accept bracket notation in query keys. Generated asset links percent-encode the brackets and retain nested query arguments when requested over HTTP.
+
 ## [1.30.2] - 2026-11-29
 
 ### Fixed

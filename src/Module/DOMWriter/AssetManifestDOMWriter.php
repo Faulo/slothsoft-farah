@@ -30,13 +30,12 @@ final class AssetManifestDOMWriter implements DOMWriterInterface {
     
     public function toElement(DOMDocument $targetDoc): DOMElement {
         $id = (string) $this->url;
-        $href = str_replace('farah://', '/', $id);
         
         $node = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, 'sfm:manifest-info');
         $node->setAttribute('version', '1.1');
         $node->setAttribute('name', $this->name);
         $node->setAttribute('url', $id);
-        $node->setAttribute('href', $href);
+        $node->setAttribute('href', AssetHref::fromUrl($this->url));
         
         return $node;
     }

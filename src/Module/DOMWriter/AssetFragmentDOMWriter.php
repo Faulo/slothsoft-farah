@@ -38,12 +38,11 @@ final class AssetFragmentDOMWriter implements DOMWriterInterface {
         $id = (string) $this->url;
         $targetDoc->documentURI = $id;
         $name = basename((string) $this->url->getAssetPath());
-        $href = str_replace('farah://', '/', $id);
         
         $node->setAttribute('version', '1.1');
         $node->setAttribute('name', $name);
         $node->setAttribute('url', $id);
-        $node->setAttribute('href', $href);
+        $node->setAttribute('href', AssetHref::fromUrl($this->url));
         
         $targetDoc->appendChild($node);
         

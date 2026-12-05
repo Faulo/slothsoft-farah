@@ -512,8 +512,15 @@ This namespace defines elements to identify assets in a Farah module.
 
     <!-- attribute types -->
     <xsd:simpleType name="farahUrl">
-        <xsd:restriction base="xsd:anyURI">
-        </xsd:restriction>
+        <xsd:union memberTypes="xsd:anyURI">
+            <xsd:simpleType>
+                <xsd:restriction base="xsd:token">
+                    <!-- Allow literal brackets in ampersand-delimited query keys. Values and fragments use ordinary URI characters. -->
+                    <xsd:pattern
+                        value="([A-Za-z][A-Za-z0-9+.\-]*:)?([A-Za-z0-9._~!$&amp;'()*+,;=@\-]|%[0-9A-Fa-f][0-9A-Fa-f])*(/([A-Za-z0-9._~!$&amp;'()*+,;=:@/\-]|%[0-9A-Fa-f][0-9A-Fa-f])*)?\?(([A-Za-z0-9._~!$'()*+,;:@/?\[\]\-]|%[0-9A-Fa-f][0-9A-Fa-f])*(=([A-Za-z0-9._~!$'()*+,;=:@/?\-]|%[0-9A-Fa-f][0-9A-Fa-f])*)?&amp;)*([A-Za-z0-9._~!$'()*+,;:@/?\[\]\-]|%[0-9A-Fa-f][0-9A-Fa-f])*(=([A-Za-z0-9._~!$'()*+,;=:@/?\-]|%[0-9A-Fa-f][0-9A-Fa-f])*)?(#([A-Za-z0-9._~!$&amp;'()*+,;=:@/?\-]|%[0-9A-Fa-f][0-9A-Fa-f])*)?" />
+                </xsd:restriction>
+            </xsd:simpleType>
+        </xsd:union>
     </xsd:simpleType>
 
     <xsd:simpleType name="farahUrlPath">
