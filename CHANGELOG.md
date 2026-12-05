@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.30.3] - 2026-12-05
+
 ### Fixed
 
 - Module 1.1 manifests and generated Farah URLs accept bracket notation in query keys. Generated asset links percent-encode the brackets and retain nested query arguments when requested over HTTP.
@@ -1400,7 +1402,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/1.30.3...HEAD
+[1.30.3]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...1.30.3
 [1.30.2]: https://github.com/Faulo/slothsoft-farah/compare/1.30.1...1.30.2
 [1.30.1]: https://github.com/Faulo/slothsoft-farah/compare/1.30.0...1.30.1
 [1.30.0]: https://github.com/Faulo/slothsoft-farah/compare/1.29.8...1.30.0
