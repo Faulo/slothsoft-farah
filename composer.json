@@ -61,7 +61,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.30.x-dev"
+            "dev-main": "1.31.x-dev"
         }
     },
     "homepage": "https://faulo.github.io/slothsoft-farah/",
