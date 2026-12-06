@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Module registration accepts `makeDefault: false` to keep the current fallback authority. `Module::getDefaultModule()` and `Module::setDefaultModule()` read and select the fallback used when no sitemap is active.
+
 ## [1.30.3] - 2026-12-05
 
 ### Fixed

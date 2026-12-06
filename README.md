@@ -148,6 +148,8 @@ Module::registerWithXmlManifestAndDefaultAssets(
 );
 ```
 
+By default, the most recently registered module supplies the fallback authority for asset lookups. Pass `makeDefault: false` to `Module::register()` or `Module::registerWithXmlManifestAndDefaultAssets()` to register a module for qualified URLs while keeping the current fallback. `Module::getDefaultModule()` returns the fallback `FarahUrlAuthority`. `Module::setDefaultModule()` accepts a registered `FarahUrlAuthority` or a `vendor@module` string and throws `ModuleNotFoundException` for an unregistered authority. When a sitemap is active, `Module::getBaseUrl()` uses the sitemap's authority.
+
 The module manifest describes resources, directories, fragments, custom assets, imports, links, templates, parameter filters, and executable builders. Farah then resolves URLs through the pipeline:
 
 ```text
