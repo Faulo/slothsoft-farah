@@ -1,0 +1,62 @@
+<?php
+declare(strict_types = 1);
+
+namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer;
+
+use PHPUnit\Framework\TestCase;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Module\Module;
+use stdClass;
+
+/**
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
+ */
+final class NullableFarahUrlSanitizerTest extends TestCase {
+    
+    public function testResolvesReferencesAgainstAnExplicitBase(): void {
+        $base = FarahUrl::createFromReference('farah://test@caller/exports');
+        $default = FarahUrl::createFromReference('farah://test@caller/exports/default-sets');
+        $sanitizer = new NullableFarahUrlSanitizer('default-sets', $base);
+        $fromObjects = new NullableFarahUrlSanitizer($default, $base);
+        
+        $this->assertSame($default, $sanitizer->getDefault());
+        $this->assertSame($default, $sanitizer->apply(null));
+        $this->assertSame($default, $fromObjects->getDefault());
+        $this->assertSame($base, $sanitizer->apply(''));
+        
+        $custom = FarahUrl::createFromReference('farah://test@caller/exports/custom-sets');
+        $this->assertSame($custom, $sanitizer->apply('custom-sets'));
+        $this->assertSame($custom, $sanitizer->apply((string) $custom));
+        $this->assertSame($custom, $fromObjects->apply($custom));
+        $this->assertSame(FarahUrl::createFromReference('custom sets', $base), $sanitizer->apply('custom sets'));
+        $this->assertSame($custom, $sanitizer->apply(new class {
+            public function __toString(): string {
+                return 'custom-sets';
+            }
+        }));
+    }
+    
+    public function testUsesItsNullableFallbackForUnusableValues(): void {
+        $base = FarahUrl::createFromReference('farah://test@caller/');
+        $default = FarahUrl::createFromReference('default-sets', $base);
+        $withDefault = new NullableFarahUrlSanitizer($default, $base);
+        $withoutDefault = new NullableFarahUrlSanitizer(baseUrl: $base);
+        $this->assertNull($withoutDefault->getDefault());
+        
+        foreach ([null, ['custom-sets'], new stdClass(), 'https://example.com', '../invalid'] as $value) {
+            $this->assertSame($default, $withDefault->apply($value));
+            $this->assertNull($withoutDefault->apply($value));
+        }
+    }
+    
+    public function testUsesTheCurrentSiteAndCachesTheResolvedDefault(): void {
+        $sanitizer = new NullableFarahUrlSanitizer('default-sets');
+        $default = FarahUrl::createFromReference('default-sets', Module::getBaseUrl());
+        $this->assertSame($default, $sanitizer->getDefault());
+        
+        Module::registerWithXmlManifestAndDefaultAssets('test@sanitizer', dirname(__DIR__, 5) . '/assets');
+        $this->assertSame(FarahUrl::createFromReference('farah://test@sanitizer/custom-sets'), $sanitizer->apply('custom-sets'));
+        $this->assertSame($default, $sanitizer->getDefault());
+    }
+}
