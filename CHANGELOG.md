@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Make `FarahUrlArguments` readonly and normalize values together with the query string. Empty arrays are omitted recursively, and sparse indices and nested list entries survive a round trip.
+- Make Farah URL authorities, paths, and stream identifiers readonly. Authorities reject extra `@` separators, and path fragments are joined and normalized as one path.
+- Use the canonical Farah URL string for caching, equality, and hashing. Vendor and module names reject `@`, `/`, `:`, `?`, and `#`. Asset paths reject raw `?` and `#`.
+- Inherit context query arguments only for empty and fragment-only Farah URL references. Page routing applies sitemap and request parameters as explicit defaults.
+
 ## [1.31.0] - 2026-12-06
 
 ### Added

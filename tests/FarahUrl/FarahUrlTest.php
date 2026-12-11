@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\FileSystem;
@@ -12,6 +14,39 @@ use Slothsoft\Farah\Exception\ProtocolNotSupportedException;
 use Slothsoft\FarahTesting\TestUtils;
 
 class FarahUrlTest extends TestCase {
+    
+    #[RunInSeparateProcess]
+    public function testCachedAbsoluteReferenceKeepsItsOwnComponents(): void {
+        $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'mode=print', 'xml');
+        $context = FarahUrl::createFromComponents('other@module', '/base', 'lang=en', 'html');
+        
+        $this->assertSame($url, FarahUrl::createFromReference((string) $url, $context));
+    }
+    
+    #[TestWith(['', 'farah://slothsoft@farah/a/b?lang=en'])]
+    #[TestWith(['#dom', 'farah://slothsoft@farah/a/b?lang=en#dom'])]
+    #[TestWith(['?mode=print', 'farah://slothsoft@farah/a/b?mode=print'])]
+    #[TestWith(['?', 'farah://slothsoft@farah/a/b'])]
+    #[TestWith(['child', 'farah://slothsoft@farah/a/b/child'])]
+    #[TestWith(['.', 'farah://slothsoft@farah/a/b'])]
+    #[TestWith(['/other', 'farah://slothsoft@farah/other'])]
+    #[TestWith(['//other', 'farah://slothsoft@other/'])]
+    #[TestWith(['farah://slothsoft@other/asset?mode=print', 'farah://slothsoft@other/asset?mode=print'])]
+    #[RunInSeparateProcess]
+    public function testReferenceInheritsOnlyApplicableContextComponents(string $reference, string $expected): void {
+        $context = FarahUrl::createFromReference('farah://slothsoft@farah/a/b?lang=en#xml');
+        
+        $this->assertSame($expected, (string) FarahUrl::createFromReference($reference, $context));
+    }
+    
+    #[TestWith(['/a'])]
+    #[TestWith(['/a/'])]
+    #[RunInSeparateProcess]
+    public function testChildReferenceUsesTheWholeBasePath(string $basePath): void {
+        $context = FarahUrl::createFromComponents('slothsoft@farah', $basePath);
+        
+        $this->assertSame('/a/child', FarahUrl::createFromReference('child', $context)->getPath());
+    }
     
     /**
      *
@@ -197,6 +232,13 @@ class FarahUrlTest extends TestCase {
         $actualUrl = FarahUrl::createFromComponents($authority, $path, $args, $fragment);
         
         $this->assertSame($expectedUrl, $actualUrl);
+    }
+    
+    #[RunInSeparateProcess]
+    public function testHashIsTheCanonicalUrlString(): void {
+        $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'b=1&a=2', 'xml');
+        
+        $this->assertSame('farah://slothsoft@farah/asset?a=2&b=1#xml', $url->hash());
     }
     
     /**

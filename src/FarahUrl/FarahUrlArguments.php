@@ -11,12 +11,12 @@ use Traversable;
 /**
  * Immutable value object for Farah URL query arguments.
  *
- * @implements IteratorAggregate<array-key, mixed>
+ * @implements IteratorAggregate<array-key, string|array<mixed>>
  *
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final class FarahUrlArguments implements IteratorAggregate, Hashable {
+final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
     
     public static function createEmpty(): FarahUrlArguments {
         return self::create('', []);
@@ -27,7 +27,7 @@ final class FarahUrlArguments implements IteratorAggregate, Hashable {
         foreach ($argsList as $args) {
             $data += $args->getValueList();
         }
-        return self::createFromValueList($data);
+        return self::createFromParsedValues($data);
     }
     
     public static function createFromQuery(string $query): FarahUrlArguments {
@@ -36,44 +36,80 @@ final class FarahUrlArguments implements IteratorAggregate, Hashable {
         }
         $valueList = [];
         parse_str($query, $valueList);
-        return self::createFromValueList($valueList);
+        return self::createFromParsedValues($valueList);
     }
     
     /**
-     * @param array<array-key, mixed> $valueList
+     * @param array<mixed> $valueList
+     */
+    public static function createFromValueList(array $valueList): FarahUrlArguments {
+        return self::createFromQuery(http_build_query(self::stringifyValues($valueList), '', '&', PHP_QUERY_RFC3986));
+    }
+    
+    /**
+     * @param array<mixed> $valueList
+     * @return array<string|array<mixed>>
+     */
+    private static function stringifyValues(array $valueList): array {
+        $strings = [];
+        foreach ($valueList as $key => $value) {
+            $strings[$key] = is_array($value) ? self::stringifyValues($value) : (string) $value;
+        }
+        
+        return $strings;
+    }
+    
+    /**
+     * @param array<mixed> $valueList
+     */
+    private static function createFromParsedValues(array $valueList): FarahUrlArguments {
+        $valueList = self::sortValues($valueList);
+        return self::create(implode('&', [...self::serializeValues($valueList)]), $valueList);
+    }
+    
+    /**
+     * @param array<mixed> $valueList
+     * @return array<string|array<mixed>>
+     */
+    private static function sortValues(array $valueList): array {
+        uksort($valueList, static function (int|string $left, int|string $right): int {
+            if (is_int($left) && is_int($right)) {
+                return $left <=> $right;
+            }
+            if (is_string($left) && is_string($right)) {
+                return strcmp($left, $right);
+            }
+            return is_int($left) ? -1 : 1;
+        });
+        
+        foreach ($valueList as $key => $value) {
+            $valueList[$key] = is_array($value) ? self::sortValues($value) : (string) $value;
+        }
+        
+        return $valueList;
+    }
+    
+    /**
+     * @param array<mixed> $valueList
      * @return iterable<string>
      */
-    private static function createFromValueListInternal(array $valueList, string $rootKey = ''): iterable {
-        ksort($valueList);
+    private static function serializeValues(array $valueList, string $parent = ''): iterable {
+        $isList = $parent !== '' && array_is_list($valueList);
         foreach ($valueList as $key => $value) {
-            $key = is_string($key) || $rootKey === '' ? rawurlencode((string) $key) : '';
-            $key = $rootKey === '' ? $key : sprintf('%s[%s]', $rootKey, $key);
+            // A nested array can emit several fields. Its index keeps those fields together.
+            $name = $isList && ! is_array($value) ? '' : rawurlencode((string) $key);
+            $name = $parent === '' ? $name : sprintf('%s[%s]', $parent, $name);
             if (is_array($value)) {
-                if (empty($value)) {
-                    yield $key . '[]';
-                } else {
-                    yield from self::createFromValueListInternal($value, $key);
-                }
+                yield from self::serializeValues($value, $name);
             } else {
                 $value = rawurlencode((string) $value);
-                yield $key . ($value === '' ? '' : '=' . $value);
+                yield $value === '' ? $name : "$name=$value";
             }
         }
     }
     
     /**
-     * @param array<array-key, mixed> $valueList
-     */
-    public static function createFromValueList(array $valueList): FarahUrlArguments {
-        $query = [
-            ...self::createFromValueListInternal($valueList)
-        ];
-        $id = implode('&', $query);
-        return self::create($id, $valueList);
-    }
-    
-    /**
-     * @param array<array-key, mixed> $valueList
+     * @param array<string|array<mixed>> $valueList
      */
     private static function create(string $id, array $valueList): FarahUrlArguments {
         static $cache = [];
@@ -85,11 +121,11 @@ final class FarahUrlArguments implements IteratorAggregate, Hashable {
     
     private string $id;
     
-    /** @var array<array-key, mixed> */
+    /** @var array<string|array<mixed>> */
     private array $data;
     
     /**
-     * @param array<array-key, mixed> $data
+     * @param array<string|array<mixed>> $data
      */
     private function __construct(string $id, array $data) {
         $this->id = $id;
@@ -104,20 +140,12 @@ final class FarahUrlArguments implements IteratorAggregate, Hashable {
         return $this->data[$key] ?? $default;
     }
     
-    public function set(string $key, mixed $val): void {
-        $this->data[$key] = $val;
-    }
-    
     public function has(string $key): bool {
         return isset($this->data[$key]);
     }
     
-    public function delete(string $key): void {
-        unset($this->data[$key]);
-    }
-    
     /**
-     * @return array<array-key, mixed>
+     * @return array<string|array<mixed>>
      */
     public function getValueList(): array {
         return $this->data;
@@ -131,7 +159,7 @@ final class FarahUrlArguments implements IteratorAggregate, Hashable {
     }
     
     /**
-     * @return Traversable<array-key, mixed>
+     * @return Traversable<array-key, string|array<mixed>>
      */
     public function getIterator(): Traversable {
         return new ArrayIterator($this->data);
@@ -155,7 +183,7 @@ final class FarahUrlArguments implements IteratorAggregate, Hashable {
         if (isset($this->data[$key])) {
             $data = $this->data;
             unset($data[$key]);
-            return self::createFromValueList($data);
+            return self::createFromParsedValues($data);
         } else {
             return $this;
         }

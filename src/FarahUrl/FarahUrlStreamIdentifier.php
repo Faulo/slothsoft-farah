@@ -11,7 +11,7 @@ use Ds\Hashable;
  * @author Daniel Schulz
  * @since 2018-04-17
  */
-final class FarahUrlStreamIdentifier implements Hashable {
+final readonly class FarahUrlStreamIdentifier implements Hashable {
     
     public static function createEmpty(): FarahUrlStreamIdentifier {
         return self::create('');

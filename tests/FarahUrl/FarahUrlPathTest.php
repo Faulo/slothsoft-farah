@@ -3,76 +3,101 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\Farah\Exception\MalformedUrlException;
 
 /**
  * FarahUrlPathTest
  *
  * @see FarahUrlPath
  */
-class FarahUrlPathTest extends TestCase {
+final class FarahUrlPathTest extends TestCase {
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(FarahUrlPath::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlPath'!");
+    /** @param list<string> $fragments */
+    #[DataProvider('pathSegmentProvider')]
+    #[RunInSeparateProcess]
+    public function testFragmentsUseTheCanonicalPath(string $canonicalPath, array $fragments): void {
+        $path = FarahUrlPath::createFromSegments($fragments);
+        $this->assertSame(FarahUrlPath::createFromString($canonicalPath), $path);
     }
     
     /**
-     *
-     * @dataProvider pathSegmentProvider
-     * @param list<string> $segments
-     */
-    public function test_createFromSegments(FarahUrlPath $expected, array $segments): void {
-        $actual = FarahUrlPath::createFromSegments($segments);
-        
-        $this->assertEquals($expected, $actual);
-    }
-    
-    /**
-     *
-     * @dataProvider pathSegmentProvider
+     * @param list<string> $fragments
      * @param list<string> $expected
      */
-    public function test_getSegments(FarahUrlPath $path, array $expected): void {
-        $actual = $path->getSegments();
-        
-        $this->assertEquals($expected, $actual);
+    #[DataProvider('pathSegmentProvider')]
+    #[RunInSeparateProcess]
+    public function testFragmentsProduceCanonicalSegments(string $_canonicalPath, array $fragments, array $expected): void {
+        $this->assertSame($expected, FarahUrlPath::createFromSegments($fragments)->getSegments());
     }
     
     /**
-     * @return iterable<array{FarahUrlPath, list<string>}>
+     * @return iterable<string, array{string, list<string>, list<string>}>
      */
-    public function pathSegmentProvider(): iterable {
-        yield 'empty is empty' => [
-            FarahUrlPath::createEmpty(),
+    public static function pathSegmentProvider(): iterable {
+        yield 'empty fragments' => [
+            '/',
+            [],
             []
         ];
-        yield 'empty string is empty' => [
-            FarahUrlPath::createFromString(''),
+        yield 'empty fragment' => [
+            '/',
+            [''],
             []
         ];
-        yield '/ is empty' => [
-            FarahUrlPath::createFromString('/'),
-            []
+        yield 'trailing separator' => [
+            '/one',
+            ['/one/'],
+            ['one']
         ];
-        yield '/one is one' => [
-            FarahUrlPath::createFromString('/one'),
-            [
-                'one'
-            ]
+        yield 'individual segments' => [
+            '/a/b',
+            ['a', 'b'],
+            ['a', 'b']
         ];
-        yield '/one/ is one' => [
-            FarahUrlPath::createFromString('/one'),
-            [
-                'one'
-            ]
+        yield 'one fragment with multiple segments' => [
+            '/a/b',
+            ['a/b'],
+            ['a', 'b']
         ];
-        yield '/1/2/3 is [1, 2, 3]' => [
-            FarahUrlPath::createFromString('/1/2/3'),
-            [
-                '1',
-                '2',
-                '3'
-            ]
+        yield 'later leading separator keeps earlier fragments' => [
+            '/a/b',
+            ['a', '/b'],
+            ['a', 'b']
         ];
+        yield 'normalize backslashes, separators and dot segments' => [
+            '/a/c',
+            ['a\\./b', '../', '//c'],
+            ['a', 'c']
+        ];
+        yield 'percent-encoded query and fragment delimiters' => [
+            '/a%3Fb%23c',
+            ['a%3Fb%23c'],
+            ['a%3Fb%23c']
+        ];
+    }
+    
+    #[TestWith(['/a?mode=print'])]
+    #[TestWith(['/a#xml'])]
+    public function testPathRejectsRawQueryAndFragmentDelimiters(string $path): void {
+        $this->expectException(MalformedUrlException::class);
+        FarahUrlPath::createFromString($path);
+    }
+    
+    public function testFragmentsCannotTraverseAboveTheRoot(): void {
+        $this->expectException(MalformedUrlException::class);
+        FarahUrlPath::createFromSegments(['a', '../../b']);
+    }
+    
+    #[RunInSeparateProcess]
+    public function testRetainedInputReferencesCannotChangeThePath(): void {
+        $name = 'original';
+        $path = FarahUrlPath::createFromSegments([&$name]);
+        $name = 'changed';
+        
+        $this->assertSame(['original'], $path->getSegments());
     }
 }

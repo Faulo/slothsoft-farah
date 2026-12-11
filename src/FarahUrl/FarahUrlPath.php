@@ -12,7 +12,7 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final class FarahUrlPath implements Hashable {
+final readonly class FarahUrlPath implements Hashable {
     
     public const SEPARATOR = '/';
     
@@ -21,13 +21,19 @@ final class FarahUrlPath implements Hashable {
     }
     
     /**
+     * Joins path fragments and normalizes the resulting path.
+     *
      * @param string[] $segments
      */
     public static function createFromSegments(array $segments): self {
-        return self::create($segments);
+        return self::createFromString(implode(self::SEPARATOR, $segments));
     }
     
     public static function createFromString(string $path, ?FarahUrlPath $base = null): self {
+        if (strpbrk($path, '?#') !== false) {
+            throw new MalformedUrlException($path);
+        }
+        
         if ($base and substr($path, 0, 1) !== self::SEPARATOR) {
             return self::create(self::normalize($base . self::SEPARATOR . $path));
         } else {
@@ -36,7 +42,7 @@ final class FarahUrlPath implements Hashable {
     }
     
     /**
-     * @param string[] $segments
+     * @param list<string> $segments
      */
     private static function create(array $segments): self {
         static $cache = [];
@@ -75,11 +81,11 @@ final class FarahUrlPath implements Hashable {
     
     private string $id;
     
-    /** @var string[] */
+    /** @var list<string> */
     private array $segments;
     
     /**
-     * @param string[] $segments
+     * @param list<string> $segments
      */
     private function __construct(string $id, array $segments) {
         $this->id = $id;
@@ -97,7 +103,7 @@ final class FarahUrlPath implements Hashable {
     }
     
     /**
-     * @return string[]
+     * @return list<string>
      */
     public function getSegments(): array {
         return $this->segments;
@@ -106,7 +112,7 @@ final class FarahUrlPath implements Hashable {
     public function withoutLastSegment(): FarahUrlPath {
         assert(! $this->isEmpty(), 'Path is empty');
         
-        return self::createFromSegments(array_slice($this->segments, 0, count($this->segments) - 1));
+        return self::create(array_slice($this->segments, 0, count($this->segments) - 1));
     }
     
     public function withLastSegment(string $name): FarahUrlPath {

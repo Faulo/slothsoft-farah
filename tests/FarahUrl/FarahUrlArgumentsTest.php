@@ -3,109 +3,235 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-class FarahUrlArgumentsTest extends TestCase {
+final class FarahUrlArgumentsTest extends TestCase {
     
     /**
+     * @param array<mixed> $_inputArray
+     * @param array<mixed> $_normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testQuerySerializesToNormalizedQuery(string $inputQuery, array $_inputArray, string $normalizedQuery, array $_normalizedArray): void {
+        $this->assertSame($normalizedQuery, (string) FarahUrlArguments::createFromQuery($inputQuery));
+    }
+    
+    /**
+     * @param array<mixed> $_inputArray
+     * @param array<mixed> $normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testQueryParsesToNormalizedArray(string $inputQuery, array $_inputArray, string $_normalizedQuery, array $normalizedArray): void {
+        $this->assertSame($normalizedArray, FarahUrlArguments::createFromQuery($inputQuery)->getValueList());
+    }
+    
+    /**
+     * @param array<mixed> $inputArray
+     * @param array<mixed> $_normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testValueListSerializesToNormalizedQuery(string $_inputQuery, array $inputArray, string $normalizedQuery, array $_normalizedArray): void {
+        $this->assertSame($normalizedQuery, (string) FarahUrlArguments::createFromValueList($inputArray));
+    }
+    
+    /**
+     * @param array<mixed> $inputArray
+     * @param array<mixed> $normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testValueListNormalizesToArray(string $_inputQuery, array $inputArray, string $_normalizedQuery, array $normalizedArray): void {
+        $this->assertSame($normalizedArray, FarahUrlArguments::createFromValueList($inputArray)->getValueList());
+    }
+    
+    /**
+     * @param array<mixed> $_inputArray
+     * @param array<mixed> $_normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testNormalizedQuerySerializesToItself(string $_inputQuery, array $_inputArray, string $normalizedQuery, array $_normalizedArray): void {
+        $this->assertSame($normalizedQuery, (string) FarahUrlArguments::createFromQuery($normalizedQuery));
+    }
+    
+    /**
+     * @param array<mixed> $_inputArray
+     * @param array<mixed> $normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testNormalizedQueryParsesToNormalizedArray(string $_inputQuery, array $_inputArray, string $normalizedQuery, array $normalizedArray): void {
+        $this->assertSame($normalizedArray, FarahUrlArguments::createFromQuery($normalizedQuery)->getValueList());
+    }
+    
+    /**
+     * @param array<mixed> $_inputArray
+     * @param array<mixed> $normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testNormalizedArraySerializesToNormalizedQuery(string $_inputQuery, array $_inputArray, string $normalizedQuery, array $normalizedArray): void {
+        $this->assertSame($normalizedQuery, (string) FarahUrlArguments::createFromValueList($normalizedArray));
+    }
+    
+    /**
+     * @param array<mixed> $_inputArray
+     * @param array<mixed> $normalizedArray
+     */
+    #[DataProvider('roundTripProvider')]
+    #[RunInSeparateProcess]
+    public function testNormalizedArrayKeepsItsValues(string $_inputQuery, array $_inputArray, string $_normalizedQuery, array $normalizedArray): void {
+        $this->assertSame($normalizedArray, FarahUrlArguments::createFromValueList($normalizedArray)->getValueList());
+    }
+    
+    /**
+     * Each row contains an input query, input array, normalized query, and normalized array.
      *
-     * @dataProvider createFromValueListProvider
-     * @runInSeparateProcess
-     * @param array<array-key, mixed> $values
+     * @return iterable<string, array{string, array<mixed>, string, array<mixed>}>
      */
-    public function test_createFromValueList(array $values, string $expected): void {
-        $actual = FarahUrlArguments::createFromValueList($values);
-        $this->assertEquals($expected, (string) $actual);
-    }
-    
-    /**
-     *
-     * @dataProvider createFromValueListProvider
-     * @runInSeparateProcess
-     * @param array<array-key, mixed> $values
-     */
-    public function test_createFromValueList_usesObjectPool(array $values, string $expected): void {
-        $values = FarahUrlArguments::createFromValueList($values);
-        $expected = FarahUrlArguments::createFromQuery($expected);
-        $this->assertSame($expected, $values);
-    }
-    
-    /**
-     * @return iterable<array{array<array-key, mixed>, string}>
-     */
-    public function createFromValueListProvider(): iterable {
-        yield 'numeric zero name' => [[0 => 'value'], '0=value'];
-        yield 'negative numeric name' => [[-1 => 'value'], '-1=value'];
-        yield 'numeric name with nested list' => [[0 => ['items' => ['a', 'b']]], '0[items][]=a&0[items][]=b'];
-        yield 'leading zero name stays distinct' => [['01' => 'value'], '01=value'];
-        yield 'build query' => [
-            [
-                'hello' => 'world'
-            ],
-            'hello=world'
+    public static function roundTripProvider(): iterable {
+        yield 'empty query' => [
+            '',
+            [],
+            '',
+            []
         ];
-        yield 'empty string does not emit equal sign' => [
-            [
-                'a' => null,
-                'b' => ''
-            ],
-            'a&b'
+        yield 'empty array is omitted' => [
+            '',
+            ['items' => []],
+            '',
+            []
         ];
-        yield 'args are sorted' => [
-            [
-                'b' => '1',
-                'a' => '2'
-            ],
-            'a=2&b=1'
+        yield 'array containing only empty arrays is omitted' => [
+            '',
+            ['filter' => ['items' => []]],
+            '',
+            []
         ];
-        yield 'multi-dimensional args' => [
-            [
-                'search-query' => [
-                    'cost' => [
-                        'W',
-                        'U',
-                        'B'
-                    ]
-                ]
-            ],
-            'search-query[cost][]=W&search-query[cost][]=U&search-query[cost][]=B'
+        yield 'empty nested array is omitted alongside a value' => [
+            'filter[name]=Alpha',
+            ['filter' => ['items' => [], 'name' => 'Alpha']],
+            'filter[name]=Alpha',
+            ['filter' => ['name' => 'Alpha']]
         ];
-    }
-    
-    /**
-     *
-     * @dataProvider createFromQueryProvider
-     */
-    public function test_createFromQuery(string $query, string $expected): void {
-        $actual = FarahUrlArguments::createFromQuery($query);
-        $this->assertEquals($expected, (string) $actual);
-    }
-    
-    /**
-     *
-     * @dataProvider createFromQueryProvider
-     */
-    public function test_createFromQuery_usesObjectPool(string $query, string $expected): void {
-        $query = FarahUrlArguments::createFromQuery($query);
-        $expected = FarahUrlArguments::createFromQuery($expected);
-        $this->assertSame($expected, $query);
-    }
-    
-    /**
-     * @return iterable<array{0: string, 1: string}>
-     */
-    public function createFromQueryProvider(): iterable {
         yield 'build query' => [
             'hello=world',
-            'hello=world'
+            ['hello' => 'world'],
+            'hello=world',
+            ['hello' => 'world']
         ];
-        yield 'can parse without equal sign' => [
-            'a&b=',
-            'a&b'
+        yield 'numeric zero name' => [
+            '0=value',
+            [0 => 'value'],
+            '0=value',
+            [0 => 'value']
+        ];
+        yield 'negative numeric name' => [
+            '-1=value',
+            [-1 => 'value'],
+            '-1=value',
+            [-1 => 'value']
+        ];
+        yield 'numeric name with nested list' => [
+            '0%5Bitems%5D%5B%5D=a&0%5Bitems%5D%5B%5D=b',
+            [0 => ['items' => ['a', 'b']]],
+            '0[items][]=a&0[items][]=b',
+            [0 => ['items' => ['a', 'b']]]
+        ];
+        yield 'leading zero name stays distinct' => [
+            '01=value',
+            ['01' => 'value'],
+            '01=value',
+            ['01' => 'value']
+        ];
+        yield 'empty string does not emit equal sign' => [
+            'b=&a',
+            ['b' => '', 'a' => null],
+            'a&b',
+            ['a' => '', 'b' => '']
         ];
         yield 'args are sorted' => [
             'b=1&a=2',
-            'a=2&b=1'
+            ['b' => 1, 'a' => 2],
+            'a=2&b=1',
+            ['a' => '2', 'b' => '1']
+        ];
+        yield 'zero string stays distinct from empty string' => [
+            'zero=0&empty=',
+            ['zero' => '0', 'empty' => ''],
+            'empty&zero=0',
+            ['empty' => '', 'zero' => '0']
+        ];
+        yield 'spaces and literal plus signs' => [
+            'name=hello+world&literal=a%2bb',
+            ['name' => 'hello world', 'literal' => 'a+b'],
+            'literal=a%2Bb&name=hello%20world',
+            ['literal' => 'a+b', 'name' => 'hello world']
+        ];
+        yield 'escaped delimiters' => [
+            'value=%26%3D%23%25',
+            ['value' => '&=#%'],
+            'value=%26%3D%23%25',
+            ['value' => '&=#%']
+        ];
+        yield 'UTF-8 values' => [
+            'name=café',
+            ['name' => 'café'],
+            'name=caf%C3%A9',
+            ['name' => 'café']
+        ];
+        yield 'repeated scalar name' => [
+            'key=first&key=last',
+            ['key' => 'last'],
+            'key=last',
+            ['key' => 'last']
+        ];
+        yield 'multi-dimensional args' => [
+            'search-query%5Bcost%5D%5B%5D=W&search-query[cost][]=U&search-query[cost][]=B',
+            ['search-query' => ['cost' => ['W', 'U', 'B']]],
+            'search-query[cost][]=W&search-query[cost][]=U&search-query[cost][]=B',
+            ['search-query' => ['cost' => ['W', 'U', 'B']]]
+        ];
+        yield 'nested keys are sorted' => [
+            'filter[type]=Card&filter[name]=Alpha',
+            ['filter' => ['type' => 'Card', 'name' => 'Alpha']],
+            'filter[name]=Alpha&filter[type]=Card',
+            ['filter' => ['name' => 'Alpha', 'type' => 'Card']]
+        ];
+        yield 'explicit sequential list indices' => [
+            'items[0]=second&items[1]=first',
+            ['items' => ['second', 'first']],
+            'items[]=second&items[]=first',
+            ['items' => ['second', 'first']]
+        ];
+        yield 'list containing only an empty string is preserved' => [
+            'items[]',
+            ['items' => [null]],
+            'items[]',
+            ['items' => ['']]
+        ];
+        yield 'list with an empty value' => [
+            'items[]=&items[]=value',
+            ['items' => ['', 'value']],
+            'items[]&items[]=value',
+            ['items' => ['', 'value']]
+        ];
+        yield 'sparse and nested lists' => [
+            'items[8]=c&items[0][]=a&items[2][]=b',
+            ['items' => [8 => 'c', 0 => ['a'], 2 => ['b']]],
+            'items[0][]=a&items[2][]=b&items[8]=c',
+            ['items' => [0 => ['a'], 2 => ['b'], 8 => 'c']]
+        ];
+        yield 'nested list entries stay grouped' => [
+            'items[0][0]=a&items[0][1]=b',
+            ['items' => [['a', 'b']]],
+            'items[0][]=a&items[0][]=b',
+            ['items' => [['a', 'b']]]
         ];
     }
     
@@ -127,22 +253,6 @@ class FarahUrlArgumentsTest extends TestCase {
         $expected = FarahUrlArguments::createFromValueList($data1 + $data2 + $data3);
         $calculated = FarahUrlArguments::createFromMany($args1, $args2, $args3);
         $this->assertEquals($expected, $calculated);
-    }
-    
-    public function testEmptyArrays(): void {
-        $data1 = [
-            'a' => '1',
-            'b' => []
-        ];
-        $data2 = [
-            'a' => '1',
-            'c' => []
-        ];
-        
-        $args1 = FarahUrlArguments::createFromValueList($data1);
-        $args2 = FarahUrlArguments::createFromValueList($data2);
-        
-        $this->assertNotEquals($args1, $args2);
     }
     
     public function testWithSameArgument(): void {
@@ -206,6 +316,14 @@ class FarahUrlArgumentsTest extends TestCase {
         $url2 = $url1->withoutArgument('b');
         
         $this->assertSame($url2, $url1);
+    }
+    
+    public function testAbsentAndEmptyQueryValues(): void {
+        $args = FarahUrlArguments::createFromQuery('key');
+        
+        $this->assertSame('', $args->get('key', 'fallback'));
+        $this->assertNull($args->get('missing'));
+        $this->assertSame('value', $args->get('missing', 'value'));
     }
 }
 

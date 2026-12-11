@@ -112,7 +112,9 @@ final class Domain {
         $args += $this->findParameters($dataNode);
         $ref = $dataNode->getAttribute('ref');
         
-        return FarahUrl::createFromReference($ref, FarahUrl::createFromComponents(FarahUrlAuthority::createFromVendorAndModule($vendorName, $moduleName), null, FarahUrlArguments::createFromValueList($args)));
+        $context = FarahUrl::createFromComponents(FarahUrlAuthority::createFromVendorAndModule($vendorName, $moduleName));
+        $url = FarahUrl::createFromReference($ref, $context);
+        return $url->withAdditionalQueryArguments(FarahUrlArguments::createFromValueList($args), overwriteExisting: false);
     }
     
     private function findModuleName(DOMElement $node): string {

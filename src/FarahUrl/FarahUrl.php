@@ -72,8 +72,7 @@ final class FarahUrl implements UriInterface, Hashable {
     }
     
     public static function createFromReference(string $ref, ?FarahUrl $contextUrl = null): FarahUrl {
-        $cache = self::cache();
-        if ($url = $cache->get($ref, null)) {
+        if ($url = self::cache()->get($ref, null)) {
             return $url;
         }
         
@@ -81,6 +80,10 @@ final class FarahUrl implements UriInterface, Hashable {
         if ($res === false) {
             throw new MalformedUrlException($ref);
         }
+        
+        $referencePath = $res['path'] ?? '';
+        $inheritedUrl = $referencePath === '' && ! isset($res['scheme']) && ! isset($res['host']) ? $contextUrl : null;
+        
         if ($contextUrl) {
             $contextAuthority = $contextUrl->getAssetAuthority();
             if (! isset($res['scheme'])) {
@@ -102,15 +105,13 @@ final class FarahUrl implements UriInterface, Hashable {
         
         $authority = FarahUrlAuthority::createFromVendorAndModule($res['user'], $res['host']);
         
-        $path = isset($res['path']) ? FarahUrlPath::createFromString($res['path'], $contextUrl?->getAssetPath()) : FarahUrlPath::createEmpty();
+        $path = $referencePath === ''
+            ? $inheritedUrl?->getAssetPath() ?? FarahUrlPath::createEmpty()
+            : FarahUrlPath::createFromString($referencePath, $contextUrl?->getAssetPath());
         
-        $arguments = FarahUrlArguments::createFromQuery($res['query'] ?? '');
-        if ($contextUrl) {
-            $contextArguments = $contextUrl->getArguments();
-            if ($contextArguments !== $arguments and ! $contextArguments->isEmpty()) {
-                $arguments = FarahUrlArguments::createFromMany($arguments, $contextArguments);
-            }
-        }
+        $arguments = isset($res['query'])
+            ? FarahUrlArguments::createFromQuery($res['query'])
+            : $inheritedUrl?->getArguments() ?? FarahUrlArguments::createEmpty();
         
         $fragment = FarahUrlStreamIdentifier::createFromString($res['fragment'] ?? '');
         
@@ -265,7 +266,7 @@ final class FarahUrl implements UriInterface, Hashable {
     }
     
     public function equals($obj): bool {
-        return ($obj instanceof self and ((string) $this === (string) $obj));
+        return $obj instanceof self && $this->id === $obj->id;
     }
     
     public function hash(): string {
