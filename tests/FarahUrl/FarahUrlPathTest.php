@@ -16,6 +16,10 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
  */
 final class FarahUrlPathTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FarahUrlPath::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlPath'!");
+    }
+    
     /** @param list<string> $fragments */
     #[DataProvider('pathSegmentProvider')]
     #[RunInSeparateProcess]

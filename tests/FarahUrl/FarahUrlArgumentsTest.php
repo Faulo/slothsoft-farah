@@ -6,8 +6,20 @@ namespace Slothsoft\Farah\FarahUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use stdClass;
+use Stringable;
+use UnexpectedValueException;
 
+/**
+ * FarahUrlArgumentsTest
+ *
+ * @see FarahUrlArguments
+ */
 final class FarahUrlArgumentsTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FarahUrlArguments::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlArguments'!");
+    }
     
     /**
      * @param array<mixed> $_inputArray
@@ -325,5 +337,86 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertNull($args->get('missing'));
         $this->assertSame('value', $args->get('missing', 'value'));
     }
+    
+    /** @dataProvider nativeValues */
+    public function testNativeValuesHaveCanonicalQueryIdentity(mixed $value, string $query, mixed $normalized): void {
+        $args = FarahUrlArguments::createFromValueList(['value' => $value]);
+        
+        $this->assertSame($query, (string) $args);
+        $this->assertSame(['value' => $normalized], $args->getValueList());
+        $this->assertSame($args, FarahUrlArguments::createFromQuery($query));
+        $this->assertSame($args, FarahUrlArguments::createEmpty()->withArgument('value', $value));
+    }
+    
+    /** @return iterable<string, array{mixed, string, mixed}> */
+    public static function nativeValues(): iterable {
+        yield 'integer' => [10, 'value=10', '10'];
+        yield 'false' => [false, 'value', ''];
+        yield 'true' => [true, 'value=1', '1'];
+        yield 'null' => [null, 'value', ''];
+        yield 'negative zero' => [-0.0, 'value=0', '0'];
+        yield 'precise float' => [1.000000000000001, 'value=1.000000000000001', '1.000000000000001'];
+        yield 'string-backed enum' => [ESerializedArgumentMode::Active, 'value=active', 'active'];
+        yield 'integer-backed enum' => [ESerializedArgumentNumber::Seven, 'value=7', '7'];
+        yield 'nested values' => [
+            ['mode' => ESerializedArgumentMode::Active, 'number' => ESerializedArgumentNumber::Seven, 'optional' => null],
+            'value[mode]=active&value[number]=7&value[optional]',
+            ['mode' => 'active', 'number' => '7', 'optional' => '']
+        ];
+    }
+    
+    public function testNestedStringableValuesUseTheirStringRepresentation(): void {
+        $value = new class implements Stringable {
+            public function __toString(): string {
+                return 'custom value';
+            }
+        };
+        $args = FarahUrlArguments::createFromValueList(['value' => ['name' => $value]]);
+        
+        $this->assertSame('value[name]=custom%20value', (string) $args);
+        $this->assertSame(['value' => ['name' => 'custom value']], $args->getValueList());
+        $this->assertSame($args, FarahUrlArguments::createFromQuery((string) $args));
+    }
+    
+    /**
+     * @dataProvider unsupportedTypes
+     * @param 'object'|'unit enum'|'resource' $type
+     */
+    public function testUnsupportedNestedValuesAreRejected(string $type): void {
+        $value = match ($type) {
+            'object' => new stdClass(),
+            'unit enum' => ESerializedArgumentUnit::Unsupported,
+            'resource' => fopen('php://temp', 'w+')
+        };
+        
+        try {
+            $this->expectException(UnexpectedValueException::class);
+            $this->expectExceptionMessage("Cannot serialize query argument 'child' of type " . get_debug_type($value));
+            FarahUrlArguments::createFromValueList(['value' => ['child' => $value]]);
+        } finally {
+            if (is_resource($value)) {
+                fclose($value);
+            }
+        }
+    }
+    
+    /** @return iterable<string, array{string}> */
+    public static function unsupportedTypes(): iterable {
+        yield 'object' => ['object'];
+        yield 'unit enum' => ['unit enum'];
+        yield 'resource' => ['resource'];
+    }
+}
+
+enum ESerializedArgumentMode: string {
+    case Active = 'active';
+}
+
+enum ESerializedArgumentNumber: int {
+    case Seven = 7;
+}
+
+enum ESerializedArgumentUnit {
+    case Unsupported;
 }
 

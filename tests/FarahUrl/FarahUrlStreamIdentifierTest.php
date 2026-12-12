@@ -13,6 +13,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class FarahUrlStreamIdentifierTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FarahUrlStreamIdentifier::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier'!");
+    }
+    
     #[RunInSeparateProcess]
     public function testEmptyFragmentReusesTheEmptyIdentifier(): void {
         $this->assertSame(FarahUrlStreamIdentifier::createEmpty(), FarahUrlStreamIdentifier::createFromString(''));

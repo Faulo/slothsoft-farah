@@ -13,7 +13,16 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
 use Slothsoft\Farah\Exception\ProtocolNotSupportedException;
 use Slothsoft\FarahTesting\TestUtils;
 
+/**
+ * FarahUrlTest
+ *
+ * @see FarahUrl
+ */
 class FarahUrlTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FarahUrl::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrl'!");
+    }
     
     #[RunInSeparateProcess]
     public function testCachedAbsoluteReferenceKeepsItsOwnComponents(): void {
@@ -60,7 +69,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string}>
      */
-    public function malformedUrlProvider(): iterable {
+    public static function malformedUrlProvider(): iterable {
         $urls = [];
         $urls[] = 'farah:///slothsoft@farah';
         $urls[] = 'farah://slothsoft@farah:port';
@@ -85,7 +94,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string}>
      */
-    public function incompleteUrlProvider(): iterable {
+    public static function incompleteUrlProvider(): iterable {
         $urls = [];
         $urls[] = '//slothsoft@farah';
         $urls[] = 'farah://slothsoft';
@@ -110,7 +119,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string}>
      */
-    public function notFarahUrlProvider(): iterable {
+    public static function notFarahUrlProvider(): iterable {
         $urls = [];
         $urls[] = 'http://slothsoft@farah';
         $urls[] = 'file://slothsoft@farah';
@@ -135,7 +144,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function absoluteUrlProvider(): iterable {
+    public static function absoluteUrlProvider(): iterable {
         $urls = [];
         $urls['farah://slothsoft@farah'] = 'farah://slothsoft@farah/';
         $urls['farah://slothsoft@farah/'] = 'farah://slothsoft@farah/';
@@ -174,7 +183,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function relativeUrlProvider(): iterable {
+    public static function relativeUrlProvider(): iterable {
         $urls = [];
         $urls['farah://slothsoft@farah/assets'] = 'farah://slothsoft@farah/assets';
         $urls['//slothsoft@farah/assets'] = 'farah://slothsoft@farah/assets';
@@ -209,6 +218,9 @@ class FarahUrlTest extends TestCase {
         }
     }
     
+    /**
+     * @throws \Exception
+     */
     public function testFileModifiedTime(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $assetsPath = realpath('assets/xsl/module.xsl');
@@ -244,7 +256,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{string, FarahUrlAuthority|string, FarahUrlPath|string|null, FarahUrlArguments|string|null, FarahUrlStreamIdentifier|string|null}>
      */
-    public function componentProvider(): iterable {
+    public static function componentProvider(): iterable {
         yield 'all strings' => [
             'farah://slothsoft@farah/some/path?hello=world#xml',
             'slothsoft@farah',
@@ -341,7 +353,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string}>
      */
-    public function withAdditionalQueryArgumentsProvider(): iterable {
+    public static function withAdditionalQueryArgumentsProvider(): iterable {
         yield 'no query stays' => [
             'farah://slothsoft@farah/?a=b',
             '',
@@ -389,7 +401,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string, 3: bool}>
      */
-    public function withAdditionalQueryArguments_overwriteExistingProvider(): iterable {
+    public static function withAdditionalQueryArguments_overwriteExistingProvider(): iterable {
         yield 'add query overwrites' => [
             'farah://slothsoft@farah/?a=b',
             'a=1',
@@ -443,7 +455,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function fragmentProvider(): iterable {
+    public static function fragmentProvider(): iterable {
         yield 'no fragment is empty string' => [
             'farah://slothsoft@farah/?a=b',
             ''

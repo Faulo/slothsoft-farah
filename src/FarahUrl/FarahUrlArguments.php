@@ -4,9 +4,12 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\FarahUrl;
 
 use ArrayIterator;
+use BackedEnum;
 use Ds\Hashable;
 use IteratorAggregate;
+use Stringable;
 use Traversable;
+use UnexpectedValueException;
 
 /**
  * Immutable value object for Farah URL query arguments.
@@ -53,7 +56,14 @@ final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
     private static function stringifyValues(array $valueList): array {
         $strings = [];
         foreach ($valueList as $key => $value) {
-            $strings[$key] = is_array($value) ? self::stringifyValues($value) : (string) $value;
+            $strings[$key] = match (true) {
+                is_array($value) => self::stringifyValues($value),
+                $value === null => '',
+                is_scalar($value) => (string) $value,
+                $value instanceof Stringable => (string) $value,
+                $value instanceof BackedEnum => (string) $value->value,
+                default => throw new UnexpectedValueException("Cannot serialize query argument '$key' of type " . get_debug_type($value))
+            };
         }
         
         return $strings;
