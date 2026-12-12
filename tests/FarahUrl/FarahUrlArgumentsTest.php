@@ -338,7 +338,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertSame('value', $args->get('missing', 'value'));
     }
     
-    /** @dataProvider nativeValues */
+    #[DataProvider('nativeValues')]
     public function testNativeValuesHaveCanonicalQueryIdentity(mixed $value, string $query, mixed $normalized): void {
         $args = FarahUrlArguments::createFromValueList(['value' => $value]);
         
@@ -379,9 +379,9 @@ final class FarahUrlArgumentsTest extends TestCase {
     }
     
     /**
-     * @dataProvider unsupportedTypes
      * @param 'object'|'unit enum'|'resource' $type
      */
+    #[DataProvider('unsupportedTypes')]
     public function testUnsupportedNestedValuesAreRejected(string $type): void {
         $value = match ($type) {
             'object' => new stdClass(),

@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Constraint\IsEqual;
@@ -57,10 +58,7 @@ class FarahUrlTest extends TestCase {
         $this->assertSame('/a/child', FarahUrl::createFromReference('child', $context)->getPath());
     }
     
-    /**
-     *
-     * @dataProvider malformedUrlProvider
-     */
+    #[DataProvider('malformedUrlProvider')]
     public function testMalformedUrlParsing(string $ref): void {
         $this->expectException(MalformedUrlException::class);
         FarahUrl::createFromReference($ref);
@@ -82,10 +80,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider incompleteUrlProvider
-     */
+    #[DataProvider('incompleteUrlProvider')]
     public function testIncompleteUrlParsing(string $ref): void {
         $this->expectException(IncompleteUrlException::class);
         FarahUrl::createFromReference($ref);
@@ -107,10 +102,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider notFarahUrlProvider
-     */
+    #[DataProvider('notFarahUrlProvider')]
     public function testNotFarahUrlParsing(string $ref): void {
         $this->expectException(ProtocolNotSupportedException::class);
         FarahUrl::createFromReference($ref);
@@ -131,10 +123,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider absoluteUrlProvider
-     */
+    #[DataProvider('absoluteUrlProvider')]
     public function testAbsoluteUrlParsing(string $expected, string $ref): void {
         $url = FarahUrl::createFromReference($ref);
         
@@ -167,10 +156,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider relativeUrlProvider
-     */
+    #[DataProvider('relativeUrlProvider')]
     public function testRelativeUrlParsing(string $expected, string $ref): void {
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'farah');
         $path = FarahUrlPath::createFromString('/testing');
@@ -235,10 +221,7 @@ class FarahUrlTest extends TestCase {
         $this->assertEquals(date($dateFormat, $expected), date($dateFormat, $actual));
     }
     
-    /**
-     *
-     * @dataProvider componentProvider
-     */
+    #[DataProvider('componentProvider')]
     public function testCreateFromComponents(string $expectedUrl, FarahUrlAuthority|string $authority, FarahUrlPath|string|null $path, FarahUrlArguments|string|null $args, FarahUrlStreamIdentifier|string|null $fragment): void {
         $expectedUrl = FarahUrl::createFromReference($expectedUrl);
         $actualUrl = FarahUrl::createFromComponents($authority, $path, $args, $fragment);
@@ -338,10 +321,7 @@ class FarahUrlTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider withAdditionalQueryArgumentsProvider
-     */
+    #[DataProvider('withAdditionalQueryArgumentsProvider')]
     public function test_withAdditionalQueryArguments(string $url, string $query, string $expected): void {
         $url = FarahUrl::createFromReference($url);
         $args = FarahUrlArguments::createFromQuery($query);
@@ -386,10 +366,7 @@ class FarahUrlTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider withAdditionalQueryArguments_overwriteExistingProvider
-     */
+    #[DataProvider('withAdditionalQueryArguments_overwriteExistingProvider')]
     public function test_withAdditionalQueryArguments_overwriteExisting(string $url, string $query, string $expected, bool $overwriteExisting): void {
         $url = FarahUrl::createFromReference($url);
         $args = FarahUrlArguments::createFromQuery($query);
@@ -441,10 +418,7 @@ class FarahUrlTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider fragmentProvider
-     */
+    #[DataProvider('fragmentProvider')]
     public function test_getFragment(string $url, string $expected): void {
         $url = FarahUrl::createFromReference($url);
         $actual = $url->getFragment();
