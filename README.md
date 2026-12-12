@@ -183,13 +183,45 @@ Farah normalizes `/a` and `/a/` to the same asset path, `/a`. A relative child p
 
 An empty or fragment-only reference keeps the base path and query arguments. A query-only reference keeps the base path and replaces the query, so `?` clears it. A reference with a scheme, authority, or non-empty path uses its own query. The stream identifier always comes from the reference.
 
+### Migrating asset parameters to Farah 2.0
+
+Update every `ExecutableBuilderStrategyInterface` implementation and direct caller to use the three-argument signature.
+
+```php
+public function buildExecutableStrategies(
+    AssetInterface $context,
+    FarahUrlArguments $args,
+    AssetArgumentsInterface $typedArgs
+): ExecutableStrategies;
+```
+
+Register builders and filters through the manifest's `executable-builder` and `parameter-filter` attributes. Implement `bindArguments(array $sanitized): AssetArgumentsInterface` on custom filters to map accepted names to a DTO. A filter may declare its concrete DTO return type, and the builder may narrow to that type with an `instanceof` assertion. `AbstractMapParameterFilter` and `AllowAllParameterFilter` provide the read-only `AssetArguments` map as a default. Its `has()` and `get()` methods support dynamic names and preserve explicitly bound null values.
+
+Explicit arguments passed to `Asset::lookupExecutable()` take priority over manifest-supplied parameters. Manifest values fill missing keys before sanitization; an explicitly supplied empty value still overrides the manifest value.
+
+Read native values from `$typedArgs`. For example, Unity's `MethodExecutable` needs the typed `quit` integer or an explicit cast from the canonical query string. Amber, Chat, and SSE already cast the checked integer parameters and still need the third builder argument.
+
+Use `$args` for canonical URLs. `FarahUrlArguments::get()` returns a normalized string or array for a present key and the supplied fallback for an absent key. Normalization converts explicit null values to empty strings, omits empty arrays recursively, sorts keys, and preserves sparse indices. `createFromQuery()` and `createFromValueList()` both follow PHP's query parameter naming rules and parsing limits. Replace the former `set()` and `delete()` calls with the objects returned by `withArgument()` and `withoutArgument()`. `createFromValueList()` and `withArgument()` also accept `Stringable` objects and backed enums, including nested array entries. `FarahUrlArguments` owns their serialization and preserves finite float precision. Both `?key` and `?key=` supply an empty string and serialize as `?key`. Asset DTOs retain null values and top-level empty-array defaults. Nested empty arrays are omitted; null values encode as empty strings. Each asset reuses an executable when the accepted parameters produce the same canonical query.
+
+Choose a sanitizer based on the type the builder needs.
+
+Sanitizers define executable cache identity before the builder runs. Their results may contain scalars, `Stringable` objects, backed enum cases, and recursively sanitized arrays. Farah encodes scalars and `Stringable` objects as query strings and enum cases through their backing values; unsupported objects and resources throw `UnexpectedValueException`. Null values encode as empty strings; empty arrays are omitted from the query. Finite floats retain their round-trip precision. Sanitizers must accept the canonical query encoding of their non-null scalar and object results. They own the interpretation of empty query values. Missing parameters are passed to `apply()` as null. Resolve contextual defaults, such as a connection's IP address, there so that the resolved value participates in the cache key. `bindArguments()` only packages the normalized native values into a DTO; it must not apply further normalization or resolve additional defaults. Binding and executable building happen only on cache misses.
+
+- `Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer\EnumSanitizer` accepts a default string-backed enum case, such as `new EnumSanitizer(SearchMode::Names)`. The DTO receives the case and the URL receives its backing string.
+- `EnumListSanitizer` resolves array entries or whitespace-separated tokens to backed enum cases in input order. Use `new EnumListSanitizer(SearchMode::class)` for every case or `allowedCases: [SearchMode::Printings]` for a subset. Unknown tokens are discarded and the default is an empty list. The DTO receives enum cases and the canonical URL stores their backing values as strings.
+- Core 1.17's `ArraySanitizer(fields: [...])` applies a sanitizer per declared child field and supports nested field maps. Omitted fields stay absent and unknown fields are discarded.
+- `NullableFarahUrlSanitizer` accepts an optional default as a `FarahUrl` or reference string and an optional `FarahUrl` base. When the base is omitted, references resolve against `Module::getBaseUrl()` at use time. Missing values, arrays, objects without `__toString()`, and rejected references use the resolved default. A default is cached once it resolves to a URL. Use `new NullableFarahUrlSanitizer()` for a `null` fallback. An empty string follows the normal reference resolution rules and resolves to the base URL.
+
 ## Command-Line Usage
 
-Install dependencies first:
+Initialize the testing submodule and install dependencies when working from a Farah checkout.
 
 ```bash
+git submodule update --init --recursive
 composer install
 ```
+
+With DDEV, run `ddev composer install` after initializing the submodule. Composer uses the pinned checkout for Farah's own tests.
 
 Retrieve an asset by Farah URL:
 

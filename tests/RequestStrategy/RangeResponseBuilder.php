@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\RequestStrategy;
 
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
@@ -15,7 +16,7 @@ final class RangeResponseBuilder implements ExecutableBuilderStrategyInterface {
     
     public static StreamBuilderStrategyInterface $streamBuilder;
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         return new ExecutableStrategies(new MapResultBuilder(self::$streamBuilder));
     }
 }

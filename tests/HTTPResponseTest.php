@@ -21,6 +21,7 @@ final class HTTPResponseTest extends TestCase {
         $environment = [];
         stream_wrapper_unregister('php');
         try {
+            $this->assertTrue(stream_wrapper_register('php', UnreadableInputStream::class));
             $response->addTrackingInfo($environment);
         } finally {
             stream_wrapper_restore('php');

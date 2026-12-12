@@ -164,19 +164,20 @@ final class Asset implements AssetInterface {
     }
     
     public function lookupExecutable(?FarahUrlArguments $args = null): ExecutableInterface {
-        if ($args === null) {
-            $args = $this->getManifestArguments();
-        } else {
-            $args = $args->withArguments($this->getManifestArguments());
-        }
-        $args = $this->applyParameterFilter($args);
+        $supplied = $args === null
+            ? $this->getManifestArguments()
+            : $args->getValueList() + $this->getManifestArguments();
+        $sanitized = $this->sanitizeArguments($supplied);
+        $args = FarahUrlArguments::createFromValueList($sanitized);
         if (! $this->executables->has($args)) {
-            $this->executables->put($args, $this->createExecutable($args));
+            $typedArgs = $this->strategies->parameterFilter->bindArguments($sanitized);
+            $this->executables->put($args, $this->createExecutable($args, $typedArgs));
         }
         return $this->executables->get($args);
     }
     
-    private function getManifestArguments(): FarahUrlArguments {
+    /** @return array<array-key, mixed> */
+    private function getManifestArguments(): array {
         $data = iterator_to_array($this->getSuppliedParameters());
         foreach ($this->getAssetChildren() as $child) {
             if ($child->isParameterSupplierInstruction()) {
@@ -185,7 +186,7 @@ final class Asset implements AssetInterface {
                 }
             }
         }
-        return FarahUrlArguments::createFromValueList($data);
+        return $data;
     }
     
     /**
@@ -195,34 +196,26 @@ final class Asset implements AssetInterface {
         return $this->strategies->parameterSupplier->supplyParameters($this);
     }
     
-    private function applyParameterFilter(FarahUrlArguments $args): FarahUrlArguments {
-        $valueList = $args->getValueList();
-        $hasChanged = false;
+    /**
+     * @param array<array-key, mixed> $values
+     * @return array<array-key, mixed>
+     */
+    private function sanitizeArguments(array $values): array {
         $filter = $this->strategies->parameterFilter;
-        foreach ($valueList as $name => $value) {
+        foreach (array_keys($values) as $name) {
             if (! $filter->isAllowedName((string) $name)) {
-                unset($valueList[$name]);
-                $hasChanged = true;
+                unset($values[$name]);
             }
         }
         foreach ($filter->getValueSanitizers() as $name => $sanitizer) {
-            if (isset($valueList[$name])) {
-                $value = $sanitizer->apply($valueList[$name]);
-                if ($valueList[$name] !== $value) {
-                    $valueList[$name] = $value;
-                    $hasChanged = true;
-                }
-            } else {
-                $valueList[$name] = $sanitizer->getDefault();
-                $hasChanged = true;
-            }
+            $values[$name] = $sanitizer->apply($values[$name] ?? null);
         }
-        return $hasChanged ? FarahUrlArguments::createFromValueList($valueList) : $args;
+        return $values;
     }
     
-    private function createExecutable(FarahUrlArguments $args): ExecutableInterface {
+    private function createExecutable(FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableInterface {
         try {
-            $strategies = $this->strategies->executableBuilder->buildExecutableStrategies($this, $args);
+            $strategies = $this->strategies->executableBuilder->buildExecutableStrategies($this, $args, $typedArgs);
             return new Executable($this, $args, $strategies);
         } catch (HttpDownloadAssetException $e) {
             $strategies = $e->getStrategies();

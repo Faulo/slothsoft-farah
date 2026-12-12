@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<assets xmlns="http://schema.slothsoft.net/farah/module" version="1.1">
+    <custom-asset name="search" executable-builder="Slothsoft\Farah\Module\Asset\ArgumentsExecutableBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\SearchParameterFilter" />
+    <custom-asset name="search-defaults" executable-builder="Slothsoft\Farah\Module\Asset\ArgumentsExecutableBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\SearchParameterFilter">
+        <param name="search-mode" value="printings" />
+        <param name="weight" value="0.5" />
+        <param name="label" value="manifest" />
+    </custom-asset>
+    <custom-asset name="reference" executable-builder="Slothsoft\Farah\Module\Asset\ArgumentsExecutableBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\ReferenceParameterFilter" />
+    <custom-asset name="dynamic" executable-builder="Slothsoft\Farah\Module\Asset\ArgumentsExecutableBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AllowAllParameterFilter" />
+</assets>

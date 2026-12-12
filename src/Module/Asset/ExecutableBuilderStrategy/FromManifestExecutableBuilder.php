@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy;
 use Slothsoft\Farah\Dictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlPath;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FromManifestInstructionBuilder;
@@ -41,7 +42,7 @@ final class FromManifestExecutableBuilder implements ExecutableBuilderStrategyIn
         return true;
     }
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $translateResult = self::canTranslate($context->getManifest(), $context->getUrlPath());
         $resultBuilder = new TransformationResultBuilder($translateResult);
         $instructionBuilder = new FromManifestInstructionBuilder();

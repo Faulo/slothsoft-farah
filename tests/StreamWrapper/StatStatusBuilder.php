@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\StreamWrapper;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
@@ -15,7 +16,7 @@ use Slothsoft\Farah\Module\Result\ResultStrategies;
 
 /** Exercises statUrl's policy for an HTTP status with no result to inspect. */
 final class StatStatusBuilder implements ExecutableBuilderStrategyInterface, ResultBuilderStrategyInterface {
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         return new ExecutableStrategies($this);
     }
     

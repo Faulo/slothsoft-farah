@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy;
 
 use Slothsoft\Farah\Daemon\AbstractDaemonServer;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ChunkWriterResultBuilder;
@@ -20,7 +21,7 @@ final class DaemonExecutableBuilder implements ExecutableBuilderStrategyInterfac
     
     private bool $todo = true;
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         if ($this->todo) {
             return new ExecutableStrategies(new NullResultBuilder());
         }

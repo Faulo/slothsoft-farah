@@ -7,12 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add enum, enum list, and Farah URL sanitizers for asset filters. Filters can also use Core's nested array fields.
+
 ### Changed
 
+- Run the development test suite on PHPUnit 10.5.
+- Require `slothsoft/core` 1.17.0 or newer.
+- For Farah 2.0, filters bind typed sanitizer results to `AssetArgumentsInterface` DTOs and executable builders receive the DTO as a required third argument.
+- `FarahUrlArguments` serializes native scalars, `Stringable` objects, backed enums, and nested arrays for both direct callers and asset lookups. Null values encode as empty strings and remain null in DTOs. Sanitizers define cache identity before DTO binding and executable lookup.
+- Sanitize missing asset parameters through `apply(null)` before cache lookup, allowing sanitizers to resolve contextual defaults.
 - Make `FarahUrlArguments` readonly and normalize values together with the query string. Empty arrays are omitted recursively, and sparse indices and nested list entries survive a round trip.
 - Make Farah URL authorities, paths, and stream identifiers readonly. Authorities reject extra `@` separators, and path fragments are joined and normalized as one path.
 - Use the canonical Farah URL string for caching, equality, and hashing. Vendor and module names reject `@`, `/`, `:`, `?`, and `#`. Asset paths reject raw `?` and `#`.
 - Inherit context query arguments only for empty and fragment-only Farah URL references. Page routing applies sitemap and request parameters as explicit defaults.
+
+### Fixed
+
+- Give explicit asset arguments priority over manifest-supplied parameters, including explicit empty values.
 
 ## [1.31.0] - 2026-12-06
 

@@ -8,6 +8,7 @@ use Slothsoft\Core\IO\Writable\Decorators\ChunkWriterFileCache;
 use Slothsoft\Core\IO\Writable\Delegates\ChunkWriterFromChunksDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
@@ -37,10 +38,10 @@ final class FontFaceBuilder implements ExecutableBuilderStrategyInterface {
         'application/vnd.ms-fontobject' => 'embedded-opentype'
     ];
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $assetsRef = $args->get(FontFaceParameterFilter::PARAM_ASSETS);
         
-        if ($assetsRef === '') {
+        if (! is_string($assetsRef) || $assetsRef === '') {
             return new ExecutableStrategies(new NullResultBuilder());
         }
         

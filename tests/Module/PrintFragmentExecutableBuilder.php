@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Module;
 use Slothsoft\Core\IO\Writable\Delegates\StringWriterFromStringDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
@@ -16,7 +17,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StringWriterStreamBuilde
 
 class PrintFragmentExecutableBuilder implements ExecutableBuilderStrategyInterface, ResultBuilderStrategyInterface {
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         return new ExecutableStrategies($this);
     }
     

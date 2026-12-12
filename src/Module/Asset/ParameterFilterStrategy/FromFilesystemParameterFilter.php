@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy;
 
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 
 /**
@@ -19,6 +20,10 @@ final class FromFilesystemParameterFilter implements ParameterFilterStrategyInte
     
     public function getValueSanitizers(): iterable {
         return [];
+    }
+    
+    public function bindArguments(array $sanitized): AssetArguments {
+        return new AssetArguments($sanitized);
     }
 }
 

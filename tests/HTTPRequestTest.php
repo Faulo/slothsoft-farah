@@ -46,6 +46,7 @@ final class HTTPRequestTest extends TestCase {
         $request = new HTTPRequest();
         stream_wrapper_unregister('php');
         try {
+            $this->assertTrue(stream_wrapper_register('php', UnreadableInputStream::class));
             $this->assertFalse($request->getBody());
             $this->assertFalse($request->getInput());
         } finally {
@@ -67,6 +68,7 @@ final class HTTPRequestTest extends TestCase {
         $request = new HTTPRequest();
         stream_wrapper_unregister('php');
         try {
+            $this->assertTrue(stream_wrapper_register('php', UnreadableInputStream::class));
             $this->expectException(RuntimeException::class);
             $this->expectExceptionMessage('Unable to read request body.');
             $request->$reader();

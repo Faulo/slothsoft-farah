@@ -24,7 +24,6 @@ final readonly class EnumSanitizer implements SanitizerInterface {
         if (! is_string($value) || $value === '') {
             return $this->default;
         }
-        
         return $this->default::tryFrom($value) ?? $this->default;
     }
     

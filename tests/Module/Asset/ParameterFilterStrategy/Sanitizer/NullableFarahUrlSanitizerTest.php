@@ -59,4 +59,14 @@ final class NullableFarahUrlSanitizerTest extends TestCase {
         $this->assertSame(FarahUrl::createFromReference('farah://test@sanitizer/custom-sets'), $sanitizer->apply('custom-sets'));
         $this->assertSame($default, $sanitizer->getDefault());
     }
+    
+    public function testEmptyReferenceResolvesBaseWithNullFallback(): void {
+        $base = FarahUrl::createFromReference('farah://test@caller/exports');
+        $sanitizer = new NullableFarahUrlSanitizer(baseUrl: $base);
+        $normalized = $sanitizer->apply(null);
+        
+        $this->assertNull($normalized);
+        $this->assertSame($base, $sanitizer->apply(''));
+        $this->assertSame($base, $sanitizer->apply((string) $base));
+    }
 }

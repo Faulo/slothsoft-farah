@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Internal;
 
+use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 
@@ -20,5 +21,9 @@ final class SitemapParameterFilter implements ParameterFilterStrategyInterface {
     
     public function getValueSanitizers(): iterable {
         return [];
+    }
+    
+    public function bindArguments(array $sanitized): AssetArguments {
+        return new AssetArguments($sanitized);
     }
 }

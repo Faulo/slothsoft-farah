@@ -12,6 +12,7 @@ use Slothsoft\Farah\Exception\HttpDownloadException;
 use Slothsoft\Farah\Exception\HttpDownloadExecutableException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
@@ -33,7 +34,7 @@ final class DownloadArchiveBuilder implements ExecutableBuilderStrategyInterface
     public static ?ResultInterface $selectedResult = null;
     
     /** @throws Exception */
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         if ($args->get('stage', 'asset') === 'asset' && $args->get('action', '') !== '') {
             // This is the pattern used by server-archive's executable builder.
             throw new HttpDownloadAssetException(new ExecutableStrategies($this->fileBuilder()), $args->get('action') === 'show');

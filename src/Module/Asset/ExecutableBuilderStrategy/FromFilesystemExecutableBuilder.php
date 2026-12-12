@@ -7,6 +7,7 @@ use Slothsoft\Core\IO\FileInfoFactory;
 use Slothsoft\Core\MimeTypeDictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\Base64FileResultBuilder;
@@ -25,7 +26,7 @@ use SplFileInfo;
  */
 final class FromFilesystemExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $path = $context->getManifestElement()->getAttribute(Manifest::ATTR_REALPATH);
         $type = $context->getManifestElement()->getAttribute(Manifest::ATTR_TYPE, '*/*');
         
