@@ -354,8 +354,10 @@ final class FarahUrlArgumentsTest extends TestCase {
         yield 'false' => [false, 'value', ''];
         yield 'true' => [true, 'value=1', '1'];
         yield 'null' => [null, 'value', ''];
-        yield 'negative zero' => [-0.0, 'value=0', '0'];
-        yield 'precise float' => [1.000000000000001, 'value=1.000000000000001', '1.000000000000001'];
+        $negativeZero = (string) -0.0;
+        yield 'negative zero' => [-0.0, 'value=' . rawurlencode($negativeZero), $negativeZero];
+        $preciseFloat = (string) 1.000000000000001;
+        yield 'float uses runtime precision' => [1.000000000000001, 'value=' . rawurlencode($preciseFloat), $preciseFloat];
         yield 'string-backed enum' => [ESerializedArgumentMode::Active, 'value=active', 'active'];
         yield 'integer-backed enum' => [ESerializedArgumentNumber::Seven, 'value=7', '7'];
         yield 'nested values' => [

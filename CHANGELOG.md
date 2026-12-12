@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Run the development test suite on PHPUnit 10.5.
 - Require `slothsoft/core` 1.17.0 or newer.
 - For Farah 2.0, filters bind typed sanitizer results to `AssetArgumentsInterface` DTOs and executable builders receive the DTO as a required third argument.
-- `FarahUrlArguments` serializes native scalars, `Stringable` objects, backed enums, and nested arrays for both direct callers and asset lookups. Null values encode as empty strings and remain null in DTOs. Sanitizers define cache identity before DTO binding and executable lookup.
+- `FarahUrlArguments` serializes native scalars, `Stringable` objects, backed enums, and nested arrays for both direct callers and asset lookups. Null values encode as empty strings and remain null in DTOs. Float query encoding follows PHP's runtime `precision` setting. Sanitizers define cache identity before DTO binding and executable lookup.
 - Sanitize missing asset parameters through `apply(null)` before cache lookup, allowing sanitizers to resolve contextual defaults.
 - Make `FarahUrlArguments` readonly and normalize values together with the query string. Empty arrays are omitted recursively, and sparse indices and nested list entries survive a round trip.
 - Make Farah URL authorities, paths, and stream identifiers readonly. Authorities reject extra `@` separators, and path fragments are joined and normalized as one path.

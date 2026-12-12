@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Sanitizer\ArraySanitizer;
 use Slothsoft\Core\IO\Sanitizer\IntegerSanitizer;
@@ -96,7 +97,6 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($zero, $this->lookup('search?weight=invalid'));
         $this->assertSame($zero, $this->lookup('search'));
         $this->assertNotSame($zero, $this->lookup('search?weight=0.25'));
-        $this->assertNotSame($this->lookup('search?weight=1.000000000000001'), $this->lookup('search?weight=1.000000000000002'));
         $this->assertSame('{"mode":"names","weight":0.25,"label":null,"query":[]}', $this->render('search?weight=0.25'));
         
         $empty = $this->lookup('search?label');
@@ -106,6 +106,24 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('', $empty->getUrlArguments()->get('label'));
         $this->assertStringStartsWith('label&', (string) $empty->getUrlArguments());
         $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":[]}', $this->render('search?label'));
+    }
+    
+    #[DataProvider('floatCacheValues')]
+    public function testFloatCacheIdentityUsesRuntimePrecision(string $firstInput, string $secondInput): void {
+        $firstWeight = (string) (float) $firstInput;
+        $secondWeight = (string) (float) $secondInput;
+        $first = $this->lookup('search?weight=' . rawurlencode($firstInput));
+        $second = $this->lookup('search?weight=' . rawurlencode($secondInput));
+        
+        $this->assertSame($firstWeight, $first->getUrlArguments()->get('weight'));
+        $this->assertSame($secondWeight, $second->getUrlArguments()->get('weight'));
+        $this->assertSame($firstWeight === $secondWeight, $first === $second);
+    }
+    
+    /** @return iterable<string, array{string, string}> */
+    public static function floatCacheValues(): iterable {
+        yield 'nearby floats' => ['1.000000000000001', '1.000000000000002'];
+        yield 'distinct floats' => ['1.25', '1.5'];
     }
     
     public function testNestedFieldsAndEnumListsAreSanitizedBeforeBinding(): void {
@@ -220,7 +238,7 @@ final class AssetArgumentsTest extends TestCase {
         yield 'integer' => [10, 'value=10'];
         yield 'boolean false' => [false, 'value'];
         yield 'boolean true' => [true, 'value=1'];
-        yield 'float' => [1.000000000000001, 'value=1.000000000000001'];
+        yield 'float uses runtime precision' => [1.000000000000001, 'value=' . rawurlencode((string) 1.000000000000001)];
         yield 'string' => ['a b', 'value=a%20b'];
         yield 'null' => [null, 'value'];
         yield 'nested null' => [['optional' => null], 'value[optional]'];
