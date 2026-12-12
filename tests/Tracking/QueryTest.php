@@ -28,7 +28,7 @@ final class QueryTest extends TestCase {
     }
     
     /** @return iterable<string, array{string}> */
-    public function readOperations(): iterable {
+    public static function readOperations(): iterable {
         foreach (['select', 'group', 'count', 'rollback', 'current', 'outdated', 'parse', 'backup', 'import'] as $operation) {
             yield $operation => [$operation];
         }
@@ -51,7 +51,7 @@ final class QueryTest extends TestCase {
      * @runInSeparateProcess
      */
     public function testEmptyResultIsSuccessful(string $operation): void {
-        $this->configureConnection([$this->result($operation === 'count' ? [['count' => 0]] : [])]);
+        $this->configureConnection([$this->mockQueryResult($operation === 'count' ? [['count' => 0]] : [])]);
         $expected = match ($operation) {
             'count', 'rollback', 'parse', 'import' => 0,
             'backup' => null,
@@ -61,7 +61,7 @@ final class QueryTest extends TestCase {
     }
     
     /** @return iterable<string, array{string}> */
-    public function batchOperations(): iterable {
+    public static function batchOperations(): iterable {
         yield 'parse' => ['parse'];
         yield 'backup' => ['backup'];
     }
@@ -72,7 +72,7 @@ final class QueryTest extends TestCase {
      */
     public function testFailedBatchReadDoesNotWriteOrAdvance(string $operation): void {
         // The ID lookup succeeds, but fetching those records fails. No update or delete may follow.
-        $this->configureConnection([$this->result([['id' => 42]]), false]);
+        $this->configureConnection([$this->mockQueryResult([['id' => 42]]), false]);
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Failed to read tracking table "temp".');
         $this->read($operation);
@@ -108,7 +108,7 @@ final class QueryTest extends TestCase {
     }
     
     /** @param list<array<string, mixed>> $rows */
-    private function result(array $rows): mysqli_result {
+    private function mockQueryResult(array $rows): mysqli_result {
         $result = $this->createMock(mysqli_result::class);
         $result->method('fetch_all')->willReturn($rows);
         $result->method('getIterator')->willReturn(new ArrayIterator($rows));
