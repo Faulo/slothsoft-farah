@@ -17,6 +17,6 @@ final class ArchiveTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(Archive::class), "Failed to load class 'Slothsoft\Farah\Tracking\Archive'!");
+        $this->assertTrue(class_exists(Archive::class), 'Failed to load class ' . Archive::class . '.');
     }
 }

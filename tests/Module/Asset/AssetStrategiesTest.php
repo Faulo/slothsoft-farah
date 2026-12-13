@@ -17,6 +17,6 @@ final class AssetStrategiesTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(AssetStrategies::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\AssetStrategies'!");
+        $this->assertTrue(class_exists(AssetStrategies::class), 'Failed to load class ' . AssetStrategies::class . '.');
     }
 }

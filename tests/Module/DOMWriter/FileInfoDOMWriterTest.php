@@ -17,6 +17,6 @@ final class FileInfoDOMWriterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileInfoDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\FileInfoDOMWriter'!");
+        $this->assertTrue(class_exists(FileInfoDOMWriter::class), 'Failed to load class ' . FileInfoDOMWriter::class . '.');
     }
 }

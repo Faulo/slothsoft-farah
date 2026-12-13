@@ -17,6 +17,6 @@ final class ExecutableContainerTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ExecutableContainer::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ExecutableContainer'!");
+        $this->assertTrue(class_exists(ExecutableContainer::class), 'Failed to load class ' . ExecutableContainer::class . '.');
     }
 }

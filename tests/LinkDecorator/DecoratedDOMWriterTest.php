@@ -17,6 +17,6 @@ final class DecoratedDOMWriterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(DecoratedDOMWriter::class), "Failed to load class 'Slothsoft\Farah\LinkDecorator\DecoratedDOMWriter'!");
+        $this->assertTrue(class_exists(DecoratedDOMWriter::class), 'Failed to load class ' . DecoratedDOMWriter::class . '.');
     }
 }

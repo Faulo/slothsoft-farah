@@ -17,6 +17,6 @@ final class FromFilesystemExecutableBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FromFilesystemExecutableBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromFilesystemExecutableBuilder'!");
+        $this->assertTrue(class_exists(FromFilesystemExecutableBuilder::class), 'Failed to load class ' . FromFilesystemExecutableBuilder::class . '.');
     }
 }

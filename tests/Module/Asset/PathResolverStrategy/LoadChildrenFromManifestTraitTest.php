@@ -17,6 +17,6 @@ final class LoadChildrenFromManifestTraitTest extends TestCase {
     
     #[Test]
     public function testTraitExists(): void {
-        $this->assertTrue(trait_exists(LoadChildrenFromManifestTrait::class), "Failed to load trait 'Slothsoft\Farah\Module\Asset\PathResolverStrategy\LoadChildrenFromManifestTrait'!");
+        $this->assertTrue(trait_exists(LoadChildrenFromManifestTrait::class), 'Failed to load trait ' . LoadChildrenFromManifestTrait::class . '.');
     }
 }

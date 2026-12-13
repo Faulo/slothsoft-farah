@@ -17,6 +17,6 @@ final class RequestStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(RequestStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\RequestStrategy\RequestStrategyInterface'!");
+        $this->assertTrue(interface_exists(RequestStrategyInterface::class), 'Failed to load interface ' . RequestStrategyInterface::class . '.');
     }
 }

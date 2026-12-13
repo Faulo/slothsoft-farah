@@ -17,6 +17,6 @@ final class RequestBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(RequestBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\RequestBuilder'!");
+        $this->assertTrue(class_exists(RequestBuilder::class), 'Failed to load class ' . RequestBuilder::class . '.');
     }
 }

@@ -17,6 +17,6 @@ final class HttpStatusExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(HttpStatusException::class), "Failed to load class 'Slothsoft\Farah\Exception\HttpStatusException'!");
+        $this->assertTrue(class_exists(HttpStatusException::class), 'Failed to load class ' . HttpStatusException::class . '.');
     }
 }

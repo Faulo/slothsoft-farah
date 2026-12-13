@@ -17,6 +17,6 @@ final class DefaultAssetBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(DefaultAssetBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\DefaultAssetBuilder'!");
+        $this->assertTrue(class_exists(DefaultAssetBuilder::class), 'Failed to load class ' . DefaultAssetBuilder::class . '.');
     }
 }

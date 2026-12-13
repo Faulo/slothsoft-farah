@@ -17,6 +17,6 @@ final class LogTableTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(LogTable::class), "Failed to load class 'Slothsoft\Farah\Tracking\LogTable'!");
+        $this->assertTrue(class_exists(LogTable::class), 'Failed to load class ' . LogTable::class . '.');
     }
 }

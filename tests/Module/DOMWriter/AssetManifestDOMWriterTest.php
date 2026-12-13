@@ -17,6 +17,6 @@ final class AssetManifestDOMWriterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(AssetManifestDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\AssetManifestDOMWriter'!");
+        $this->assertTrue(class_exists(AssetManifestDOMWriter::class), 'Failed to load class ' . AssetManifestDOMWriter::class . '.');
     }
 }

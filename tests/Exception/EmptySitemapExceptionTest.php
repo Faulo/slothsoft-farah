@@ -17,6 +17,6 @@ final class EmptySitemapExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(EmptySitemapException::class), "Failed to load class 'Slothsoft\Farah\Exception\EmptySitemapException'!");
+        $this->assertTrue(class_exists(EmptySitemapException::class), 'Failed to load class ' . EmptySitemapException::class . '.');
     }
 }

@@ -17,6 +17,6 @@ final class DocumentStreamWrapperTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(DocumentStreamWrapper::class), "Failed to load class 'Slothsoft\Farah\StreamWrapper\DocumentStreamWrapper'!");
+        $this->assertTrue(class_exists(DocumentStreamWrapper::class), 'Failed to load class ' . DocumentStreamWrapper::class . '.');
     }
 }

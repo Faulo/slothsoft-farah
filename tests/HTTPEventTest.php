@@ -17,6 +17,6 @@ final class HTTPEventTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(HTTPEvent::class), "Failed to load class 'Slothsoft\Farah\HTTPEvent'!");
+        $this->assertTrue(class_exists(HTTPEvent::class), 'Failed to load class ' . HTTPEvent::class . '.');
     }
 }

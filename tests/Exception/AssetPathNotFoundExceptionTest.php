@@ -17,6 +17,6 @@ final class AssetPathNotFoundExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(AssetPathNotFoundException::class), "Failed to load class 'Slothsoft\Farah\Exception\AssetPathNotFoundException'!");
+        $this->assertTrue(class_exists(AssetPathNotFoundException::class), 'Failed to load class ' . AssetPathNotFoundException::class . '.');
     }
 }

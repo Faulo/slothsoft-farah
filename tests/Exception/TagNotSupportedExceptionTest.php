@@ -17,6 +17,6 @@ final class TagNotSupportedExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(TagNotSupportedException::class), "Failed to load class 'Slothsoft\Farah\Exception\TagNotSupportedException'!");
+        $this->assertTrue(class_exists(TagNotSupportedException::class), 'Failed to load class ' . TagNotSupportedException::class . '.');
     }
 }

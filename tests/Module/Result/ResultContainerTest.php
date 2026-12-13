@@ -17,6 +17,6 @@ final class ResultContainerTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ResultContainer::class), "Failed to load class 'Slothsoft\Farah\Module\Result\ResultContainer'!");
+        $this->assertTrue(class_exists(ResultContainer::class), 'Failed to load class ' . ResultContainer::class . '.');
     }
 }

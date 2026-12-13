@@ -17,6 +17,6 @@ final class NullExecutableBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(NullExecutableBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\NullExecutableBuilder'!");
+        $this->assertTrue(class_exists(NullExecutableBuilder::class), 'Failed to load class ' . NullExecutableBuilder::class . '.');
     }
 }

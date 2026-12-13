@@ -17,6 +17,6 @@ final class NullPathResolverTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(NullPathResolver::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\PathResolverStrategy\NullPathResolver'!");
+        $this->assertTrue(class_exists(NullPathResolver::class), 'Failed to load class ' . NullPathResolver::class . '.');
     }
 }

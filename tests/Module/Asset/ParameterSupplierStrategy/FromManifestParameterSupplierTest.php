@@ -17,6 +17,6 @@ final class FromManifestParameterSupplierTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FromManifestParameterSupplier::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\FromManifestParameterSupplier'!");
+        $this->assertTrue(class_exists(FromManifestParameterSupplier::class), 'Failed to load class ' . FromManifestParameterSupplier::class . '.');
     }
 }

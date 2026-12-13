@@ -17,6 +17,6 @@ final class ManifestContainerTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ManifestContainer::class), "Failed to load class 'Slothsoft\Farah\Module\Manifest\ManifestContainer'!");
+        $this->assertTrue(class_exists(ManifestContainer::class), 'Failed to load class ' . ManifestContainer::class . '.');
     }
 }

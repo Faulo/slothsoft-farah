@@ -17,6 +17,6 @@ final class FromReferenceExecutableBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FromReferenceExecutableBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromReferenceExecutableBuilder'!");
+        $this->assertTrue(class_exists(FromReferenceExecutableBuilder::class), 'Failed to load class ' . FromReferenceExecutableBuilder::class . '.');
     }
 }

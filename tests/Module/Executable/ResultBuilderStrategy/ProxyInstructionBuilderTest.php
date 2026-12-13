@@ -17,6 +17,6 @@ final class ProxyInstructionBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ProxyInstructionBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ProxyInstructionBuilder'!");
+        $this->assertTrue(class_exists(ProxyInstructionBuilder::class), 'Failed to load class ' . ProxyInstructionBuilder::class . '.');
     }
 }

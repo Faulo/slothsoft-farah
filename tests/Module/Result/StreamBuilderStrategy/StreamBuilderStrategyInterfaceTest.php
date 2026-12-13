@@ -17,6 +17,6 @@ final class StreamBuilderStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(StreamBuilderStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInterface'!");
+        $this->assertTrue(interface_exists(StreamBuilderStrategyInterface::class), 'Failed to load interface ' . StreamBuilderStrategyInterface::class . '.');
     }
 }

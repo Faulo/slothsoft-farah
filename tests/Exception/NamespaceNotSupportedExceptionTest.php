@@ -17,6 +17,6 @@ final class NamespaceNotSupportedExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(NamespaceNotSupportedException::class), "Failed to load class 'Slothsoft\Farah\Exception\NamespaceNotSupportedException'!");
+        $this->assertTrue(class_exists(NamespaceNotSupportedException::class), 'Failed to load class ' . NamespaceNotSupportedException::class . '.');
     }
 }

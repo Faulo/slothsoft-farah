@@ -17,6 +17,6 @@ final class SendHeaderStrategyTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(SendHeaderStrategy::class), "Failed to load class 'Slothsoft\Farah\ResponseStrategy\SendHeaderStrategy'!");
+        $this->assertTrue(class_exists(SendHeaderStrategy::class), 'Failed to load class ' . SendHeaderStrategy::class . '.');
     }
 }

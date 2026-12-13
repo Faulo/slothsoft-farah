@@ -17,6 +17,6 @@ final class StreamTypeNotSupportedExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(StreamTypeNotSupportedException::class), "Failed to load class 'Slothsoft\Farah\Exception\StreamTypeNotSupportedException'!");
+        $this->assertTrue(class_exists(StreamTypeNotSupportedException::class), 'Failed to load class ' . StreamTypeNotSupportedException::class . '.');
     }
 }

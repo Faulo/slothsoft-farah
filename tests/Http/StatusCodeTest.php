@@ -17,6 +17,6 @@ final class StatusCodeTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(StatusCode::class), "Failed to load class 'Slothsoft\Farah\Http\StatusCode'!");
+        $this->assertTrue(class_exists(StatusCode::class), 'Failed to load class ' . StatusCode::class . '.');
     }
 }

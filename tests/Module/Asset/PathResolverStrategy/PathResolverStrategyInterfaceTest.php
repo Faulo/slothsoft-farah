@@ -17,6 +17,6 @@ final class PathResolverStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(PathResolverStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface'!");
+        $this->assertTrue(interface_exists(PathResolverStrategyInterface::class), 'Failed to load interface ' . PathResolverStrategyInterface::class . '.');
     }
 }

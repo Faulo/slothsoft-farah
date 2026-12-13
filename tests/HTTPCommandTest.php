@@ -17,6 +17,6 @@ final class HTTPCommandTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(HTTPCommand::class), "Failed to load class 'Slothsoft\Farah\HTTPCommand'!");
+        $this->assertTrue(class_exists(HTTPCommand::class), 'Failed to load class ' . HTTPCommand::class . '.');
     }
 }

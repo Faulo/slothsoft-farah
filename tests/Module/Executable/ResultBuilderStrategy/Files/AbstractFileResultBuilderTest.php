@@ -17,6 +17,6 @@ final class AbstractFileResultBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(AbstractFileResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\AbstractFileResultBuilder'!");
+        $this->assertTrue(class_exists(AbstractFileResultBuilder::class), 'Failed to load class ' . AbstractFileResultBuilder::class . '.');
     }
 }

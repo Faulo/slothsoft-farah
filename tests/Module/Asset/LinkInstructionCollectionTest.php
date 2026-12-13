@@ -17,6 +17,6 @@ final class LinkInstructionCollectionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(LinkInstructionCollection::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\LinkInstructionCollection'!");
+        $this->assertTrue(class_exists(LinkInstructionCollection::class), 'Failed to load class ' . LinkInstructionCollection::class . '.');
     }
 }

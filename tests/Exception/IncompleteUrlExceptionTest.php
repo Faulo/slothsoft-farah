@@ -17,6 +17,6 @@ final class IncompleteUrlExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(IncompleteUrlException::class), "Failed to load class 'Slothsoft\Farah\Exception\IncompleteUrlException'!");
+        $this->assertTrue(class_exists(IncompleteUrlException::class), 'Failed to load class ' . IncompleteUrlException::class . '.');
     }
 }

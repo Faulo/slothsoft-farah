@@ -17,6 +17,6 @@ final class ContainerInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(ContainerInterface::class), "Failed to load interface 'Slothsoft\Farah\Container\ContainerInterface'!");
+        $this->assertTrue(interface_exists(ContainerInterface::class), 'Failed to load interface ' . ContainerInterface::class . '.');
     }
 }

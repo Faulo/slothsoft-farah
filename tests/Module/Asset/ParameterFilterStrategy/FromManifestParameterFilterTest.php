@@ -17,6 +17,6 @@ final class FromManifestParameterFilterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FromManifestParameterFilter::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\FromManifestParameterFilter'!");
+        $this->assertTrue(class_exists(FromManifestParameterFilter::class), 'Failed to load class ' . FromManifestParameterFilter::class . '.');
     }
 }

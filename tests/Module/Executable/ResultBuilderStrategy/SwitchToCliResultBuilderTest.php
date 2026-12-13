@@ -17,6 +17,6 @@ final class SwitchToCliResultBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(SwitchToCliResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\SwitchToCliResultBuilder'!");
+        $this->assertTrue(class_exists(SwitchToCliResultBuilder::class), 'Failed to load class ' . SwitchToCliResultBuilder::class . '.');
     }
 }

@@ -17,6 +17,6 @@ final class ViewTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(View::class), "Failed to load class 'Slothsoft\Farah\Tracking\View'!");
+        $this->assertTrue(class_exists(View::class), 'Failed to load class ' . View::class . '.');
     }
 }

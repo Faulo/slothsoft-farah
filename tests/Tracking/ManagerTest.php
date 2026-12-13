@@ -17,6 +17,6 @@ final class ManagerTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(Manager::class), "Failed to load class 'Slothsoft\Farah\Tracking\Manager'!");
+        $this->assertTrue(class_exists(Manager::class), 'Failed to load class ' . Manager::class . '.');
     }
 }

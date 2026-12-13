@@ -17,6 +17,6 @@ final class MalformedUrlExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(MalformedUrlException::class), "Failed to load class 'Slothsoft\Farah\Exception\MalformedUrlException'!");
+        $this->assertTrue(class_exists(MalformedUrlException::class), 'Failed to load class ' . MalformedUrlException::class . '.');
     }
 }

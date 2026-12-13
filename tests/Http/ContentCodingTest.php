@@ -17,6 +17,6 @@ final class ContentCodingTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ContentCoding::class), "Failed to load class 'Slothsoft\Farah\Http\ContentCoding'!");
+        $this->assertTrue(class_exists(ContentCoding::class), 'Failed to load class ' . ContentCoding::class . '.');
     }
 }

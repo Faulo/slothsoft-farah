@@ -17,6 +17,6 @@ final class PageNotFoundExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(PageNotFoundException::class), "Failed to load class 'Slothsoft\Farah\Exception\PageNotFoundException'!");
+        $this->assertTrue(class_exists(PageNotFoundException::class), 'Failed to load class ' . PageNotFoundException::class . '.');
     }
 }

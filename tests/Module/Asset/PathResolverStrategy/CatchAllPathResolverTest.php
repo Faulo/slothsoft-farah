@@ -17,6 +17,6 @@ final class CatchAllPathResolverTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(CatchAllPathResolver::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\PathResolverStrategy\CatchAllPathResolver'!");
+        $this->assertTrue(class_exists(CatchAllPathResolver::class), 'Failed to load class ' . CatchAllPathResolver::class . '.');
     }
 }

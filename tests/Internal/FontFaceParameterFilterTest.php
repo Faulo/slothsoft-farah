@@ -17,6 +17,6 @@ final class FontFaceParameterFilterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FontFaceParameterFilter::class), "Failed to load class 'Slothsoft\Farah\Internal\FontFaceParameterFilter'!");
+        $this->assertTrue(class_exists(FontFaceParameterFilter::class), 'Failed to load class ' . FontFaceParameterFilter::class . '.');
     }
 }

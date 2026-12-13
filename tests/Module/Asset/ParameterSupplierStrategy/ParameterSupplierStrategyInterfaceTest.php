@@ -17,6 +17,6 @@ final class ParameterSupplierStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(ParameterSupplierStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\ParameterSupplierStrategyInterface'!");
+        $this->assertTrue(interface_exists(ParameterSupplierStrategyInterface::class), 'Failed to load interface ' . ParameterSupplierStrategyInterface::class . '.');
     }
 }

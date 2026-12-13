@@ -17,6 +17,6 @@ final class InstructionBuilderStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(InstructionBuilderStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\InstructionBuilderStrategyInterface'!");
+        $this->assertTrue(interface_exists(InstructionBuilderStrategyInterface::class), 'Failed to load interface ' . InstructionBuilderStrategyInterface::class . '.');
     }
 }

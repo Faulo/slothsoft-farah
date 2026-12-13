@@ -17,6 +17,6 @@ final class ManifestInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(ManifestInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Manifest\ManifestInterface'!");
+        $this->assertTrue(interface_exists(ManifestInterface::class), 'Failed to load interface ' . ManifestInterface::class . '.');
     }
 }

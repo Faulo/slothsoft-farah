@@ -17,6 +17,6 @@ final class LinkDecoratorInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(LinkDecoratorInterface::class), "Failed to load interface 'Slothsoft\Farah\LinkDecorator\LinkDecoratorInterface'!");
+        $this->assertTrue(interface_exists(LinkDecoratorInterface::class), 'Failed to load interface ' . LinkDecoratorInterface::class . '.');
     }
 }

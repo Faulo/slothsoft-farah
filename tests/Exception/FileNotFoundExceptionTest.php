@@ -17,6 +17,6 @@ final class FileNotFoundExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileNotFoundException::class), "Failed to load class 'Slothsoft\Farah\Exception\FileNotFoundException'!");
+        $this->assertTrue(class_exists(FileNotFoundException::class), 'Failed to load class ' . FileNotFoundException::class . '.');
     }
 }

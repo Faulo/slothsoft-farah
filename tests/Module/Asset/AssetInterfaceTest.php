@@ -17,6 +17,6 @@ final class AssetInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(AssetInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Asset\AssetInterface'!");
+        $this->assertTrue(interface_exists(AssetInterface::class), 'Failed to load interface ' . AssetInterface::class . '.');
     }
 }

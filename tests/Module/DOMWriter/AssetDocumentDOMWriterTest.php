@@ -17,6 +17,6 @@ final class AssetDocumentDOMWriterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(AssetDocumentDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\AssetDocumentDOMWriter'!");
+        $this->assertTrue(class_exists(AssetDocumentDOMWriter::class), 'Failed to load class ' . AssetDocumentDOMWriter::class . '.');
     }
 }

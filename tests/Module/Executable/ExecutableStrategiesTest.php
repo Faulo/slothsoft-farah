@@ -17,6 +17,6 @@ final class ExecutableStrategiesTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ExecutableStrategies::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ExecutableStrategies'!");
+        $this->assertTrue(class_exists(ExecutableStrategies::class), 'Failed to load class ' . ExecutableStrategies::class . '.');
     }
 }

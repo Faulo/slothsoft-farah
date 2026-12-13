@@ -17,6 +17,6 @@ final class PageRedirectionExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(PageRedirectionException::class), "Failed to load class 'Slothsoft\Farah\Exception\PageRedirectionException'!");
+        $this->assertTrue(class_exists(PageRedirectionException::class), 'Failed to load class ' . PageRedirectionException::class . '.');
     }
 }

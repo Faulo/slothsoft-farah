@@ -17,6 +17,6 @@ final class UndefinedBehaviorExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(UndefinedBehaviorException::class), "Failed to load class 'Slothsoft\Farah\Exception\UndefinedBehaviorException'!");
+        $this->assertTrue(class_exists(UndefinedBehaviorException::class), 'Failed to load class ' . UndefinedBehaviorException::class . '.');
     }
 }

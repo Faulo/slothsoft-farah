@@ -17,6 +17,6 @@ final class NullParameterSupplierTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(NullParameterSupplier::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\NullParameterSupplier'!");
+        $this->assertTrue(class_exists(NullParameterSupplier::class), 'Failed to load class ' . NullParameterSupplier::class . '.');
     }
 }

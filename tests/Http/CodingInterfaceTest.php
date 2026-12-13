@@ -17,6 +17,6 @@ final class CodingInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(CodingInterface::class), "Failed to load interface 'Slothsoft\Farah\Http\CodingInterface'!");
+        $this->assertTrue(interface_exists(CodingInterface::class), 'Failed to load interface ' . CodingInterface::class . '.');
     }
 }

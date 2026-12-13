@@ -17,6 +17,6 @@ final class MapResultBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(MapResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\MapResultBuilder'!");
+        $this->assertTrue(class_exists(MapResultBuilder::class), 'Failed to load class ' . MapResultBuilder::class . '.');
     }
 }

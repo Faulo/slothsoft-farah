@@ -17,6 +17,6 @@ final class ProxyStreamBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ProxyStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\ProxyStreamBuilder'!");
+        $this->assertTrue(class_exists(ProxyStreamBuilder::class), 'Failed to load class ' . ProxyStreamBuilder::class . '.');
     }
 }

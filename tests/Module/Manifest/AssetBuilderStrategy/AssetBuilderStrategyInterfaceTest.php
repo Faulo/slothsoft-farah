@@ -17,6 +17,6 @@ final class AssetBuilderStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(AssetBuilderStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\AssetBuilderStrategyInterface'!");
+        $this->assertTrue(interface_exists(AssetBuilderStrategyInterface::class), 'Failed to load interface ' . AssetBuilderStrategyInterface::class . '.');
     }
 }

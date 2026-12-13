@@ -17,6 +17,6 @@ final class TransferCodingTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(TransferCoding::class), "Failed to load class 'Slothsoft\Farah\Http\TransferCoding'!");
+        $this->assertTrue(class_exists(TransferCoding::class), 'Failed to load class ' . TransferCoding::class . '.');
     }
 }

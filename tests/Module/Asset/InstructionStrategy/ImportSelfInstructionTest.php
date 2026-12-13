@@ -17,6 +17,6 @@ final class ImportSelfInstructionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ImportSelfInstruction::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\InstructionStrategy\ImportSelfInstruction'!");
+        $this->assertTrue(class_exists(ImportSelfInstruction::class), 'Failed to load class ' . ImportSelfInstruction::class . '.');
     }
 }

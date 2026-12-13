@@ -17,6 +17,6 @@ final class UseDocumentInstructionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(UseDocumentInstruction::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\InstructionStrategy\UseDocumentInstruction'!");
+        $this->assertTrue(class_exists(UseDocumentInstruction::class), 'Failed to load class ' . UseDocumentInstruction::class . '.');
     }
 }

@@ -17,6 +17,6 @@ final class ExecutableInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(ExecutableInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Executable\ExecutableInterface'!");
+        $this->assertTrue(interface_exists(ExecutableInterface::class), 'Failed to load interface ' . ExecutableInterface::class . '.');
     }
 }

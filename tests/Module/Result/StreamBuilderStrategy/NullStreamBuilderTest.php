@@ -17,6 +17,6 @@ final class NullStreamBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(NullStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\NullStreamBuilder'!");
+        $this->assertTrue(class_exists(NullStreamBuilder::class), 'Failed to load class ' . NullStreamBuilder::class . '.');
     }
 }

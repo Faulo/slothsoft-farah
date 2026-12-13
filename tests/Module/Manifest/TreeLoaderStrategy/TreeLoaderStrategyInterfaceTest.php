@@ -17,6 +17,6 @@ final class TreeLoaderStrategyInterfaceTest extends TestCase {
     
     #[Test]
     public function testInterfaceExists(): void {
-        $this->assertTrue(interface_exists(TreeLoaderStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Manifest\TreeLoaderStrategy\TreeLoaderStrategyInterface'!");
+        $this->assertTrue(interface_exists(TreeLoaderStrategyInterface::class), 'Failed to load interface ' . TreeLoaderStrategyInterface::class . '.');
     }
 }

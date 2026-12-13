@@ -17,6 +17,6 @@ final class ModuleNotFoundExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ModuleNotFoundException::class), "Failed to load class 'Slothsoft\Farah\Exception\ModuleNotFoundException'!");
+        $this->assertTrue(class_exists(ModuleNotFoundException::class), 'Failed to load class ' . ModuleNotFoundException::class . '.');
     }
 }

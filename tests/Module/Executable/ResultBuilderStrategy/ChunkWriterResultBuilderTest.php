@@ -17,6 +17,6 @@ final class ChunkWriterResultBuilderTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ChunkWriterResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ChunkWriterResultBuilder'!");
+        $this->assertTrue(class_exists(ChunkWriterResultBuilder::class), 'Failed to load class ' . ChunkWriterResultBuilder::class . '.');
     }
 }

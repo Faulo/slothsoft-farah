@@ -17,6 +17,6 @@ final class ResultTypeNotSupportedExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(ResultTypeNotSupportedException::class), "Failed to load class 'Slothsoft\Farah\Exception\ResultTypeNotSupportedException'!");
+        $this->assertTrue(class_exists(ResultTypeNotSupportedException::class), 'Failed to load class ' . ResultTypeNotSupportedException::class . '.');
     }
 }

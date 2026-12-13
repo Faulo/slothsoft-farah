@@ -17,6 +17,6 @@ final class IdentityFactoryTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(IdentityFactory::class), "Failed to load class 'Slothsoft\Farah\Http\IdentityFactory'!");
+        $this->assertTrue(class_exists(IdentityFactory::class), 'Failed to load class ' . IdentityFactory::class . '.');
     }
 }

@@ -17,6 +17,6 @@ final class FromManifestInstructionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FromManifestInstruction::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\InstructionStrategy\FromManifestInstruction'!");
+        $this->assertTrue(class_exists(FromManifestInstruction::class), 'Failed to load class ' . FromManifestInstruction::class . '.');
     }
 }

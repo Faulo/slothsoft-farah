@@ -17,6 +17,6 @@ final class TickTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(Tick::class), "Failed to load class 'Slothsoft\Farah\Tracking\Tick'!");
+        $this->assertTrue(class_exists(Tick::class), 'Failed to load class ' . Tick::class . '.');
     }
 }

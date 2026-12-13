@@ -17,6 +17,6 @@ final class ResolvePathFromManifestTraitTest extends TestCase {
     
     #[Test]
     public function testTraitExists(): void {
-        $this->assertTrue(trait_exists(ResolvePathFromManifestTrait::class), "Failed to load trait 'Slothsoft\Farah\Module\Asset\PathResolverStrategy\ResolvePathFromManifestTrait'!");
+        $this->assertTrue(trait_exists(ResolvePathFromManifestTrait::class), 'Failed to load trait ' . ResolvePathFromManifestTrait::class . '.');
     }
 }

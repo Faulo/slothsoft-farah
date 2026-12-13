@@ -17,6 +17,6 @@ final class UseInstructionCollectionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(UseInstructionCollection::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\UseInstructionCollection'!");
+        $this->assertTrue(class_exists(UseInstructionCollection::class), 'Failed to load class ' . UseInstructionCollection::class . '.');
     }
 }

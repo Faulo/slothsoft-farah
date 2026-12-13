@@ -17,6 +17,6 @@ final class FarahUrlConfigurationFieldTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FarahUrlConfigurationField::class), "Failed to load class 'Slothsoft\Farah\Configuration\FarahUrlConfigurationField'!");
+        $this->assertTrue(class_exists(FarahUrlConfigurationField::class), 'Failed to load class ' . FarahUrlConfigurationField::class . '.');
     }
 }

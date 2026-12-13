@@ -17,6 +17,6 @@ final class HTTPClosureTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(HTTPClosure::class), "Failed to load class 'Slothsoft\Farah\HTTPClosure'!");
+        $this->assertTrue(class_exists(HTTPClosure::class), 'Failed to load class ' . HTTPClosure::class . '.');
     }
 }

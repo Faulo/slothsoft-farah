@@ -17,6 +17,6 @@ final class StreamTimedOutExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(StreamTimedOutException::class), "Failed to load class 'Slothsoft\Farah\Exception\StreamTimedOutException'!");
+        $this->assertTrue(class_exists(StreamTimedOutException::class), 'Failed to load class ' . StreamTimedOutException::class . '.');
     }
 }

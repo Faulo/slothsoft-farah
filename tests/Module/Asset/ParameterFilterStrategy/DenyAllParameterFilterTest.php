@@ -17,6 +17,6 @@ final class DenyAllParameterFilterTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(DenyAllParameterFilter::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\DenyAllParameterFilter'!");
+        $this->assertTrue(class_exists(DenyAllParameterFilter::class), 'Failed to load class ' . DenyAllParameterFilter::class . '.');
     }
 }

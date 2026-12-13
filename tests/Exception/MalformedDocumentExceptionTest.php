@@ -17,6 +17,6 @@ final class MalformedDocumentExceptionTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(MalformedDocumentException::class), "Failed to load class 'Slothsoft\Farah\Exception\MalformedDocumentException'!");
+        $this->assertTrue(class_exists(MalformedDocumentException::class), 'Failed to load class ' . MalformedDocumentException::class . '.');
     }
 }
