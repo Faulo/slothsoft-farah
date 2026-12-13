@@ -16,7 +16,7 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
  * @since 2026-01-14
  * @internal
  */
-final class SitemapJsonBuilder implements StringWriterInterface {
+final readonly class SitemapJsonBuilder implements StringWriterInterface {
     
     private DOMWriterInterface $writer;
     

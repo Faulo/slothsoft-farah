@@ -22,7 +22,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * @author Daniel Schulz
  * @since 2018-07-04
  */
-final class ChunkWriterStreamBuilder implements StreamBuilderStrategyInterface, ChunkWriterInterface {
+final readonly class ChunkWriterStreamBuilder implements StreamBuilderStrategyInterface, ChunkWriterInterface {
     
     private ChunkWriterInterface $writer;
     

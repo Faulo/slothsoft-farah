@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Module;
  * @since 2021-01-01
  * @deprecated Included for historical compatibility only. This API is deprecated and should not be used in new code.
  */
-final class DaemonClient {
+final readonly class DaemonClient {
     
     public static function fromUrl(FarahUrl $url): DaemonClient {
         $asset = Module::resolveToAsset($url);

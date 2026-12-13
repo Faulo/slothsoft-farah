@@ -14,9 +14,9 @@ use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
  */
 final class HttpDownloadAssetException extends RuntimeException {
     
-    private ExecutableStrategies $strategies;
+    private readonly ExecutableStrategies $strategies;
     
-    private bool $inline;
+    private readonly bool $inline;
     
     public function __construct(ExecutableStrategies $strategies, bool $isInline = false) {
         parent::__construct();

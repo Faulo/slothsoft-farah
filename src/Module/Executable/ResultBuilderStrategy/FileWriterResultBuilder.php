@@ -15,7 +15,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileWriterStreamBuilder;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class FileWriterResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class FileWriterResultBuilder implements ResultBuilderStrategyInterface {
     
     private FileWriterInterface $writer;
     

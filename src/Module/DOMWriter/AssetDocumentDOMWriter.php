@@ -18,7 +18,7 @@ use Slothsoft\Farah\Module\Module;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class AssetDocumentDOMWriter implements DOMWriterInterface {
+final readonly class AssetDocumentDOMWriter implements DOMWriterInterface {
     use DOMWriterDocumentFromElementTrait;
     
     private FarahUrl $url;

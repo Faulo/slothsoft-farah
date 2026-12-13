@@ -16,7 +16,7 @@ use SplFileInfo;
  * @author Daniel Schulz
  * @since 2026-01-15
  */
-final class DOMWriterFileCacheWithDependencies implements DOMWriterInterface, FileWriterInterface {
+final readonly class DOMWriterFileCacheWithDependencies implements DOMWriterInterface, FileWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
     private DOMWriterFileCache $cacheWriter;

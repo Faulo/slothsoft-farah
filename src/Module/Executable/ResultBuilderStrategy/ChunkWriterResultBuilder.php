@@ -15,7 +15,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\ChunkWriterStreamBuilder
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class ChunkWriterResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class ChunkWriterResultBuilder implements ResultBuilderStrategyInterface {
     
     private ChunkWriterInterface $writer;
     

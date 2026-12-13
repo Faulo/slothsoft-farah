@@ -13,7 +13,7 @@ use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
  * @author Daniel Schulz
  * @since 2025-09-15
  */
-final class DOMDocumentDOMWriter implements DOMWriterInterface {
+final readonly class DOMDocumentDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
     private DOMDocument $document;

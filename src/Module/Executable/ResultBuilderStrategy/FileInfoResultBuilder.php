@@ -15,7 +15,7 @@ use SplFileInfo;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class FileInfoResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class FileInfoResultBuilder implements ResultBuilderStrategyInterface {
     
     private SplFileInfo $file;
     

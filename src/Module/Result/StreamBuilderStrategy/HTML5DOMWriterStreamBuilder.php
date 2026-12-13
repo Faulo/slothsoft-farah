@@ -26,7 +26,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * @author Daniel Schulz
  * @since 2026-09-03
  */
-final class HTML5DOMWriterStreamBuilder implements StreamBuilderStrategyInterface, DOMWriterInterface {
+final readonly class HTML5DOMWriterStreamBuilder implements StreamBuilderStrategyInterface, DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
     private DOMWriterInterface $writer;

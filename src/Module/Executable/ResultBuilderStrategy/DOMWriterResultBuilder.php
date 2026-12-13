@@ -17,7 +17,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuil
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class DOMWriterResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class DOMWriterResultBuilder implements ResultBuilderStrategyInterface {
     
     private DOMWriterInterface $writer;
     

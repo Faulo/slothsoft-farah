@@ -18,7 +18,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamWriterStreamBuilde
  * @author Daniel Schulz
  * @since 2018-07-14
  */
-final class SwitchToCliResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class SwitchToCliResultBuilder implements ResultBuilderStrategyInterface {
     
     private ResultBuilderStrategyInterface $resultBuilder;
     

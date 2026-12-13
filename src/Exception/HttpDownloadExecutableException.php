@@ -14,9 +14,9 @@ use Slothsoft\Farah\Module\Result\ResultStrategies;
  */
 final class HttpDownloadExecutableException extends RuntimeException {
     
-    private ResultStrategies $strategies;
+    private readonly ResultStrategies $strategies;
     
-    private bool $inline;
+    private readonly bool $inline;
     
     public function __construct(ResultStrategies $strategies, bool $isInline = false) {
         parent::__construct();

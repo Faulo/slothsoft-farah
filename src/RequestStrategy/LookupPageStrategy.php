@@ -24,7 +24,7 @@ final class LookupPageStrategy extends RequestStrategyBase {
     
     private ?Domain $domain;
     
-    private ?FarahUrlStreamIdentifier $defaultStream;
+    private readonly ?FarahUrlStreamIdentifier $defaultStream;
     
     public function __construct(?Domain $domain = null, ?FarahUrlStreamIdentifier $defaultStream = null) {
         $this->domain = $domain;

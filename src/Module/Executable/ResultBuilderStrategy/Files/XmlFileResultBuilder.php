@@ -29,7 +29,7 @@ final class XmlFileResultBuilder extends AbstractFileResultBuilder {
     
     private const MIME_XHTML = 'application/xhtml+xml';
     
-    private string $mimeType;
+    private readonly string $mimeType;
     
     public function __construct(FarahUrl $url, SplFileInfo $file, string $mimeType = 'application/xml') {
         parent::__construct($url, $file);

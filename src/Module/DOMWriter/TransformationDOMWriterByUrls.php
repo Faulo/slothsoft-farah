@@ -17,7 +17,7 @@ use Slothsoft\Farah\Module\Module;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class TransformationDOMWriterByUrls implements DOMWriterInterface {
+final readonly class TransformationDOMWriterByUrls implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
     private FarahUrl $source;

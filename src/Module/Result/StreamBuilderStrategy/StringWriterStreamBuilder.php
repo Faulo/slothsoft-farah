@@ -21,7 +21,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final class StringWriterStreamBuilder implements StreamBuilderStrategyInterface {
+final readonly class StringWriterStreamBuilder implements StreamBuilderStrategyInterface {
     
     private StringWriterInterface $writer;
     

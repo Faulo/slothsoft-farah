@@ -13,7 +13,7 @@ use RuntimeException;
  */
 final class PageRedirectionException extends RuntimeException {
     
-    private string $targetPath;
+    private readonly string $targetPath;
     
     public function __construct(string $targetPath) {
         parent::__construct();

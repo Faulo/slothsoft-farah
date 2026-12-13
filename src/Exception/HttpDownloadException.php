@@ -14,9 +14,9 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  */
 final class HttpDownloadException extends RuntimeException {
     
-    private ResultInterface $result;
+    private readonly ResultInterface $result;
     
-    private bool $inline;
+    private readonly bool $inline;
     
     public function __construct(ResultInterface $result, bool $isInline = false) {
         parent::__construct();

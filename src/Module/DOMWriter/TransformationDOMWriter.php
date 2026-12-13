@@ -16,7 +16,7 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class TransformationDOMWriter implements DOMWriterInterface {
+final readonly class TransformationDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
     private DOMWriterInterface $source;

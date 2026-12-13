@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface;
  * @author Daniel Schulz
  * @since 2018-04-17
  */
-final class SendHeaderAndBodyStrategy implements ResponseStrategyInterface {
+final readonly class SendHeaderAndBodyStrategy implements ResponseStrategyInterface {
     
     public function process(ResponseInterface $response): void {
         if (! headers_sent()) {

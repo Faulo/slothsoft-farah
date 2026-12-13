@@ -16,7 +16,7 @@ use Slothsoft\Farah\Exception\NamespaceNotSupportedException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final class DecoratorFactory {
+final readonly class DecoratorFactory {
     
     public static function createForDocument(DOMDocument $targetDocument): LinkDecoratorInterface {
         $root = $targetDocument->documentElement;

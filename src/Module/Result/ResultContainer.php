@@ -11,6 +11,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ *
+ * @internal
  */
 final class ResultContainer {
     

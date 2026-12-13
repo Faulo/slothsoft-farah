@@ -16,7 +16,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class ProxyStreamBuilder implements StreamBuilderStrategyInterface {
+final readonly class ProxyStreamBuilder implements StreamBuilderStrategyInterface {
     
     private ResultInterface $proxy;
     

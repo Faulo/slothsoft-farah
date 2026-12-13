@@ -15,7 +15,7 @@ use Slothsoft\Core\IO\Writable\DOMWriterInterface;
  * @author Daniel Schulz
  * @since 2018-04-27
  */
-final class DecoratedDOMWriter implements DOMWriterInterface {
+final readonly class DecoratedDOMWriter implements DOMWriterInterface {
     
     private DOMWriterInterface $source;
     

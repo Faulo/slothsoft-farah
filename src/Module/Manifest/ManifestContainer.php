@@ -15,6 +15,8 @@ use Traversable;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ *
+ * @internal
  */
 final class ManifestContainer implements IteratorAggregate {
     

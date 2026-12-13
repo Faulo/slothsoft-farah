@@ -11,6 +11,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrlPath;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ *
+ * @internal
  */
 final class AssetContainer {
     

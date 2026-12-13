@@ -15,7 +15,7 @@ use Slothsoft\Farah\Module\Executable\ExecutableInterface;
  * @author Daniel Schulz
  * @since 2025-11-13
  */
-final class ProxyInstructionBuilder implements InstructionBuilderStrategyInterface {
+final readonly class ProxyInstructionBuilder implements InstructionBuilderStrategyInterface {
     
     private ExecutableInterface $proxy;
     

@@ -16,7 +16,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class TranslationDOMWriter2 implements DOMWriterInterface {
+final readonly class TranslationDOMWriter2 implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
     private DOMWriterInterface $source;

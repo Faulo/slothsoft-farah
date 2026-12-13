@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface;
  * @author Daniel Schulz
  * @since 2018-04-17
  */
-final class SendHeaderStrategy implements ResponseStrategyInterface {
+final readonly class SendHeaderStrategy implements ResponseStrategyInterface {
     
     public function process(ResponseInterface $response): void {
         $httpHeader = sprintf('%s/%d.%d %d %s', 'HTTP', 1, 1, $response->getStatusCode(), $response->getReasonPhrase());

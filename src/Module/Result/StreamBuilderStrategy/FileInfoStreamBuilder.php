@@ -24,7 +24,7 @@ use SplFileInfo;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class FileInfoStreamBuilder implements StreamBuilderStrategyInterface, FileWriterInterface {
+final readonly class FileInfoStreamBuilder implements StreamBuilderStrategyInterface, FileWriterInterface {
     
     private SplFileInfo $file;
     
