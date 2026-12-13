@@ -10,6 +10,13 @@ use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\FarahTesting\TestUtils;
 use Symfony\Component\Process\Process;
 
+/**
+ * ScriptsTest
+ *
+ * @see \Slothsoft\Farah\Kernel
+ * @see \Slothsoft\Farah\RequestStrategy\LookupAssetStrategy
+ * @see \Slothsoft\Farah\ResponseStrategy\SendBodyStrategy
+ */
 class ScriptsTest extends TestCase {
     
     public function setUp(): void {

@@ -15,6 +15,9 @@ use UnexpectedValueException;
  * DOMNodeListBenchmark
  *
  * @see DOMNodeList
+ * @see DOMDocument::getElementsByTagName()
+ * @see \DOMXPath::evaluate()
+ * @see \DOMXPath::query()
  */
 final class DOMNodeListBenchmark extends TestCase {
     

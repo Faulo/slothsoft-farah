@@ -5,6 +5,13 @@ namespace Slothsoft\Farah\API;
 
 use Slothsoft\FarahTesting\Module\AbstractXmlManifestTest;
 
+/**
+ * AssetsManifestTest
+ *
+ * @see \Slothsoft\Farah\Module\Manifest\Manifest
+ * @see \Slothsoft\Farah\Schema\SchemaLocator
+ * @see farah://slothsoft@farah/schema/module/1.1
+ */
 class AssetsManifestTest extends AbstractXmlManifestTest {
     
     protected static function getManifestDirectory(): string {

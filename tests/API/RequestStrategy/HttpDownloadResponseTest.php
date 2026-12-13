@@ -15,7 +15,15 @@ use Slothsoft\Farah\RequestStrategy\DownloadArchiveBuilder;
 use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\Farah\Sites\Domain;
 
-/** Executable examples of using download exceptions to escape page rendering. */
+/**
+ * HttpDownloadResponseTest
+ *
+ * Executable examples of using download exceptions to escape page rendering.
+ *
+ * @see Executable
+ * @see LookupPageStrategy
+ * @see \Slothsoft\Farah\Exception\HttpDownloadException
+ */
 final class HttpDownloadResponseTest extends TestCase {
     /**
      * @noinspection HttpUrlsUsage

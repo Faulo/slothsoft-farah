@@ -14,6 +14,13 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 use Slothsoft\FarahTesting\TestUtils;
 
+/**
+ * MiscTransformationsTest
+ *
+ * @see farah://slothsoft@farah/xsl/graph
+ * @see farah://slothsoft@farah/xsl/xslt
+ * @see farah://slothsoft@farah/xsl/dictionary
+ */
 class MiscTransformationsTest extends TestCase {
     
     /**

@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 
 /**
- * FileInfoDOMWriterTest
+ * EmbedIncludesDOMWriterTest
  *
  * @see EmbedIncludesDOMWriter
  */

@@ -10,6 +10,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use stdClass;
 
+/**
+ * NullableFarahUrlSanitizerTest
+ *
+ * @see NullableFarahUrlSanitizer
+ */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class NullableFarahUrlSanitizerTest extends TestCase {

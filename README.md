@@ -239,6 +239,8 @@ composer exec farah-page "/path/to/page?arguments#stream-type"
 
 Each source class, interface, and trait has one mirrored unit-test file: `src/Kernel.php` maps to `tests/KernelTest.php`. Keep related unit tests in that file and put `testClassExists`, `testInterfaceExists`, or `testTraitExists` first among its tests. A stub containing only that existence test must carry `@todo auto-generated` in its class PHPDoc; remove the marker when adding behavioral tests. Integration tests belong in `tests/API`, which is exempt from the mirror and stub rules.
 
+Every non-generated test class must have a class PHPDoc naming the test class and linking its subject with `@see`, for example `KernelTest` and `@see Kernel`. API tests should reference each subject they exercise together; JavaScript and XSL tests can link their public `farah://` asset URLs.
+
 Some APIs use global or static process state, especially `Kernel`, `Module`, configuration fields, stream wrappers, session/tracking helpers, and request/page/sitemap state. Tests that exercise stateful behavior should isolate side effects with PHPUnit's `#[RunInSeparateProcess]` attribute. Test configuration uses attributes, and data providers must be static.
 
 Tests may create temporary files through `temp_file`, `temp_dir`, or `Slothsoft\Core\IO\FileInfoFactory::createTempFile`; those helpers do not require manual cleanup. Files in `test-files/` are canonical fixtures.

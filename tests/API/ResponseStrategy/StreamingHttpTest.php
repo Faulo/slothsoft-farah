@@ -10,6 +10,12 @@ use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
 use Symfony\Component\Process\Process;
 
+/**
+ * StreamingHttpTest
+ *
+ * @see \Slothsoft\Farah\RequestStrategy\LookupAssetStrategy
+ * @see \Slothsoft\Farah\ResponseStrategy\SendHeaderAndBodyStrategy
+ */
 final class StreamingHttpTest extends TestCase {
     
     /**

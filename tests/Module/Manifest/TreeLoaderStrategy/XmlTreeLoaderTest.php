@@ -14,6 +14,8 @@ use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use SplFileInfo;
 
 /**
+ * XmlTreeLoaderTest
+ *
  * @see XmlTreeLoader
  */
 final class XmlTreeLoaderTest extends TestCase {

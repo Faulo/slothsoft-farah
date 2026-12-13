@@ -16,6 +16,8 @@ use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use SplFileInfo;
 
 /**
+ * FromSubManifestPathResolverTest
+ *
  * @see FromSubManifestPathResolver
  */
 final class FromSubManifestPathResolverTest extends TestCase {

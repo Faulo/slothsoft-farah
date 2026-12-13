@@ -12,6 +12,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  * SetBenchmark
  *
  * @see Set
+ * @see FarahUrl
  */
 final class SetBenchmark extends TestCase {
     

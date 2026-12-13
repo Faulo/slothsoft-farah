@@ -11,7 +11,11 @@ use Psr\Http\Message\StreamInterface;
 use Slothsoft\Core\IO\Psr7\ZlibFilteredStreamFactory;
 use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
 
-/** @see ConfigurableCoding */
+/**
+ * ConfigurableCodingTest
+ *
+ * @see ConfigurableCoding
+ */
 final class ConfigurableCodingTest extends TestCase {
     
     public function testClassExists(): void {

@@ -8,7 +8,13 @@ use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInterface;
 
-/** Documents the payload and response disposition carried by HttpDownloadExecutableException. */
+/**
+ * HttpDownloadExecutableExceptionTest
+ *
+ * Documents the payload and response disposition carried by HttpDownloadExecutableException.
+ *
+ * @see HttpDownloadExecutableException
+ */
 final class HttpDownloadExecutableExceptionTest extends TestCase {
     
     public function testClassExists(): void {

@@ -11,6 +11,11 @@ use PHPUnit\Framework\Constraint\LogicalNot;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
+/**
+ * BlobDatabaseTest
+ *
+ * @see farah://slothsoft@farah/js/BlobDatabase
+ */
 final class BlobDatabaseTest extends FarahServerTestCase {
     
     protected static function setUpServer(): void {

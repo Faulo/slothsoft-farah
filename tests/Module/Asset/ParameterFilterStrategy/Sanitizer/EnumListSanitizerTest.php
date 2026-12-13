@@ -6,6 +6,11 @@ namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Module\Asset\ESearchMode;
 
+/**
+ * EnumListSanitizerTest
+ *
+ * @see EnumListSanitizer
+ */
 final class EnumListSanitizerTest extends TestCase {
     
     public function testClassExists(): void {

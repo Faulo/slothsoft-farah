@@ -10,6 +10,11 @@ use RuntimeException;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 
+/**
+ * HTML5DOMWriterStreamBuilderTest
+ *
+ * @see HTML5DOMWriterStreamBuilder
+ */
 final class HTML5DOMWriterStreamBuilderTest extends TestCase {
     
     public function testClassExists(): void {

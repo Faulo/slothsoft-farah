@@ -7,6 +7,11 @@ use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
+/**
+ * HtmlTest
+ *
+ * @see farah://slothsoft@farah/xsl/html
+ */
 final class HtmlTest extends FarahServerTestCase {
     
     protected static function setUpServer(): void {

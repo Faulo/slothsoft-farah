@@ -7,7 +7,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 
-/** Documents the payload and response disposition carried by HttpDownloadException. */
+/**
+ * HttpDownloadExceptionTest
+ *
+ * Documents the payload and response disposition carried by HttpDownloadException.
+ *
+ * @see HttpDownloadException
+ */
 final class HttpDownloadExceptionTest extends TestCase {
     
     public function testClassExists(): void {

@@ -29,6 +29,11 @@ use stdClass;
 use Stringable;
 use UnexpectedValueException;
 
+/**
+ * AssetArgumentsTest
+ *
+ * @see AssetArguments
+ */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class AssetArgumentsTest extends TestCase {

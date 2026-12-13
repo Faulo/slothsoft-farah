@@ -20,6 +20,13 @@ use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 use Slothsoft\FarahTesting\TestUtils;
 
+/**
+ * ParamTest
+ *
+ * @see Kernel
+ * @see LookupPageStrategy
+ * @see Module
+ */
 final class ParamTest extends TestCase {
     
     public static function setUpBeforeClass(): void {

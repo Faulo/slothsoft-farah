@@ -11,6 +11,12 @@ use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 
+/**
+ * StreamTest
+ *
+ * @see Module
+ * @see \Slothsoft\Farah\Module\Result\Result
+ */
 class StreamTest extends TestCase {
     
     /**

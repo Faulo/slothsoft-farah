@@ -6,6 +6,13 @@ namespace Slothsoft\Farah\API;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\Module\AbstractModuleTest;
 
+/**
+ * AssetsModuleTest
+ *
+ * @see \Slothsoft\Farah\Module\Module
+ * @see \Slothsoft\Farah\Module\Manifest\Manifest
+ * @see farah://slothsoft@farah/
+ */
 class AssetsModuleTest extends AbstractModuleTest {
     
     protected static function getManifestAuthority(): FarahUrlAuthority {

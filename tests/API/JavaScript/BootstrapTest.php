@@ -7,6 +7,11 @@ use PHPUnit\Framework\Constraint\IsTrue;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
+/**
+ * BootstrapTest
+ *
+ * @see farah://slothsoft@farah/js/Bootstrap
+ */
 final class BootstrapTest extends FarahServerTestCase {
     
     protected static function setUpServer(): void {

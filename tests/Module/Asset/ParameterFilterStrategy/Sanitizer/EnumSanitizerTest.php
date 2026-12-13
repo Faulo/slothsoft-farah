@@ -5,6 +5,11 @@ namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer;
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * EnumSanitizerTest
+ *
+ * @see EnumSanitizer
+ */
 final class EnumSanitizerTest extends TestCase {
     
     public function testClassExists(): void {

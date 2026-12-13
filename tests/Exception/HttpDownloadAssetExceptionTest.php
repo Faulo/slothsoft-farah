@@ -8,7 +8,13 @@ use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrategyInterface;
 
-/** Documents the payload and response disposition carried by HttpDownloadAssetException. */
+/**
+ * HttpDownloadAssetExceptionTest
+ *
+ * Documents the payload and response disposition carried by HttpDownloadAssetException.
+ *
+ * @see HttpDownloadAssetException
+ */
 final class HttpDownloadAssetExceptionTest extends TestCase {
     
     public function testClassExists(): void {

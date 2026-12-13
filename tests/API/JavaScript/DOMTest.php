@@ -10,6 +10,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
+/**
+ * DOMTest
+ *
+ * @see farah://slothsoft@farah/js/DOM
+ */
 final class DOMTest extends FarahServerTestCase {
     
     protected static function setUpServer(): void {

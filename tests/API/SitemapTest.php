@@ -7,6 +7,13 @@ use Slothsoft\Farah\Configuration\AssetConfigurationField;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\FarahTesting\Module\AbstractSitemapTest;
 
+/**
+ * SitemapTest
+ *
+ * @see \Slothsoft\Farah\Sites\Domain
+ * @see \Slothsoft\Farah\Module\Module
+ * @see farah://slothsoft@farah/example-domain
+ */
 final class SitemapTest extends AbstractSitemapTest {
     
     protected static function loadSitesAsset(): AssetInterface {

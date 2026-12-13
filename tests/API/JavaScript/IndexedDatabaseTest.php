@@ -8,6 +8,11 @@ use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
+/**
+ * IndexedDatabaseTest
+ *
+ * @see farah://slothsoft@farah/js/IndexedDatabase
+ */
 final class IndexedDatabaseTest extends FarahServerTestCase {
     
     protected static function setUpServer(): void {

@@ -11,6 +11,12 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 
+/**
+ * IncludeTest
+ *
+ * @see \Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\XmlFileResultBuilder
+ * @see \Slothsoft\Farah\Module\DOMWriter\EmbedIncludesDOMWriter
+ */
 final class IncludeTest extends TestCase {
     
     private FarahUrl $base;

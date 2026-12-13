@@ -12,6 +12,13 @@ use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 
+/**
+ * LinkingTest
+ *
+ * @see farah://slothsoft@farah/xsl/html
+ * @see \Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter
+ * @see \Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuilder
+ */
 final class LinkingTest extends TestCase {
     
     public function setUp(): void {

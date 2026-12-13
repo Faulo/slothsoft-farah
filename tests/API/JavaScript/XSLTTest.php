@@ -12,6 +12,12 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
+/**
+ * XSLTTest
+ *
+ * @see farah://slothsoft@farah/js/XSLT
+ * @see farah://slothsoft@farah/js/DOM
+ */
 final class XSLTTest extends FarahServerTestCase {
     
     private static FarahUrlAuthority $authority;

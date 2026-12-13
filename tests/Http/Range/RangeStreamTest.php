@@ -10,6 +10,11 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Farah\RequestStrategy\RangeEntityStream;
 
+/**
+ * RangeStreamTest
+ *
+ * @see RangeStream
+ */
 final class RangeStreamTest extends TestCase {
     
     public function testClassExists(): void {

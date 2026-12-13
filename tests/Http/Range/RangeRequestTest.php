@@ -7,6 +7,11 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * RangeRequestTest
+ *
+ * @see RangeRequest
+ */
 final class RangeRequestTest extends TestCase {
     
     public function testClassExists(): void {

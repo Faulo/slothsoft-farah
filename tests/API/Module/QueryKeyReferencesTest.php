@@ -18,6 +18,13 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FarahTesting\Constraints\DOMDocumentIsValidAccordingToSchema;
 
+/**
+ * QueryKeyReferencesTest
+ *
+ * @see AssetManifestDOMWriter
+ * @see MessageFactory
+ * @see LookupAssetStrategy
+ */
 final class QueryKeyReferencesTest extends TestCase {
     
     #[RunInSeparateProcess]

@@ -9,7 +9,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInterface;
 
-/** @see Result */
+/**
+ * ResultTest
+ *
+ * @see Result
+ */
 final class ResultTest extends TestCase {
     
     public function testClassExists(): void {

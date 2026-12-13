@@ -9,6 +9,11 @@ use RuntimeException;
 use Slothsoft\Core\IO\HTTPFile;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
 
+/**
+ * MessageFactoryTest
+ *
+ * @see MessageFactory
+ */
 class MessageFactoryTest extends AbstractTestCase {
     
     public function testClassExists(): void {

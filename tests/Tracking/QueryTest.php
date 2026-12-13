@@ -14,6 +14,11 @@ use RuntimeException;
 use Slothsoft\Core\DBMS\Client;
 use Slothsoft\Core\DBMS\Manager;
 
+/**
+ * QueryTest
+ *
+ * @see Query
+ */
 final class QueryTest extends TestCase {
     
     public function testClassExists(): void {
