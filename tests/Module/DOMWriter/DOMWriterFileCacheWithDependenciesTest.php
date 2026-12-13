@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\DOMWriter;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\Calendar\Seconds;
@@ -19,9 +20,12 @@ use SplFileInfo;
  * DOMWriterFileCacheWithDependenciesTest
  *
  * @see DOMWriterFileCacheWithDependencies
+ *
+ * @internal
  */
 final class DOMWriterFileCacheWithDependenciesTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(DOMWriterFileCacheWithDependencies::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\DOMWriterFileCacheWithDependencies'!");
     }
@@ -49,6 +53,7 @@ EOT;
         return FileInfoFactory::createFromPath(ServerEnvironment::getCacheDirectory() . DIRECTORY_SEPARATOR . md5($method));
     }
     
+    #[Test]
     public function test_toFile_exists(): void {
         $file = $this->createFile(__METHOD__);
         
@@ -59,6 +64,7 @@ EOT;
         $this->assertFileExists((string) $file);
     }
     
+    #[Test]
     public function test_toFile_contents(): void {
         $file = $this->createFile(__METHOD__);
         
@@ -70,6 +76,7 @@ EOT;
         $this->assertThat(FileInfo::readContents((string) $file), new IsEqual($expected));
     }
     
+    #[Test]
     public function test_toDocument(): void {
         $file = $this->createFile(__METHOD__);
         
@@ -78,6 +85,7 @@ EOT;
         $this->assertThat($sut->toDocument(), new DOMNodeEqualTo($this->document));
     }
     
+    #[Test]
     public function test_toDocument_caches(): void {
         $file = $this->createFile(__METHOD__);
         $cacheFile = FileInfoFactory::createTempFile();
@@ -98,6 +106,7 @@ EOT;
         }
     }
     
+    #[Test]
     public function test_toDocument_invalidates(): void {
         $file = $this->createFile(__METHOD__);
         $cacheFile = FileInfoFactory::createTempFile();

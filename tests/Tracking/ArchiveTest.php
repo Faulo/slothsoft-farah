@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see Archive
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ArchiveTest extends TestCase {

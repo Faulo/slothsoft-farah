@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Tracking;
 
 use ArrayIterator;
+use PHPUnit\Framework\Attributes\Test;
 use mysqli;
 use mysqli_result;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,9 +19,12 @@ use Slothsoft\Core\DBMS\Manager;
  * QueryTest
  *
  * @see Query
+ *
+ * @internal
  */
 final class QueryTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Query::class), 'Failed to load class ' . Query::class . '.');
     }
@@ -45,6 +49,7 @@ final class QueryTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('readOperations')]
     #[RunInSeparateProcess]
     public function testFailedReadThrows(string $operation): void {
@@ -55,6 +60,7 @@ final class QueryTest extends TestCase {
         $this->read($operation);
     }
     
+    #[Test]
     #[DataProvider('readOperations')]
     #[RunInSeparateProcess]
     public function testEmptyResultIsSuccessful(string $operation): void {
@@ -73,6 +79,7 @@ final class QueryTest extends TestCase {
         yield 'backup' => ['backup'];
     }
     
+    #[Test]
     #[DataProvider('batchOperations')]
     #[RunInSeparateProcess]
     public function testFailedBatchReadDoesNotWriteOrAdvance(string $operation): void {
@@ -83,6 +90,7 @@ final class QueryTest extends TestCase {
         $this->read($operation);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testMissingConnectionConfigurationThrows(): void {
         Client::clearDefaultAuthority();

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see LogTable
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class LogTableTest extends TestCase {

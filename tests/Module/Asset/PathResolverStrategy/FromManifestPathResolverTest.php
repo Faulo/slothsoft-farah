@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromManifestPathResolver
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromManifestPathResolverTest extends TestCase {

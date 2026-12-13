@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\RequestStrategy;
 
 use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -15,13 +16,17 @@ use Slothsoft\Farah\Module\Module;
  * LookupAssetStrategyTest
  *
  * @see LookupAssetStrategy
+ *
+ * @internal
  */
 final class LookupAssetStrategyTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(LookupAssetStrategy::class), "Failed to load class 'Slothsoft\Farah\RequestStrategy\LookupAssetStrategy'!");
     }
     
+    #[Test]
     #[DataProvider('assetUrlProvider')]
     public function testLookupUrl(UriInterface $input, FarahUrl $expected): void {
         $request = MessageFactory::createCustomRequest('GET', $input);
@@ -32,6 +37,7 @@ final class LookupAssetStrategyTest extends TestCase {
         $this->assertEquals($expected, $actual);
     }
     
+    #[Test]
     #[DataProvider('relativeAssetUrlProvider')]
     public function testLookupRelativeUrl(string $path): void {
         $request = MessageFactory::createCustomRequest('GET', new Uri($path));

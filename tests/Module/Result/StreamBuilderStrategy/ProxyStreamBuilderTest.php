@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ProxyStreamBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ProxyStreamBuilderTest extends TestCase {

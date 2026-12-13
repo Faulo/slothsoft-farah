@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Schema;
 
 use DOMDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 
@@ -12,13 +13,17 @@ use PHPUnit\Framework\TestCase;
  * SchemaLocatorTest
  *
  * @see SchemaLocator
+ *
+ * @internal
  */
-class SchemaLocatorTest extends TestCase {
+final class SchemaLocatorTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(SchemaLocator::class), "Failed to load class 'Slothsoft\Farah\Schema\SchemaLocator'!");
     }
     
+    #[Test]
     #[DataProvider('provideXmlWithSchema')]
     public function test_findSchemaLocation(string $xml, ?string $expected): void {
         $document = new DOMDocument();

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AbstractFileResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AbstractFileResultBuilderTest extends TestCase {

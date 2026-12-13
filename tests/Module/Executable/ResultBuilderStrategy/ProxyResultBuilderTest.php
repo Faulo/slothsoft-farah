@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ProxyResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ProxyResultBuilderTest extends TestCase {

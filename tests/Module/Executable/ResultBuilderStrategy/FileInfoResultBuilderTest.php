@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FileInfoResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FileInfoResultBuilderTest extends TestCase {

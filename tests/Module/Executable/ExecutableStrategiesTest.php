@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ExecutableStrategies
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ExecutableStrategiesTest extends TestCase {

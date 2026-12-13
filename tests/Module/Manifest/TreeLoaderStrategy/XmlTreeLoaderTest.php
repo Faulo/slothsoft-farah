@@ -17,9 +17,12 @@ use SplFileInfo;
  * XmlTreeLoaderTest
  *
  * @see XmlTreeLoader
+ *
+ * @internal
  */
 final class XmlTreeLoaderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(XmlTreeLoader::class), 'Failed to load class ' . XmlTreeLoader::class . '.');
     }
@@ -115,6 +118,7 @@ final class XmlTreeLoaderTest extends TestCase {
         yield 'unexpected object' => ['O:8:"stdClass":0:{}'];
     }
     
+    #[Test]
     #[DataProvider('provideInvalidCacheContents')]
     public function testRebuildsInvalidCache(string $contents): void {
         $timestamp = time() - 3600;
@@ -125,6 +129,7 @@ final class XmlTreeLoaderTest extends TestCase {
         $this->assertRecoveredManifest($timestamp);
     }
     
+    #[Test]
     public function testRebuildsWhenCacheReadFailsAfterMetadataCheck(): void {
         $timestamp = time() - 3600;
         $this->writeManifest('recovered', $timestamp);

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Result\StreamBuilderStrategy;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\IsTrue;
 use PHPUnit\Framework\TestCase;
@@ -21,9 +22,12 @@ use SplFileInfo;
  * FileWriterStreamBuilderTest
  *
  * @see FileWriterStreamBuilder
+ *
+ * @internal
  */
-class FileWriterStreamBuilderTest extends TestCase {
+final class FileWriterStreamBuilderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FileWriterStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileWriterStreamBuilder'!");
     }
@@ -34,6 +38,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         yield 'hash' => ['buildStreamHash'];
     }
     
+    #[Test]
     #[DataProvider('metadataOperations')]
     public function testRequiredMissingFileThrows(string $operation): void {
         $writer = $this->createMock(FileWriterInterface::class);
@@ -56,6 +61,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         return new FileWriterStreamBuilder($writer, $name);
     }
     
+    #[Test]
     public function test_buildFileWriter(): void {
         $expected = $this->createMock(FileWriterInterface::class);
         
@@ -67,6 +73,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildFileWriter_usesFileWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -77,6 +84,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildChunkWriter(): void {
         $expected = 'test content';
         $name = 'test.txt';
@@ -89,6 +97,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildChunkWriter_usesFileWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -99,6 +108,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildDOMWriter(): void {
         $expected = '<xml>test content</xml>';
         $name = 'test.xml';
@@ -112,6 +122,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new DOMNodeEqualTo((new DOMHelper())->parse($expected)));
     }
     
+    #[Test]
     public function test_buildDOMWriter_usesFileWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -122,6 +133,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildStreamFileName(): void {
         $content = 'test content';
         $expected = 'test';
@@ -134,6 +146,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildStreamCharset(): void {
         $content = 'test content';
         $name = 'test';
@@ -144,6 +157,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamCharset($context), new IsIdentical('UTF-8'));
     }
     
+    #[Test]
     public function test_buildStreamFileStatistics(): void {
         $content = 'test content';
         $name = 'test';
@@ -154,6 +168,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamFileStatistics($context), new IsIdentical(stat($this->file->getRealPath())));
     }
     
+    #[Test]
     public function test_buildStreamMimeType(): void {
         $content = 'test content';
         $name = 'test.txt';
@@ -164,6 +179,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamMimeType($context), new IsIdentical('text/plain'));
     }
     
+    #[Test]
     public function test_buildStreamIsBufferable(): void {
         $content = 'test content';
         $name = 'test.txt';
@@ -174,6 +190,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamIsBufferable($context), new IsTrue());
     }
     
+    #[Test]
     public function test_buildStreamHash(): void {
         $content = 'test content';
         $name = 'test.txt';
@@ -184,6 +201,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamHash($context), new IsIdentical(md5_file($this->file->getRealPath())));
     }
     
+    #[Test]
     public function test_buildStringWriter(): void {
         $content = 'test content';
         $name = 'test.txt';
@@ -196,6 +214,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($content));
     }
     
+    #[Test]
     public function test_buildStringWriter_usesFileWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -206,6 +225,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildStreamWriter(): void {
         $content = 'test content';
         $name = 'test.txt';
@@ -218,6 +238,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($content));
     }
     
+    #[Test]
     public function test_buildStreamWriter_usesFileWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -228,6 +249,7 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_toFile(): void {
         $content = 'test content';
         $name = 'test.txt';

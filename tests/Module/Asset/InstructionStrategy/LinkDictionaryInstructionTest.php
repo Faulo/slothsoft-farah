@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see LinkDictionaryInstruction
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class LinkDictionaryInstructionTest extends TestCase {

@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer;
 
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
@@ -14,15 +15,19 @@ use stdClass;
  * NullableFarahUrlSanitizerTest
  *
  * @see NullableFarahUrlSanitizer
+ *
+ * @internal
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class NullableFarahUrlSanitizerTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(NullableFarahUrlSanitizer::class), 'Failed to load class ' . NullableFarahUrlSanitizer::class . '.');
     }
     
+    #[Test]
     public function testResolvesReferencesAgainstAnExplicitBase(): void {
         $base = FarahUrl::createFromReference('farah://test@caller/exports');
         $default = FarahUrl::createFromReference('farah://test@caller/exports/default-sets');
@@ -46,6 +51,7 @@ final class NullableFarahUrlSanitizerTest extends TestCase {
         }));
     }
     
+    #[Test]
     public function testUsesItsNullableFallbackForUnusableValues(): void {
         $base = FarahUrl::createFromReference('farah://test@caller/');
         $default = FarahUrl::createFromReference('default-sets', $base);
@@ -59,6 +65,7 @@ final class NullableFarahUrlSanitizerTest extends TestCase {
         }
     }
     
+    #[Test]
     public function testUsesTheCurrentSiteAndCachesTheResolvedDefault(): void {
         $sanitizer = new NullableFarahUrlSanitizer('default-sets');
         $default = FarahUrl::createFromReference('default-sets', Module::getBaseUrl());
@@ -69,6 +76,7 @@ final class NullableFarahUrlSanitizerTest extends TestCase {
         $this->assertSame($default, $sanitizer->getDefault());
     }
     
+    #[Test]
     public function testEmptyReferenceResolvesBaseWithNullFallback(): void {
         $base = FarahUrl::createFromReference('farah://test@caller/exports');
         $sanitizer = new NullableFarahUrlSanitizer(baseUrl: $base);

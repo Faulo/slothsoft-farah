@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see Tick
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class TickTest extends TestCase {

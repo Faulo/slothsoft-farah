@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\API\Dictionary;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\Dictionary;
@@ -18,6 +19,8 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  *
  * @see Dictionary
  * @see TransformationResultBuilder
+ *
+ * @internal
  */
 final class MiscTransformationsTest extends TestCase {
     
@@ -25,6 +28,7 @@ final class MiscTransformationsTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-dictionary'), __DIR__ . '/../../../test-files/test-dictionary');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('autoTranslateProvider')]
     public function test_autoTranslate(string $actualUrl, string $language, string $expectedUrl): void {

@@ -28,6 +28,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInt
  * @see RequestStrategyBase
  * @see https://www.rfc-editor.org/rfc/rfc9110.html#section-14
  *
+ * @internal
  */
 final class RequestStrategyBaseTest extends TestCase {
     
@@ -36,6 +37,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertTrue(class_exists(RequestStrategyBase::class), "Failed to load class 'Slothsoft\Farah\RequestStrategy\RequestStrategyBase'!");
     }
     
+    #[Test]
     #[DataProvider('bufferabilityProvider')]
     #[RunInSeparateProcess]
     public function testProcessPreservesBufferabilityWithoutChangingOutputBuffers(bool $bufferable, string $method): void {
@@ -81,6 +83,7 @@ final class RequestStrategyBaseTest extends TestCase {
      * @param array<string, string> $headers
      * @param list<string> $expected
      */
+    #[Test]
     #[DataProvider('nosniffProvider')]
     #[RunInSeparateProcess]
     public function testStatusHeadersAreNormalizedBeforeApplyingContentTypeOptions(array $headers, array $expected): void {
@@ -117,6 +120,7 @@ final class RequestStrategyBaseTest extends TestCase {
     
     private const LARGE_SIZE = PHP_INT_MAX - PHP_INT_MAX % 10;
     
+    #[Test]
     #[DataProvider('singleRangeProvider')]
     #[RunInSeparateProcess]
     public function testSingleRange(?string $range, int $status, ?string $contentRange, string $expected): void {
@@ -151,6 +155,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'two hundred digit suffix' => ['bytes=-' . str_repeat('9', 200), 206, 'bytes 0-9/10', self::CONTENT];
     }
     
+    #[Test]
     #[DataProvider('unsatisfiableRangeProvider')]
     #[RunInSeparateProcess]
     public function testUnsatisfiableRange(string $range): void {
@@ -177,6 +182,7 @@ final class RequestStrategyBaseTest extends TestCase {
      * HTTP permits ignoring or rejecting malformed range syntax. It must not
      * turn malformed input into an unrelated successful partial response.
      */
+    #[Test]
     #[DataProvider('malformedRangeProvider')]
     #[RunInSeparateProcess]
     public function testMalformedRangeIsIgnoredOrRejected(string $range): void {
@@ -206,6 +212,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'invalid member in set' => ['bytes=0-1,foo'];
     }
     
+    #[Test]
     #[DataProvider('ignoredRangeProvider')]
     #[RunInSeparateProcess]
     public function testRangeIsIgnoredWhenNotApplicable(string $method, string $range): void {
@@ -227,6 +234,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'OPTIONS ignores range' => ['OPTIONS', 'bytes=2-5'];
     }
     
+    #[Test]
     #[DataProvider('ifRangeProvider')]
     #[RunInSeparateProcess]
     public function testIfRange(string $validator, bool $matches): void {
@@ -250,6 +258,7 @@ final class RequestStrategyBaseTest extends TestCase {
      * Preconditions must be evaluated before attempting to slice the body.
      * @param array<string, string> $headers
      */
+    #[Test]
     #[DataProvider('conditionalRangeProvider')]
     #[RunInSeparateProcess]
     public function testNotModifiedTakesPrecedenceOverRange(array $headers, string $range): void {
@@ -272,6 +281,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'date with overflowing range' => [['If-Modified-Since' => gmdate('D, d M Y H:i:s \\G\\M\\T', self::MODIFIED)], 'bytes=2-1000000000000000000000000000000'];
     }
     
+    #[Test]
     #[DataProvider('multipleRangeProvider')]
     #[RunInSeparateProcess]
     public function testMultipleRangesAreServedOrIgnored(string $range): void {
@@ -332,12 +342,14 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'bounded and suffix' => ['bytes=0-1,-2'];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testRangeOffsetsCountBytes(): void {
         $response = $this->request(['Range' => 'bytes=0-1'], 'GET', Utils::streamFor("\0\xffabc"), 5);
         $this->assertRepresentation($response, 206, 'bytes 0-1/5', "\0\xff");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNonSeekableSourceWithShortReads(): void {
         $source = Utils::streamFor(self::CONTENT);
@@ -352,6 +364,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertRepresentation($response, 206, 'bytes 4-7/10', '4567');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testBufferableUnknownSizeSourceCanBeRangedAfterCaching(): void {
         $stream = FnStream::decorate(Utils::streamFor(self::CONTENT), ['getSize' => static fn(): ?int => null]);
@@ -362,6 +375,7 @@ final class RequestStrategyBaseTest extends TestCase {
     /**
      * An empty representation may ignore a Range header or reject it.
      */
+    #[Test]
     #[DataProvider('emptyRangeProvider')]
     #[RunInSeparateProcess]
     public function testRangesOnEmptyEntity(string $range): void {
@@ -383,6 +397,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'suffix' => ['bytes=-1'];
     }
     
+    #[Test]
     #[DataProvider('unknownSizeProvider')]
     #[RunInSeparateProcess]
     public function testUnknownSizeCanIgnoreRange(?int $streamSize, ?int $statSize): void {
@@ -401,6 +416,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'negative size in statistics' => [null, -1];
     }
     
+    #[Test]
     #[DataProvider('largeEntityProvider')]
     #[RunInSeparateProcess]
     public function testLargeEntityRange(string $range, string $contentRange, string $expected): void {
@@ -427,6 +443,7 @@ final class RequestStrategyBaseTest extends TestCase {
         yield 'oversized end clipped to large size' => ["bytes=$start-" . PHP_INT_MAX . '0', "bytes $start-$last/$size", '23456789'];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testHeadRetainsExactLargeEntityLength(): void {
         $response = $this->request([], 'HEAD', new RangeEntityStream(PHP_INT_MAX), null, false);
@@ -435,6 +452,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertSame('', (string) $response->getBody());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testIfNoneMatchOverridesModificationDate(): void {
         $response = $this->request([
@@ -445,6 +463,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertRepresentation($response, 206, 'bytes 2-5/10', '2345');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNotModifiedDoesNotReadOrSeekSource(): void {
         $stream = new RangeEntityStream(self::LARGE_SIZE, 0);
@@ -455,6 +474,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertSame(0, $stream->tell());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testLargeBufferableRangeIsLazyWhenSizeIsInStatistics(): void {
         $stream = new RangeEntityStream(self::LARGE_SIZE, 4);
@@ -465,6 +485,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertSame(4, $stream->getBytesRead());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testTrulyUnknownBufferableSizeIsDiscoveredByCaching(): void {
         $stream = FnStream::decorate(Utils::streamFor(self::CONTENT), ['getSize' => static fn(): ?int => null]);
@@ -472,6 +493,7 @@ final class RequestStrategyBaseTest extends TestCase {
         $this->assertRepresentation($response, 206, 'bytes 2-5/10', '2345');
     }
     
+    #[Test]
     #[DataProvider('encodedRangeProvider')]
     #[RunInSeparateProcess]
     public function testRangesUseEncodedRepresentationSize(bool $unknownSize, ?string $ifRange, int $status, string $range = 'bytes=2-5'): void {

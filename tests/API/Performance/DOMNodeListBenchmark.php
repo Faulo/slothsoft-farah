@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\API\Performance;
 use DOMDocument;
 use DOMNodeList;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -18,6 +19,8 @@ use UnexpectedValueException;
  * @see DOMDocument::getElementsByTagName()
  * @see \DOMXPath::evaluate()
  * @see \DOMXPath::query()
+ *
+ * @internal
  */
 final class DOMNodeListBenchmark extends TestCase {
     
@@ -100,6 +103,7 @@ final class DOMNodeListBenchmark extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('searchProvider')]
     public function test_getElementsByTagName(string $tag, ?string $ns = null): void {
         $methods = [];
@@ -134,6 +138,7 @@ final class DOMNodeListBenchmark extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('searchProvider')]
     public function test_evaluate(string $tag, ?string $ns = null): void {
         $methods = [];
@@ -176,6 +181,7 @@ final class DOMNodeListBenchmark extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('searchProvider')]
     public function test_query(string $tag, ?string $ns = null): void {
         $methods = [];
@@ -218,6 +224,7 @@ final class DOMNodeListBenchmark extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('isLiveProvider')]
     public function test_DOMNodeList_isLive(string $mode, bool $remove, int $expected): void {
         $document = new DOMDocument();

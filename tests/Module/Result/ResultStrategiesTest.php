@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ResultStrategies
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ResultStrategiesTest extends TestCase {

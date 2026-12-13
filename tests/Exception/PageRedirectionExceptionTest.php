@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see PageRedirectionException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class PageRedirectionExceptionTest extends TestCase {

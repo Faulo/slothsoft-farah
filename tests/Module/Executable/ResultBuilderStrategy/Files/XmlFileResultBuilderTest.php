@@ -17,6 +17,7 @@ use SplFileInfo;
  *
  * @see XmlFileResultBuilder
  *
+ * @internal
  */
 final class XmlFileResultBuilderTest extends TestCase {
     
@@ -25,6 +26,7 @@ final class XmlFileResultBuilderTest extends TestCase {
         $this->assertTrue(class_exists(XmlFileResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\XmlFileResultBuilder'!");
     }
     
+    #[Test]
     public function test_buildResultStrategies_serializesXhtmlAsHtml(): void {
         $sut = $this->createXhtmlBuilder('farah://slothsoft@test-module/page-xhtml');
         $context = $this->createMock(ExecutableInterface::class);
@@ -42,6 +44,7 @@ final class XmlFileResultBuilderTest extends TestCase {
         $this->assertStringContainsString('<script type="module"></script>', $body);
     }
     
+    #[Test]
     public function test_buildResultStrategies_serializesEmbeddedXhtmlAsHtml(): void {
         $sut = $this->createXhtmlBuilder('farah://slothsoft@test-module/page-xhtml?includes=embed');
         $context = $this->createMock(ExecutableInterface::class);
@@ -55,6 +58,7 @@ final class XmlFileResultBuilderTest extends TestCase {
         $this->assertStringNotContainsString('<?xml', $body);
     }
     
+    #[Test]
     public function test_isDifferentFromDefault_doesNotApplyHtmlToGenericXml(): void {
         $sut = new XmlFileResultBuilder(
             FarahUrl::createFromReference('farah://slothsoft@test-module/data'),

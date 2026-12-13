@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMElement;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -20,9 +21,12 @@ use Slothsoft\FarahTesting\FarahServer;
  * PhpinfoBuilderTest
  *
  * @see PhpinfoBuilder
+ *
+ * @internal
  */
 final class PhpinfoBuilderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(PhpinfoBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\PhpinfoBuilder'!");
     }
@@ -67,6 +71,7 @@ final class PhpinfoBuilderTest extends TestCase {
         ) ?? throw new \RuntimeException(preg_last_error_msg());
     }
     
+    #[Test]
     #[DataProvider('countProvider')]
     #[RunInSeparateProcess]
     public function test_read(int $count): void {
@@ -94,6 +99,7 @@ final class PhpinfoBuilderTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('responseProvider')]
     public function test_phpinfo_response(string $path, string $mimeType, string $fileName, bool $isHTML): void {
         $server = new FarahServer();

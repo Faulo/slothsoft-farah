@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromFilesystemParameterFilter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromFilesystemParameterFilterTest extends TestCase {

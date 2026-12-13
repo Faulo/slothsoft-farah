@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see StreamTimedOutException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class StreamTimedOutExceptionTest extends TestCase {

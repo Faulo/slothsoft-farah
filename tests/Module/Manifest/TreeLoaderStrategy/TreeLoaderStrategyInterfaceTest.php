@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see TreeLoaderStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class TreeLoaderStrategyInterfaceTest extends TestCase {

@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Module\Result\StreamBuilderStrategy;
 
 use DOMDocument;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
@@ -14,13 +15,17 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * HTML5DOMWriterStreamBuilderTest
  *
  * @see HTML5DOMWriterStreamBuilder
+ *
+ * @internal
  */
 final class HTML5DOMWriterStreamBuilderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(HTML5DOMWriterStreamBuilder::class), 'Failed to load class ' . HTML5DOMWriterStreamBuilder::class . '.');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testTemporaryStreamOpenFailureThrows(): void {
         $builder = $this->createSuT();
@@ -60,6 +65,7 @@ SOURCE
         }), 'page');
     }
     
+    #[Test]
     public function test_buildStringWriter_serializesHTML5(): void {
         $context = $this->createMock(ResultInterface::class);
         $actual = $this->createSuT()->buildStringWriter($context)->toString();
@@ -85,6 +91,7 @@ SOURCE
         $this->assertStringContainsString('definitionURL="projected"', $actual);
     }
     
+    #[Test]
     public function test_buildStringWriter_doesNotModifySourceDocument(): void {
         $document = $this->createSuT()->toDocument();
         $before = $document->saveXML();
@@ -98,6 +105,7 @@ SOURCE
         $this->assertSame($before, $document->saveXML());
     }
     
+    #[Test]
     public function test_buildStreamMetadata_describesHTML(): void {
         $context = $this->createMock(ResultInterface::class);
         $sut = $this->createSuT();

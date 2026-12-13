@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ExecutableBuilderStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ExecutableBuilderStrategyInterfaceTest extends TestCase {

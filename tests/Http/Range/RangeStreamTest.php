@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Http\Range;
 use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\Utils;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Farah\RequestStrategy\RangeEntityStream;
@@ -14,13 +15,17 @@ use Slothsoft\Farah\RequestStrategy\RangeEntityStream;
  * RangeStreamTest
  *
  * @see RangeStream
+ *
+ * @internal
  */
 final class RangeStreamTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(RangeStream::class), 'Failed to load class ' . RangeStream::class . '.');
     }
     
+    #[Test]
     public function testLazyBoundedSliceDoesNotReadWholeEntity(): void {
         $source = new RangeEntityStream(PHP_INT_MAX, 4);
         $stream = new RangeStream($source, new ByteRange(2, 5, PHP_INT_MAX));
@@ -36,6 +41,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame(4, $source->getBytesRead());
     }
     
+    #[Test]
     public function testNearEndOfHugeEntityUsesNativeEndRelativeSeek(): void {
         $size = PHP_INT_MAX - PHP_INT_MAX % 10;
         $source = new RangeEntityStream($size, 4);
@@ -51,6 +57,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame(4, $source->getBytesRead());
     }
     
+    #[Test]
     public function testLargeOffsetCanUseRelativeSeek(): void {
         $size = PHP_INT_MAX - PHP_INT_MAX % 10;
         $start = $size - 8;
@@ -69,6 +76,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame(4, $source->getBytesRead());
     }
     
+    #[Test]
     public function testMaximumLengthReadsInSmallChunks(): void {
         $source = new RangeEntityStream(PHP_INT_MAX, 8192);
         $stream = new RangeStream($source, new ByteRange(0, PHP_INT_MAX - 1, PHP_INT_MAX));
@@ -79,6 +87,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertFalse($stream->eof());
     }
     
+    #[Test]
     public function testFailedSeeksResetBeforeReadDiscardAndHonorShortReads(): void {
         $source = Utils::streamFor('0123456789');
         $source->seek(8);
@@ -97,6 +106,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame('4567', $stream->getContents());
     }
     
+    #[Test]
     #[DataProvider('failedReadProvider')]
     public function testSourceFailureIsReported(bool $eof, string $message): void {
         $source = FnStream::decorate(Utils::streamFor(''), [
@@ -118,6 +128,7 @@ final class RangeStreamTest extends TestCase {
         yield [false, 'no read progress'];
     }
     
+    #[Test]
     public function testPrematureEndWhileDiscardingIsReported(): void {
         $source = FnStream::decorate(Utils::streamFor('01'), ['isSeekable' => static fn(): bool => false]);
         $stream = new RangeStream($source, new ByteRange(4, 5, 10));
@@ -125,6 +136,7 @@ final class RangeStreamTest extends TestCase {
         $stream->read(2);
     }
     
+    #[Test]
     public function testCloseClosesSourceAndDisablesReading(): void {
         $source = Utils::streamFor('0123');
         $stream = new RangeStream($source, new ByteRange(1, 2, 4));
@@ -137,6 +149,7 @@ final class RangeStreamTest extends TestCase {
         $stream->read(1);
     }
     
+    #[Test]
     public function testDetachTransfersSourceOwnership(): void {
         $source = Utils::streamFor('0123');
         $stream = new RangeStream($source, new ByteRange(1, 2, 4));
@@ -150,6 +163,7 @@ final class RangeStreamTest extends TestCase {
     /**
      * @param list<int|string> $arguments
      */
+    #[Test]
     #[DataProvider('unsupportedOperationProvider')]
     public function testRangeIsReadOnlyAndForwardOnly(string $method, array $arguments): void {
         $stream = new RangeStream(Utils::streamFor('0123'), new ByteRange(1, 2, 4));
@@ -168,6 +182,7 @@ final class RangeStreamTest extends TestCase {
         yield ['write', ['x']];
     }
     
+    #[Test]
     public function testFixtureFiniteEntityAndEndOfStream(): void {
         $stream = new RangeEntityStream(10);
         $this->assertSame(10, $stream->getSize());
@@ -177,6 +192,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame('', $stream->read(1));
     }
     
+    #[Test]
     public function testFixtureReadCrossesDecimalBoundary(): void {
         $stream = new RangeEntityStream(200);
         $stream->seek(99);
@@ -184,6 +200,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame(102, $stream->tell());
     }
     
+    #[Test]
     public function testFixtureReadBudgetPreventsUnboundedBuffering(): void {
         $stream = new RangeEntityStream(PHP_INT_MAX, 8);
         $this->assertSame('01234567', $stream->read(8));
@@ -192,6 +209,7 @@ final class RangeStreamTest extends TestCase {
         $stream->read(1);
     }
     
+    #[Test]
     public function testFixtureSuffixCanBeReadAtLargeOffset(): void {
         $stream = new RangeEntityStream(PHP_INT_MAX - PHP_INT_MAX % 10);
         $stream->seek(-4, SEEK_END);

@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Module\Asset;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Sanitizer\ArraySanitizer;
 use Slothsoft\Core\IO\Sanitizer\IntegerSanitizer;
@@ -33,11 +34,14 @@ use UnexpectedValueException;
  * AssetArgumentsTest
  *
  * @see AssetArguments
+ *
+ * @internal
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class AssetArgumentsTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(AssetArguments::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\AssetArguments'!");
     }
@@ -49,6 +53,7 @@ final class AssetArgumentsTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets('test@arguments', $directory, makeDefault: false);
     }
     
+    #[Test]
     public function testEnumCasesAndDefaultsShareTheCanonicalExecutables(): void {
         $default = $this->lookup('search');
         $this->assertSame('names', $default->getUrlArguments()->get('search-mode'));
@@ -64,6 +69,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('{"mode":"printings","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search?search-mode=printings'));
     }
     
+    #[Test]
     public function testExplicitArgumentsOverrideManifestDefaults(): void {
         $default = $this->lookup('search-defaults');
         $this->assertSame('printings', $default->getUrlArguments()->get('search-mode'));
@@ -87,6 +93,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('{"mode":"names","weight":0.5,"label":"manifest","query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search-defaults?search-mode=names'));
     }
     
+    #[Test]
     public function testExplicitEmptyArgumentsOverrideManifestDefaults(): void {
         $empty = $this->lookup('search-defaults?label');
         $this->assertSame('', $empty->getUrlArguments()->get('label'));
@@ -95,6 +102,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertNotSame($this->lookup('search-defaults'), $empty);
     }
     
+    #[Test]
     public function testFloatCanonicalizationAndNullableStrings(): void {
         $zero = $this->lookup('search?weight=0');
         $this->assertSame('0', $zero->getUrlArguments()->get('weight'));
@@ -113,6 +121,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search?label'));
     }
     
+    #[Test]
     #[DataProvider('floatCacheValues')]
     public function testFloatCacheIdentityUsesRuntimePrecision(string $firstInput, string $secondInput): void {
         $firstWeight = (string) (float) $firstInput;
@@ -131,6 +140,7 @@ final class AssetArgumentsTest extends TestCase {
         yield 'distinct floats' => ['1.25', '1.5'];
     }
     
+    #[Test]
     public function testNestedFieldsAndEnumListsAreSanitizedBeforeBinding(): void {
         $query = 'search?query[search][name]=%21Alpha%7CBeta+Gamma&query[search][price_gt]=0';
         $ref = "$query&query[search][modes][]=printings&query[search][modes][]=unknown&query[search][modes][bad][]=names&query[search][modes][]=names&query[search][unknown]=x&query[unknown]=y";
@@ -151,6 +161,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($this->lookup('search'), $this->lookup('search?query[][name]=ignored'));
     }
     
+    #[Test]
     #[DataProvider('nestedDefaultsFirstReferences')]
     public function testNestedDefaultsShareIdentityRegardlessOfLookupOrder(string $firstReference): void {
         $default = $this->lookup($firstReference);
@@ -169,6 +180,7 @@ final class AssetArgumentsTest extends TestCase {
         yield 'invalid nested input first' => ['search?query[search]=scalar'];
     }
     
+    #[Test]
     public function testRelativeAndAlreadyCanonicalFarahReferencesReachTheBuilder(): void {
         $relative = 'reference?source=custom-sets';
         $absolute = 'reference?source=farah%3A%2F%2Ftest%40caller%2Fcustom-sets';
@@ -180,6 +192,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('{"source":"farah:\/\/test@caller\/custom-sets"}', $this->render($absolute));
     }
     
+    #[Test]
     public function testMissingAndInvalidFarahReferencesUseTheResolvedDefault(): void {
         $default = $this->lookup('reference');
         $this->assertSame('farah://test@caller/default-sets', $default->getUrlArguments()->get('source'));
@@ -194,6 +207,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame((string) FarahUrl::createFromReference('', Module::getBaseUrl()), $empty->getUrlArguments()->get('source'));
     }
     
+    #[Test]
     public function testAllowAllBindsAcceptedValuesToADynamicMap(): void {
         $this->assertSame('{"dynamic":{"items":["a",""]},"has-dynamic":true,"unknown":"fallback"}', $this->render('dynamic?dynamic[items][]=a&dynamic[items][]'));
         $this->assertSame('{"dynamic":null,"has-dynamic":false,"unknown":"fallback"}', $this->render('dynamic'));
@@ -211,6 +225,7 @@ final class AssetArgumentsTest extends TestCase {
         return Module::resolveToResult($this->url($ref))->lookupStringWriter()->toString();
     }
     
+    #[Test]
     public function testContextualDefaultsAreResolvedBeforeEveryCacheLookup(): void {
         $sanitizer = new class implements SanitizerInterface {
             public string $address = '123.123.123.123';
@@ -247,6 +262,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($second, $asset->lookupExecutable($second->getUrlArguments()));
     }
     
+    #[Test]
     #[DataProvider('scalarValues')]
     public function testScalarLeavesPreserveTheirNativeTypes(mixed $value, string $query): void {
         $sanitizer = $this->createStub(SanitizerInterface::class);
@@ -267,6 +283,7 @@ final class AssetArgumentsTest extends TestCase {
         yield 'nested null' => [['optional' => null], 'value[optional]'];
     }
     
+    #[Test]
     public function testNestedIntegersShareIdentityBeforeBinding(): void {
         $sanitizer = new ArraySanitizer(fields: ['limit' => new IntegerSanitizer()]);
         $asset = $this->createAsset($sanitizer, ['limit' => 10]);
@@ -276,6 +293,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($executable, $asset->lookupExecutable($executable->getUrlArguments()));
     }
     
+    #[Test]
     public function testStringableValuesRoundTripWithoutLosingTheirNativeType(): void {
         $value = new class implements Stringable {
             public function __toString(): string {
@@ -294,6 +312,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($executable, $asset->lookupExecutable($executable->getUrlArguments()));
     }
     
+    #[Test]
     public function testIntegerBackedEnumsUseTheirBackingValue(): void {
         $sanitizer = new class implements SanitizerInterface {
             public function apply(mixed $value): EArgumentNumber {
@@ -312,6 +331,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($executable, $asset->lookupExecutable($executable->getUrlArguments()));
     }
     
+    #[Test]
     #[DataProvider('unsupportedValues')]
     public function testUnsupportedNestedValuesFailBeforeBinding(mixed $value): void {
         $sanitizer = $this->createStub(SanitizerInterface::class);

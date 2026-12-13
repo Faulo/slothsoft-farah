@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see DecoratedDOMWriter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class DecoratedDOMWriterTest extends TestCase {

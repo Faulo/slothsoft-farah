@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Module\Result\StreamBuilderStrategy;
 
 use DOMDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\IsTrue;
 use PHPUnit\Framework\TestCase;
@@ -16,9 +17,12 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * DOMWriterStreamBuilderTest
  *
  * @see DOMWriterStreamBuilder
+ *
+ * @internal
  */
-class DOMWriterStreamBuilderTest extends TestCase {
+final class DOMWriterStreamBuilderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(DOMWriterStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder'!");
     }
@@ -36,6 +40,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         return new DOMWriterStreamBuilder($writer, $name);
     }
     
+    #[Test]
     public function test_buildFileWriter(): void {
         $content = '<xml>test content</xml>';
         $name = 'test.txt';
@@ -48,6 +53,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat(FileInfo::readContents($actual->toFile()), new IsIdentical($this->document->saveXML()));
     }
     
+    #[Test]
     public function test_buildFileWriter_usesDOMWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -58,6 +64,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildChunkWriter(): void {
         $content = '<xml>test content</xml>';
         $name = 'test.txt';
@@ -70,6 +77,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($this->document->saveXML()));
     }
     
+    #[Test]
     public function test_buildChunkWriter_usesDOMWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -80,6 +88,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildDOMWriter(): void {
         $content = '<xml>test content</xml>';
         $name = 'test.xml';
@@ -92,6 +101,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($this->document));
     }
     
+    #[Test]
     public function test_buildDOMWriter_usesDOMWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -102,6 +112,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     #[DataProvider('namespaceExamples')]
     public function test_buildStreamFileName(string $content, string $extension, string $mimeType): void {
         $name = 'test';
@@ -145,6 +156,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         ];
     }
     
+    #[Test]
     public function test_buildStreamCharset(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';
@@ -155,6 +167,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamCharset($context), new IsIdentical('UTF-8'));
     }
     
+    #[Test]
     public function test_buildStreamFileStatistics(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';
@@ -165,6 +178,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamFileStatistics($context), new IsIdentical([]));
     }
     
+    #[Test]
     #[DataProvider('namespaceExamples')]
     public function test_buildStreamMimeType(string $content, string $extension, string $mimeType): void {
         $name = 'test';
@@ -175,6 +189,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamMimeType($context), new IsIdentical($mimeType));
     }
     
+    #[Test]
     public function test_buildStreamIsBufferable(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';
@@ -185,6 +200,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamIsBufferable($context), new IsTrue());
     }
     
+    #[Test]
     public function test_buildStreamHash(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';
@@ -197,6 +213,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamHash($context), new IsIdentical(md5($xml)));
     }
     
+    #[Test]
     public function test_buildStringWriter(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';
@@ -209,6 +226,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($this->document->saveXML()));
     }
     
+    #[Test]
     public function test_buildStringWriter_usesDOMWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -219,6 +237,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_buildStreamWriter(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';
@@ -231,6 +250,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($this->document->saveXML()));
     }
     
+    #[Test]
     public function test_buildStreamWriter_usesDOMWriter(): void {
         $expected = new AllWriterMock();
         $context = $this->createMock(ResultInterface::class);
@@ -241,6 +261,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
+    #[Test]
     public function test_toDocument(): void {
         $content = '<xml>test content</xml>';
         $name = 'test';

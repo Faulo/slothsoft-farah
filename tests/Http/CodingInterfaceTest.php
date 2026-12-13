@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see CodingInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class CodingInterfaceTest extends TestCase {

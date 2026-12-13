@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ResponseStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ResponseStrategyInterfaceTest extends TestCase {

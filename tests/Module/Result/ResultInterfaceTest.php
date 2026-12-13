@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ResultInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ResultInterfaceTest extends TestCase {

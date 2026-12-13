@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ResolvePathFromManifestTrait
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ResolvePathFromManifestTraitTest extends TestCase {

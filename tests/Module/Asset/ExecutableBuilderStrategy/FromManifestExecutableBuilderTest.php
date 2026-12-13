@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMNodeList;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsTrue;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -18,13 +19,17 @@ use Slothsoft\Core\ServerEnvironment;
  * FromManifestExecutableBuilderTest
  *
  * @see FromManifestExecutableBuilder
+ *
+ * @internal
  */
 final class FromManifestExecutableBuilderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FromManifestExecutableBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromManifestExecutableBuilder'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('provideURLsAndQuery')]
     public function testManifestIsValidXml(string $url): void {
@@ -37,6 +42,7 @@ final class FromManifestExecutableBuilderTest extends TestCase {
         $this->assertThat($doc->loadXML($xml), new IsTrue());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('provideURLsAndQuery')]
     public function testManifestContainsDocument(string $url, string $query): void {

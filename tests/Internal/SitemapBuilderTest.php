@@ -25,14 +25,15 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  *
  * @see SitemapBuilder
  *
+ * @internal
  */
 final class SitemapBuilderTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(SitemapBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\SitemapBuilder'!");
     }
     
-    #[Test]
     private function createAsset(DOMWriterInterface $writer): AssetInterface {
         $result = $this->createMock(ResultInterface::class);
         $result->method('lookupDOMWriter')->willReturn($writer);
@@ -50,6 +51,7 @@ final class SitemapBuilderTest extends TestCase {
         yield 'writer exception' => [true];
     }
     
+    #[Test]
     #[DataProvider('loadFailures')]
     #[RunInSeparateProcess]
     public function testFailedLoadCanBeRetried(bool $throw): void {
@@ -81,6 +83,7 @@ final class SitemapBuilderTest extends TestCase {
         $this->assertSame('http://example.test/hello/', (new DOMXPath($document))->evaluate('string(//*[@name="hello"]/@url)'));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testMissingConfigurationBuildsDefaultSitemap(): void {
         Kernel::clearCurrentSitemap();

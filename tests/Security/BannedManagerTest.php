@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see BannedManager
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class BannedManagerTest extends TestCase {

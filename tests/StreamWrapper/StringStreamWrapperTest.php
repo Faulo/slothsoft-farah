@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see StringStreamWrapper
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class StringStreamWrapperTest extends TestCase {

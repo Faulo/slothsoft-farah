@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AssetArgumentsInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AssetArgumentsInterfaceTest extends TestCase {

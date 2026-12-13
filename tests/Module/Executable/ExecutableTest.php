@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Module\Executable;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\LogicalNot;
 use PHPUnit\Framework\TestCase;
@@ -26,13 +27,17 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInt
  * ExecutableTest
  *
  * @see Executable
+ *
+ * @internal
  */
-class ExecutableTest extends TestCase {
+final class ExecutableTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Executable::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\Executable'!");
     }
     
+    #[Test]
     #[DataProvider('sameResultProvider')]
     public function test_fragment_doesNotChangeResult(string $url, string $fragment, bool $isIdentical = true): void {
         $url = FarahUrl::createFromReference($url, Module::getBaseUrl());
@@ -92,6 +97,7 @@ class ExecutableTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('xmlProvider')]
     public function test_fragment_doesNotChangeDocument(string $url): void {
         $url = FarahUrl::createFromReference($url, Module::getBaseUrl());
@@ -126,6 +132,7 @@ class ExecutableTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('downloadProvider')]
     #[RunInSeparateProcess]
     public function testResultBuilderCanForceAResponse(string $stage, string $stream, bool $inline): void {
@@ -180,6 +187,7 @@ class ExecutableTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testUnrelatedFailuresAreNotConvertedToDownloadResponses(): void {
         $failure = new RuntimeException('Unable to build the result.');

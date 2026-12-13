@@ -18,6 +18,8 @@ use Slothsoft\Farah\ResponseStrategy\ResponseStrategyInterface;
  * KernelTest
  *
  * @see Kernel
+ *
+ * @internal
  */
 final class KernelTest extends TestCase {
     

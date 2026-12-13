@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see InstructionStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class InstructionStrategyInterfaceTest extends TestCase {

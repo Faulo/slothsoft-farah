@@ -17,6 +17,7 @@ use Socket;
  *
  * @see AbstractDaemonServer
  *
+ * @internal
  */
 final class AbstractDaemonServerTest extends TestCase {
     
@@ -25,6 +26,7 @@ final class AbstractDaemonServerTest extends TestCase {
         $this->assertTrue(class_exists(AbstractDaemonServer::class), "Failed to load class 'Slothsoft\Farah\Daemon\AbstractDaemonServer'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testHandlesSocketObjects(): void {
         $server = new class(0) extends AbstractDaemonServer {
@@ -88,6 +90,7 @@ final class AbstractDaemonServerTest extends TestCase {
         return $client;
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testEncodingFailureUsesErrorOutputAndClosesClient(): void {
         $server = $this->createServer(invalidJSON: true);
@@ -104,6 +107,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testAbandonedGeneratorClosesAcceptedClient(): void {
         $server = $this->createServer();
@@ -119,6 +123,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testBindFailureThrowsAndCanBeRetried(): void {
         $first = $this->createServer();
@@ -137,6 +142,7 @@ final class AbstractDaemonServerTest extends TestCase {
         $this->assertSame($port, $newPort);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testInitializationFailureReleasesListener(): void {
         $server = new class(0) extends AbstractDaemonServer {
@@ -170,6 +176,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testReadFailureThrows(): void {
         $server = $this->createServer();
@@ -185,6 +192,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testRequiresInitialization(): void {
         $server = $this->createServer();

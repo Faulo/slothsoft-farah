@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see StreamTypeNotSupportedException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class StreamTypeNotSupportedExceptionTest extends TestCase {

@@ -14,6 +14,7 @@ use Slothsoft\Farah\Module\Module;
  *
  * @see Asset
  *
+ * @internal
  */
 final class AssetTest extends TestCase {
     
@@ -22,6 +23,7 @@ final class AssetTest extends TestCase {
         $this->assertTrue(class_exists(Asset::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\Asset'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNumericQueryNamesSurviveParameterFiltering(): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@farah/current-request?0=value&01=other');
@@ -32,6 +34,7 @@ final class AssetTest extends TestCase {
         $this->assertSame('0=value&01=other', (string) $executable->getUrlArguments());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNumericQueryNamesCanBeRemovedByParameterFiltering(): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@farah/font-face-generator?0=value');

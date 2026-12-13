@@ -13,9 +13,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  *
  * @see AssetFragmentDOMWriter
  *
+ * @internal
  */
 final class AssetFragmentDOMWriterTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(AssetFragmentDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter'!");
     }

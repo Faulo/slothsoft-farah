@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see HTTPCommand
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class HTTPCommandTest extends TestCase {

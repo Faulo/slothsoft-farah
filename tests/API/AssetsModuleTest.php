@@ -12,8 +12,10 @@ use Slothsoft\FarahTesting\Module\AbstractModuleTest;
  * @see \Slothsoft\Farah\Module\Module
  * @see \Slothsoft\Farah\Module\Manifest\Manifest
  * @see farah://slothsoft@farah/
+ *
+ * @internal
  */
-class AssetsModuleTest extends AbstractModuleTest {
+final class AssetsModuleTest extends AbstractModuleTest {
     
     protected static function getManifestAuthority(): FarahUrlAuthority {
         return FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'farah');

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AllowAllParameterFilter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AllowAllParameterFilterTest extends TestCase {

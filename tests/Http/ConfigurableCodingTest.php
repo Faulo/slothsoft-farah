@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Http;
 use GuzzleHttp\Psr7\Utils;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\StreamInterface;
 use Slothsoft\Core\IO\Psr7\ZlibFilteredStreamFactory;
@@ -15,9 +16,12 @@ use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
  * ConfigurableCodingTest
  *
  * @see ConfigurableCoding
+ *
+ * @internal
  */
 final class ConfigurableCodingTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(ConfigurableCoding::class), 'Failed to load class ' . ConfigurableCoding::class . '.');
     }
@@ -30,6 +34,7 @@ final class ConfigurableCodingTest extends TestCase {
         yield 'decoding cleared' => ['decoding', true];
     }
     
+    #[Test]
     #[DataProvider('missingFilters')]
     public function testMissingFilterThrowsWithoutReadingInput(string $direction, bool $clear): void {
         $coding = new ConfigurableCoding('custom');
@@ -52,6 +57,7 @@ final class ConfigurableCodingTest extends TestCase {
         $coding->$operation($input);
     }
     
+    #[Test]
     public function testConfiguredFilterIsUsedAndCanBeReplaced(): void {
         $coding = new ConfigurableCoding('custom');
         $input = Utils::streamFor('input');
@@ -68,6 +74,7 @@ final class ConfigurableCodingTest extends TestCase {
         $this->assertSame($input, $coding->encodeStream($input));
     }
     
+    #[Test]
     public function testEncodingAndDecodingRemainIndependent(): void {
         $coding = new ConfigurableCoding('custom');
         $input = Utils::streamFor('input');
@@ -84,6 +91,7 @@ final class ConfigurableCodingTest extends TestCase {
         $this->assertSame($output, $coding->decodeStream($input));
     }
     
+    #[Test]
     public function testConfiguredGzipStillProducesValidCompressedContent(): void {
         $coding = new ConfigurableCoding('gzip');
         $coding->setEncodingFilter(new ZlibFilteredStreamFactory(ZLIB_ENCODING_GZIP));

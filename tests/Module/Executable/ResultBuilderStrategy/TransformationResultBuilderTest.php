@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see TransformationResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class TransformationResultBuilderTest extends TestCase {

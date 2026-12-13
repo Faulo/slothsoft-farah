@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see HTTPEvent
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class HTTPEventTest extends TestCase {

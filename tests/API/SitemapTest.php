@@ -13,6 +13,8 @@ use Slothsoft\FarahTesting\Module\AbstractSitemapTest;
  * @see \Slothsoft\Farah\Sites\Domain
  * @see \Slothsoft\Farah\Module\Module
  * @see farah://slothsoft@farah/example-domain
+ *
+ * @internal
  */
 final class SitemapTest extends AbstractSitemapTest {
     

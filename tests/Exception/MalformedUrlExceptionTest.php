@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see MalformedUrlException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class MalformedUrlExceptionTest extends TestCase {

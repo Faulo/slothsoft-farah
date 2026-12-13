@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromManifestInstruction
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromManifestInstructionTest extends TestCase {

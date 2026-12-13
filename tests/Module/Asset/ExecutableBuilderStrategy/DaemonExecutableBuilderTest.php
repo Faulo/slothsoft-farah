@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see DaemonExecutableBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class DaemonExecutableBuilderTest extends TestCase {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see TranslationDOMWriter2
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class TranslationDOMWriter2Test extends TestCase {

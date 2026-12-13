@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ParameterFilterStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ParameterFilterStrategyInterfaceTest extends TestCase {

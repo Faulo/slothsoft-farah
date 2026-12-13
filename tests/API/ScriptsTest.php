@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\API;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\FarahTesting\TestUtils;
@@ -16,8 +17,10 @@ use Symfony\Component\Process\Process;
  * @see \Slothsoft\Farah\Kernel
  * @see \Slothsoft\Farah\RequestStrategy\LookupAssetStrategy
  * @see \Slothsoft\Farah\ResponseStrategy\SendBodyStrategy
+ *
+ * @internal
  */
-class ScriptsTest extends TestCase {
+final class ScriptsTest extends TestCase {
     
     public function setUp(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
@@ -37,6 +40,7 @@ class ScriptsTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('someFarahAssets')]
     public function testFarahAsset(string $url): void {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AssetConfigurationField
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AssetConfigurationFieldTest extends TestCase {

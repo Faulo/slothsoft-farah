@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see StreamBuilderStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class StreamBuilderStrategyInterfaceTest extends TestCase {

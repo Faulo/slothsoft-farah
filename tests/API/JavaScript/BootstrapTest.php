@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\JavaScript;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsTrue;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
@@ -11,6 +12,8 @@ use Slothsoft\FarahTesting\FarahServerTestCase;
  * BootstrapTest
  *
  * @see farah://slothsoft@farah/js/Bootstrap
+ *
+ * @internal
  */
 final class BootstrapTest extends FarahServerTestCase {
     
@@ -24,6 +27,7 @@ final class BootstrapTest extends FarahServerTestCase {
     
     /**
      */
+    #[Test]
     public function test_run(): void {
         $arguments = [];
         

@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\API\XSL;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -16,6 +17,8 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  *
  * @see \Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\XmlFileResultBuilder
  * @see \Slothsoft\Farah\Module\DOMWriter\EmbedIncludesDOMWriter
+ *
+ * @internal
  */
 final class IncludeTest extends TestCase {
     
@@ -26,6 +29,7 @@ final class IncludeTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets($this->base->getAssetAuthority(), __DIR__ . '/../../../test-files/test-module');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('exampleProvider')]
     public function test_linkingResult(string $path, string $expectedFile): void {

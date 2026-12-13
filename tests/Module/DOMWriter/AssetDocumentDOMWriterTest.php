@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AssetDocumentDOMWriter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AssetDocumentDOMWriterTest extends TestCase {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see UseInstructionCollection
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class UseInstructionCollectionTest extends TestCase {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ResultContainer
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ResultContainerTest extends TestCase {

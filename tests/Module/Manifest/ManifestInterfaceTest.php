@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ManifestInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ManifestInterfaceTest extends TestCase {

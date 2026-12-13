@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Module\DOMWriter;
 use DOMDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -16,9 +17,12 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  * EmbedIncludesDOMWriterTest
  *
  * @see EmbedIncludesDOMWriter
+ *
+ * @internal
  */
-class EmbedIncludesDOMWriterTest extends TestCase {
+final class EmbedIncludesDOMWriterTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(EmbedIncludesDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\FileInfoDOMWriter'!");
     }
@@ -30,6 +34,7 @@ class EmbedIncludesDOMWriterTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets($this->base->getAssetAuthority(), __DIR__ . '/../../../test-files/test-module');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testEmptyDocumentRemainsEmpty(): void {
         $document = new DOMDocument();
@@ -37,6 +42,7 @@ class EmbedIncludesDOMWriterTest extends TestCase {
         $this->assertNull($document->documentElement);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('exampleProvider')]
     public function test_toDocument(string $inputXML, string $expectedXML): void {
@@ -57,6 +63,7 @@ class EmbedIncludesDOMWriterTest extends TestCase {
         $this->assertThat($sut->toDocument(), new DOMNodeEqualTo($document));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('exampleProvider')]
     public function test_toElement(string $inputXML, string $expectedXML): void {

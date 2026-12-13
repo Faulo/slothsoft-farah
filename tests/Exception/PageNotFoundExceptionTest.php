@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see PageNotFoundException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class PageNotFoundExceptionTest extends TestCase {

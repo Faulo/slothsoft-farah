@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NamespaceNotSupportedException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NamespaceNotSupportedExceptionTest extends TestCase {

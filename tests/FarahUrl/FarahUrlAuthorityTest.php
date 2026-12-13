@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\FarahUrl;
 
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Exception\IncompleteUrlException;
@@ -13,13 +14,17 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
  * FarahUrlAuthorityTest
  *
  * @see FarahUrlAuthority
+ *
+ * @internal
  */
 final class FarahUrlAuthorityTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FarahUrlAuthority::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlAuthority'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testBothFactoriesReuseTheSameAuthority(): void {
         $this->assertSame(
@@ -28,6 +33,7 @@ final class FarahUrlAuthorityTest extends TestCase {
         );
     }
     
+    #[Test]
     #[TestWith(['a@b', 'c'])]
     #[TestWith(['a', 'b@c'])]
     #[TestWith(['a/b', 'c'])]
@@ -43,6 +49,7 @@ final class FarahUrlAuthorityTest extends TestCase {
         FarahUrlAuthority::createFromVendorAndModule($vendor, $module);
     }
     
+    #[Test]
     #[TestWith(['a@b@c'])]
     #[TestWith(['a/b@c'])]
     #[TestWith(['a@b/c'])]
@@ -55,6 +62,7 @@ final class FarahUrlAuthorityTest extends TestCase {
         FarahUrlAuthority::createFromHttpAuthority($authority);
     }
     
+    #[Test]
     #[TestWith(['vendor'])]
     #[TestWith(['vendor@'])]
     #[TestWith(['@module'])]

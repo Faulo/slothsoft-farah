@@ -8,6 +8,7 @@ use DOMElement;
 use Ds\Set;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -19,13 +20,17 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  * DictionaryTest
  *
  * @see Dictionary
+ *
+ * @internal
  */
-class DictionaryTest extends TestCase {
+final class DictionaryTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Dictionary::class), "Failed to load class 'Slothsoft\Farah\Dictionary'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_currentLang(): void {
         $dict = Dictionary::getInstance();
@@ -35,6 +40,7 @@ class DictionaryTest extends TestCase {
         $this->assertThat($dict->getLang(), new IsEqual('en'));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('translateDocumentViaDictionaryProvider')]
     public function test_translateDocumentViaDictionary(string $inputUrl, string $dictionaryUrl, string $language, string $expectedUrl): void {
@@ -81,6 +87,7 @@ class DictionaryTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testEmptyDocumentRemainsEmpty(): void {
         $dictionary = Dictionary::getInstance();
@@ -90,6 +97,7 @@ class DictionaryTest extends TestCase {
         $this->assertNull($document->documentElement);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNoLanguageHasEmptyXsltValue(): void {
         Dictionary::setSupportedLanguages();
@@ -97,6 +105,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame('', Dictionary::xsltCurrentLanguage());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNoLanguagePreservesTextWithoutLoadingDictionaries(): void {
         Dictionary::setSupportedLanguages();
@@ -108,6 +117,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame($original, $dictionary->lookupFragment($original)->textContent);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testNoLanguagePreservesOriginalFragmentInTargetDocument(): void {
         Dictionary::setSupportedLanguages();
@@ -128,6 +138,7 @@ class DictionaryTest extends TestCase {
         yield 'explicit language without selection' => [false, 'en'];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('languageSelection')]
     public function testRegisteredDictionaryLookupWithLanguage(bool $selected, string $override): void {
@@ -139,6 +150,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame($selected ? 'en' : null, $dictionary->getLang());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testLegacyLookupsHonorExplicitLanguageWithoutSelection(): void {
         Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-module', __DIR__ . '/../test-files/test-module');
@@ -149,6 +161,7 @@ class DictionaryTest extends TestCase {
         $this->assertNull($dictionary->getLang());
     }
     
+    #[Test]
     #[DataProvider('sanitationProvider')]
     public function test_xsltSanitizeKey(string $input, string $expected): void {
         $actual = Dictionary::xsltSanitizeKey($input);
@@ -157,6 +170,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame($actual, Dictionary::xsltSanitizeKey($actual));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testSanitizeKeyDiscardsMalformedUtf8WithoutSubstitution(): void {
         $substitute = mb_substitute_character();

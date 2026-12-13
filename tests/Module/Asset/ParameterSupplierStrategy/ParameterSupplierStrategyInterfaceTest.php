@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ParameterSupplierStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ParameterSupplierStrategyInterfaceTest extends TestCase {

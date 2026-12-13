@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see DefaultAssetBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class DefaultAssetBuilderTest extends TestCase {

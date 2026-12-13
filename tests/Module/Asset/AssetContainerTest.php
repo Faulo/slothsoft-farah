@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AssetContainer
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AssetContainerTest extends TestCase {

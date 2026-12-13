@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see DocumentStreamWrapper
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class DocumentStreamWrapperTest extends TestCase {

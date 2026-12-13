@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromFilesystemExecutableBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromFilesystemExecutableBuilderTest extends TestCase {

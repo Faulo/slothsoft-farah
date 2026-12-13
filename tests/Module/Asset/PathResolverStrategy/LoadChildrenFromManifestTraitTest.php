@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see LoadChildrenFromManifestTrait
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class LoadChildrenFromManifestTraitTest extends TestCase {

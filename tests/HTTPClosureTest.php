@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see HTTPClosure
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class HTTPClosureTest extends TestCase {

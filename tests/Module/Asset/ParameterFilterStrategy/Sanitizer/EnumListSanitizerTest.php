@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Module\Asset\ESearchMode;
 
@@ -10,13 +11,17 @@ use Slothsoft\Farah\Module\Asset\ESearchMode;
  * EnumListSanitizerTest
  *
  * @see EnumListSanitizer
+ *
+ * @internal
  */
 final class EnumListSanitizerTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(EnumListSanitizer::class), 'Failed to load class ' . EnumListSanitizer::class . '.');
     }
     
+    #[Test]
     public function testResolvesCasesInInputOrder(): void {
         $sanitizer = new EnumListSanitizer(ESearchMode::class);
         $expected = [ESearchMode::Printings, ESearchMode::Names, ESearchMode::Printings];
@@ -25,6 +30,7 @@ final class EnumListSanitizerTest extends TestCase {
         $this->assertSame($expected, $sanitizer->apply([ESearchMode::Printings, 'unknown', 1, 'names', ['names'], 'printings']));
     }
     
+    #[Test]
     public function testRestrictsBothInputFormsToTheAllowedCases(): void {
         $sanitizer = new EnumListSanitizer(ESearchMode::class, [ESearchMode::Printings]);
         $empty = new EnumListSanitizer(ESearchMode::class, []);
@@ -37,6 +43,7 @@ final class EnumListSanitizerTest extends TestCase {
         $this->assertSame([], $empty->apply([ESearchMode::Printings, 'printings']));
     }
     
+    #[Test]
     public function testResolvesIntegerBackingsFromIntegersAndQueryStrings(): void {
         $sanitizer = new EnumListSanitizer(EEnumListNumber::class);
         $expected = [EEnumListNumber::Seven, EEnumListNumber::Zero];

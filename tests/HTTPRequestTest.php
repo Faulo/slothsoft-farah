@@ -14,6 +14,8 @@ use RuntimeException;
  * HTTPRequestTest
  *
  * @see HTTPRequest
+ *
+ * @internal
  */
 final class HTTPRequestTest extends TestCase {
     
@@ -22,6 +24,7 @@ final class HTTPRequestTest extends TestCase {
         $this->assertTrue(class_exists(HTTPRequest::class), "Failed to load class 'Slothsoft\Farah\HTTPRequest'!");
     }
     
+    #[Test]
     public function testEmptyBodyIsSuccessful(): void {
         $request = new HTTPRequest();
         $this->assertSame('', $request->getBody());
@@ -30,6 +33,7 @@ final class HTTPRequestTest extends TestCase {
         $this->assertNull($request->getInputJSON());
     }
     
+    #[Test]
     public function testLegacyInputCanUseArrayAccess(): void {
         $request = new HTTPRequest();
         $input = new ArrayObject();
@@ -41,6 +45,7 @@ final class HTTPRequestTest extends TestCase {
         $this->assertSame($input, $request->input);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testUnavailableBodyPreservesFalseResult(): void {
         $request = new HTTPRequest();
@@ -60,6 +65,7 @@ final class HTTPRequestTest extends TestCase {
         yield 'legacy input' => ['getInputJSON'];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('jsonReaders')]
     public function testUnavailableJSONBodyThrows(string $reader): void {
@@ -75,6 +81,7 @@ final class HTTPRequestTest extends TestCase {
         }
     }
     
+    #[Test]
     public function testInitRecognizesHttpsEnvironment(): void {
         $request = new HTTPRequest();
         $request->init([
@@ -85,6 +92,7 @@ final class HTTPRequestTest extends TestCase {
         $this->assertSame('https://localhost/page', $request->getURL());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testProtocolRecognitionIsBoolean(): void {
         $request = new HTTPRequest();

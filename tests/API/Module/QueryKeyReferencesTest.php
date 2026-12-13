@@ -7,6 +7,7 @@ use DOMDocument;
 use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfo;
@@ -24,9 +25,12 @@ use Slothsoft\FarahTesting\Constraints\DOMDocumentIsValidAccordingToSchema;
  * @see AssetManifestDOMWriter
  * @see MessageFactory
  * @see LookupAssetStrategy
+ *
+ * @internal
  */
 final class QueryKeyReferencesTest extends TestCase {
     
+    #[Test]
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
     public function testNestedQueryKeysValidateAndRoundTripThroughHttp(): void {

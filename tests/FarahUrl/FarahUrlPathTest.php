@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\FarahUrl;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Exception\MalformedUrlException;
@@ -13,14 +14,18 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
  * FarahUrlPathTest
  *
  * @see FarahUrlPath
+ *
+ * @internal
  */
 final class FarahUrlPathTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FarahUrlPath::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlPath'!");
     }
     
     /** @param list<string> $fragments */
+    #[Test]
     #[DataProvider('pathSegmentProvider')]
     #[RunInSeparateProcess]
     public function testFragmentsUseTheCanonicalPath(string $canonicalPath, array $fragments): void {
@@ -32,6 +37,7 @@ final class FarahUrlPathTest extends TestCase {
      * @param list<string> $fragments
      * @param list<string> $expected
      */
+    #[Test]
     #[DataProvider('pathSegmentProvider')]
     #[RunInSeparateProcess]
     public function testFragmentsProduceCanonicalSegments(string $_canonicalPath, array $fragments, array $expected): void {
@@ -84,6 +90,7 @@ final class FarahUrlPathTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[TestWith(['/a?mode=print'])]
     #[TestWith(['/a#xml'])]
     public function testPathRejectsRawQueryAndFragmentDelimiters(string $path): void {
@@ -91,11 +98,13 @@ final class FarahUrlPathTest extends TestCase {
         FarahUrlPath::createFromString($path);
     }
     
+    #[Test]
     public function testFragmentsCannotTraverseAboveTheRoot(): void {
         $this->expectException(MalformedUrlException::class);
         FarahUrlPath::createFromSegments(['a', '../../b']);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testRetainedInputReferencesCannotChangeThePath(): void {
         $name = 'original';

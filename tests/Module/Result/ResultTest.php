@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Result;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
@@ -13,9 +14,12 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInt
  * ResultTest
  *
  * @see Result
+ *
+ * @internal
  */
 final class ResultTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Result::class), 'Failed to load class ' . Result::class . '.');
     }
@@ -39,11 +43,13 @@ final class ResultTest extends TestCase {
     /**
      * @param array{size?: int} $statistics
      */
+    #[Test]
     #[DataProvider('fileSizes')]
     public function testFileSizeFitsInteger(array $statistics, int $expected): void {
         $this->assertSame($expected, $this->createResultWithStatistics($statistics)->lookupFileSize());
     }
     
+    #[Test]
     public function testAdditionalFileStatisticsArePreserved(): void {
         $statistics = ['size' => 42, 'mtime' => 123, 'mode' => 0100644];
         $result = $this->createResultWithStatistics($statistics);

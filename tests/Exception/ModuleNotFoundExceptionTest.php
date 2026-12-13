@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ModuleNotFoundException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ModuleNotFoundExceptionTest extends TestCase {

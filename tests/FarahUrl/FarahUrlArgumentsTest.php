@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\FarahUrl;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Stringable;
@@ -14,9 +15,12 @@ use UnexpectedValueException;
  * FarahUrlArgumentsTest
  *
  * @see FarahUrlArguments
+ *
+ * @internal
  */
 final class FarahUrlArgumentsTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FarahUrlArguments::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlArguments'!");
     }
@@ -25,6 +29,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $_inputArray
      * @param array<mixed> $_normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testQuerySerializesToNormalizedQuery(string $inputQuery, array $_inputArray, string $normalizedQuery, array $_normalizedArray): void {
@@ -35,6 +40,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $_inputArray
      * @param array<mixed> $normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testQueryParsesToNormalizedArray(string $inputQuery, array $_inputArray, string $_normalizedQuery, array $normalizedArray): void {
@@ -45,6 +51,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $inputArray
      * @param array<mixed> $_normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testValueListSerializesToNormalizedQuery(string $_inputQuery, array $inputArray, string $normalizedQuery, array $_normalizedArray): void {
@@ -55,6 +62,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $inputArray
      * @param array<mixed> $normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testValueListNormalizesToArray(string $_inputQuery, array $inputArray, string $_normalizedQuery, array $normalizedArray): void {
@@ -65,6 +73,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $_inputArray
      * @param array<mixed> $_normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testNormalizedQuerySerializesToItself(string $_inputQuery, array $_inputArray, string $normalizedQuery, array $_normalizedArray): void {
@@ -75,6 +84,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $_inputArray
      * @param array<mixed> $normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testNormalizedQueryParsesToNormalizedArray(string $_inputQuery, array $_inputArray, string $normalizedQuery, array $normalizedArray): void {
@@ -85,6 +95,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $_inputArray
      * @param array<mixed> $normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testNormalizedArraySerializesToNormalizedQuery(string $_inputQuery, array $_inputArray, string $normalizedQuery, array $normalizedArray): void {
@@ -95,6 +106,7 @@ final class FarahUrlArgumentsTest extends TestCase {
      * @param array<mixed> $_inputArray
      * @param array<mixed> $normalizedArray
      */
+    #[Test]
     #[DataProvider('roundTripProvider')]
     #[RunInSeparateProcess]
     public function testNormalizedArrayKeepsItsValues(string $_inputQuery, array $_inputArray, string $_normalizedQuery, array $normalizedArray): void {
@@ -247,6 +259,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         ];
     }
     
+    #[Test]
     public function testCreateFromMany(): void {
         $data1 = [
             'a' => 'b'
@@ -267,6 +280,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertEquals($expected, $calculated);
     }
     
+    #[Test]
     public function testWithSameArgument(): void {
         $data = [
             'a' => '1'
@@ -278,6 +292,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertSame($url2, $url1);
     }
     
+    #[Test]
     public function testWithDifferentArgument(): void {
         $data = [
             'a' => '1'
@@ -291,6 +306,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertEquals('2', $url2->get('a'));
     }
     
+    #[Test]
     public function testWithDifferentArguments(): void {
         $data = [
             'a' => '1'
@@ -306,6 +322,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertEquals('2', $url2->get('b'));
     }
     
+    #[Test]
     public function testWithoutSameArgument(): void {
         $data = [
             'a' => '1'
@@ -319,6 +336,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertFalse($url2->has('a'));
     }
     
+    #[Test]
     public function testWithoutDifferentArgument(): void {
         $data = [
             'a' => '1'
@@ -330,6 +348,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertSame($url2, $url1);
     }
     
+    #[Test]
     public function testAbsentAndEmptyQueryValues(): void {
         $args = FarahUrlArguments::createFromQuery('key');
         
@@ -338,6 +357,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         $this->assertSame('value', $args->get('missing', 'value'));
     }
     
+    #[Test]
     #[DataProvider('nativeValues')]
     public function testNativeValuesHaveCanonicalQueryIdentity(mixed $value, string $query, mixed $normalized): void {
         $args = FarahUrlArguments::createFromValueList(['value' => $value]);
@@ -367,6 +387,7 @@ final class FarahUrlArgumentsTest extends TestCase {
         ];
     }
     
+    #[Test]
     public function testNestedStringableValuesUseTheirStringRepresentation(): void {
         $value = new class implements Stringable {
             public function __toString(): string {
@@ -383,6 +404,7 @@ final class FarahUrlArgumentsTest extends TestCase {
     /**
      * @param 'object'|'unit enum'|'resource' $type
      */
+    #[Test]
     #[DataProvider('unsupportedTypes')]
     public function testUnsupportedNestedValuesAreRejected(string $type): void {
         $value = match ($type) {

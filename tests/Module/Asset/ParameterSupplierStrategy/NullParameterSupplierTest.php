@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NullParameterSupplier
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NullParameterSupplierTest extends TestCase {

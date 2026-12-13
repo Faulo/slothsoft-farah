@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\StreamWrapper;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\LogicalNot;
 use PHPUnit\Framework\TestCase;
@@ -17,13 +18,17 @@ use Slothsoft\Farah\Module\Module;
  * FarahStreamWrapperFactoryTest
  *
  * @see FarahStreamWrapperFactory
+ *
+ * @internal
  */
-class FarahStreamWrapperFactoryTest extends TestCase {
+final class FarahStreamWrapperFactoryTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FarahStreamWrapperFactory::class), "Failed to load class 'Slothsoft\Farah\StreamWrapper\FarahStreamWrapperFactory'!");
     }
     
+    #[Test]
     #[DataProvider('downloadProvider')]
     #[RunInSeparateProcess]
     public function testStatUrlReturnsTheSelectedDownloadFileStatistics(string $stage, string $action): void {
@@ -53,6 +58,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('statusProvider')]
     #[RunInSeparateProcess]
     public function testStatUrlMapsHttpStatusesToExistenceWithoutMetadata(int $status): void {
@@ -90,6 +96,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     /**
      * @param class-string<\Throwable>|null $exception
      */
+    #[Test]
     #[DataProvider('fileExceptionProvider')]
     public function test_file_exists(string $uri, ?string $exception = null): void {
         if ($exception) {
@@ -102,6 +109,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     /**
      * @param class-string<\Throwable>|null $exception
      */
+    #[Test]
     #[DataProvider('fileExceptionProvider')]
     public function test_file_get_contents(string $uri, ?string $exception = null): void {
         if ($exception) {
@@ -112,6 +120,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
         }
     }
     
+    #[Test]
     public function testMalformedUrlCannotBeOpened(): void {
         $url = 'farah://slothsoft@';
         $this->assertFileDoesNotExist($url);

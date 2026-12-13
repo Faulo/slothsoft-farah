@@ -17,6 +17,8 @@ use Slothsoft\Core\StreamWrapper\StreamWrapperRegistrar;
  * ExceptionContextTest
  *
  * @see ExceptionContext
+ *
+ * @internal
  */
 final class ExceptionContextTest extends TestCase {
     
@@ -32,6 +34,7 @@ final class ExceptionContextTest extends TestCase {
         yield 'resolution failure' => [false, true];
     }
     
+    #[Test]
     #[DataProvider('stylesheetAvailability')]
     #[RunInSeparateProcess]
     public function testStylesheetAvailabilityUsesStatOnly(bool $exists, bool $throws): void {
@@ -51,6 +54,7 @@ final class ExceptionContextTest extends TestCase {
         $this->assertSame('Original error', $document->documentElement?->getAttribute('message'));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testPublishedStylesheetIsAvailable(): void {
         $this->assertTrue(file_exists('farah://slothsoft@farah/xsl/error'));
@@ -58,6 +62,7 @@ final class ExceptionContextTest extends TestCase {
         $this->assertSame(true, (new DOMXPath($document))->evaluate('boolean(/processing-instruction("xml-stylesheet"))'));
     }
     
+    #[Test]
     public function testAppendReusesContext(): void {
         $exception = new Exception('test');
         

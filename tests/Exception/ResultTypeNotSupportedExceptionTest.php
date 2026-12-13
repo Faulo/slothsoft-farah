@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ResultTypeNotSupportedException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ResultTypeNotSupportedExceptionTest extends TestCase {

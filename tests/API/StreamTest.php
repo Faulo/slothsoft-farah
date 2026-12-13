@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\API;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
@@ -16,8 +17,10 @@ use Slothsoft\Farah\Module\Module;
  *
  * @see Module
  * @see \Slothsoft\Farah\Module\Result\Result
+ *
+ * @internal
  */
-class StreamTest extends TestCase {
+final class StreamTest extends TestCase {
     
     /**
      * @return iterable<array{0: string, 1: string}>
@@ -37,6 +40,7 @@ class StreamTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('someFarahAssets')]
     public function test_FarahAssetStream_getContents(string $ref, string $type): void {
@@ -53,6 +57,7 @@ class StreamTest extends TestCase {
         return $contents;
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('someFarahAssets')]
     public function test_FarahAssetStream_getSize(string $ref, string $type): void {
@@ -68,6 +73,7 @@ class StreamTest extends TestCase {
         return strlen($this->getExpectedContent($ref, $type));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('someFarahAssets')]
     public function test_FarahAssetStream_isSeekable(string $ref, string $type): void {

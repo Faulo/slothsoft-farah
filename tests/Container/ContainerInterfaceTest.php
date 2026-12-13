@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ContainerInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ContainerInterfaceTest extends TestCase {

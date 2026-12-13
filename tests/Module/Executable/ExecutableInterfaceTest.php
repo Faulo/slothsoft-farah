@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ExecutableInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ExecutableInterfaceTest extends TestCase {

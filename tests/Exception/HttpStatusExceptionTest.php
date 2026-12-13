@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see HttpStatusException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class HttpStatusExceptionTest extends TestCase {

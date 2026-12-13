@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see RequestBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class RequestBuilderTest extends TestCase {

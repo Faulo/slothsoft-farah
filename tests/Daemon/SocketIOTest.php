@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see SocketIO
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class SocketIOTest extends TestCase {

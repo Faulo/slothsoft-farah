@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ChunkWriterResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ChunkWriterResultBuilderTest extends TestCase {

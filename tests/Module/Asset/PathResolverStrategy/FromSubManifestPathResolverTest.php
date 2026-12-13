@@ -19,9 +19,12 @@ use SplFileInfo;
  * FromSubManifestPathResolverTest
  *
  * @see FromSubManifestPathResolver
+ *
+ * @internal
  */
 final class FromSubManifestPathResolverTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FromSubManifestPathResolver::class), 'Failed to load class ' . FromSubManifestPathResolver::class . '.');
     }
@@ -120,6 +123,7 @@ final class FromSubManifestPathResolverTest extends TestCase {
         yield 'unexpected object' => ['O:8:"stdClass":0:{}'];
     }
     
+    #[Test]
     #[DataProvider('provideInvalidCacheContents')]
     public function testRebuildsInvalidCache(string $contents): void {
         $timestamp = time() - 3600;
@@ -130,6 +134,7 @@ final class FromSubManifestPathResolverTest extends TestCase {
         $this->assertRecoveredManifest($timestamp);
     }
     
+    #[Test]
     public function testRebuildsWhenCacheReadFailsAfterMetadataCheck(): void {
         $timestamp = time() - 3600;
         $this->writeManifest('recovered', $timestamp);
@@ -156,6 +161,7 @@ final class FromSubManifestPathResolverTest extends TestCase {
         $this->assertSame(['recovered'], iterator_to_array((new FromSubManifestPathResolver())->loadChildren($this->context)));
     }
     
+    #[Test]
     public function testReusesValidEmptyCache(): void {
         $timestamp = time() - 3600;
         file_put_contents($this->manifestPath, '<assets/>');

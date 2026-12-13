@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ManifestElementBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ManifestElementBuilderTest extends TestCase {

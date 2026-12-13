@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see UndefinedBehaviorException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class UndefinedBehaviorExceptionTest extends TestCase {

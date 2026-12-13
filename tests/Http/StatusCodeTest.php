@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see StatusCode
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class StatusCodeTest extends TestCase {

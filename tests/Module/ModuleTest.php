@@ -7,6 +7,7 @@ use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\FileSystem;
@@ -31,9 +32,12 @@ use Slothsoft\FarahTesting\TestUtils;
  * ModuleTest
  *
  * @see Module
+ *
+ * @internal
  */
 final class ModuleTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Module::class), "Failed to load class 'Slothsoft\Farah\Module\Module'!");
     }
@@ -42,6 +46,7 @@ final class ModuleTest extends TestCase {
         TestUtils::changeWorkingDirectoryToComposerRoot();
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testGetBaseUrl(): void {
         $expected = FarahUrl::createFromReference('farah://slothsoft@farah');
@@ -53,6 +58,7 @@ final class ModuleTest extends TestCase {
         $this->assertEquals($expected, $actual);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testGetBaseUrlUsesLatestRegisteredModule(): void {
         $expected = FarahUrl::createFromReference('farah://vendor@module');
@@ -66,6 +72,7 @@ final class ModuleTest extends TestCase {
         $this->assertEquals($expected, $actual);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('nonDefaultRegistrationProvider')]
     public function testRegistrationCanPreserveDefault(bool $useXmlHelper): void {
@@ -104,6 +111,7 @@ final class ModuleTest extends TestCase {
         yield 'XML registration helper' => [true];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testGetBaseUrlUsesKernelSitemapBeforeSelectedDefault(): void {
         $builtInAuthority = Module::getDefaultModule();
@@ -123,12 +131,14 @@ final class ModuleTest extends TestCase {
         $this->assertSame($builtInAuthority, Module::getDefaultModule());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testCannotSelectUnregisteredModuleAsDefault(): void {
         $this->expectException(ModuleNotFoundException::class);
         Module::setDefaultModule('slothsoft@unregistered');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_clearAllCachedAssets_phpinfoPrintsServer(): void {
         $_SERVER['TEST_VARIABLE'] = 'test_clearAllCachedAssets';
@@ -136,6 +146,7 @@ final class ModuleTest extends TestCase {
         $this->assertStringContainsString('test_clearAllCachedAssets', $expected);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_clearAllCachedAssets_isNecessary(): void {
         $_SERVER['TEST_VARIABLE'] = 'test_clearAllCachedAssets expected';
@@ -147,6 +158,7 @@ final class ModuleTest extends TestCase {
         $this->assertStringContainsString('test_clearAllCachedAssets expected', $actual);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_clearAllCachedAssets_works(): void {
         $_SERVER['TEST_VARIABLE'] = 'test_clearAllCachedAssets expected';
@@ -160,6 +172,7 @@ final class ModuleTest extends TestCase {
         $this->assertStringContainsString('test_clearAllCachedAssets actual', $actual);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testCanNotLoadMissingModule(): void {
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test');
@@ -176,6 +189,7 @@ final class ModuleTest extends TestCase {
         return Module::resolveToManifest(FarahUrl::createFromComponents($authority));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testCanLoadTestModule(): string {
         $directory = 'test-files' . DIRECTORY_SEPARATOR . 'test-module';
@@ -184,6 +198,7 @@ final class ModuleTest extends TestCase {
         return $directory;
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testModuleCacheUsesAbsoluteManifestDirectory(): void {
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-cache-path');
@@ -202,6 +217,7 @@ final class ModuleTest extends TestCase {
         $this->assertSame(filesize($absoluteDirectory . DIRECTORY_SEPARATOR . 'document.html'), $stream->getSize());
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('modulePathProvider')]
     #[Depends('testCanLoadTestModule')]
@@ -233,6 +249,7 @@ final class ModuleTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testCanLoadImportModule(): string {
         $directory = 'test-files' . DIRECTORY_SEPARATOR . 'test-import';
@@ -241,6 +258,7 @@ final class ModuleTest extends TestCase {
         return $directory;
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('importPathProvider')]
     #[Depends('testCanLoadImportModule')]
@@ -300,6 +318,7 @@ final class ModuleTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('importAttributeProvider')]
     #[Depends('testCanLoadImportModule')]
@@ -384,6 +403,7 @@ final class ModuleTest extends TestCase {
     /**
      * @param array<string, array<string, string>> $elements
      */
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('importContentProvider')]
     #[Depends('testCanLoadImportModule')]
@@ -579,6 +599,7 @@ final class ModuleTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('importUrlProvider')]
     #[Depends('testCanLoadImportModule')]

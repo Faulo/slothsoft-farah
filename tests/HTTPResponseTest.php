@@ -14,13 +14,16 @@ use PHPUnit\Framework\TestCase;
  *
  * @see HTTPResponse
  *
+ * @internal
  */
 final class HTTPResponseTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(HTTPResponse::class), "Failed to load class 'Slothsoft\Farah\HTTPResponse'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testUnavailableOptionalTrackingInputDoesNotAbortResponse(): void {
         $response = new HTTPResponse();
@@ -55,6 +58,7 @@ final class HTTPResponseTest extends TestCase {
     /**
      * On Windows the fixture must explicitly be marked sparse before writing.
      */
+    #[Test]
     #[RequiresOperatingSystem('Linux')]
     #[RunInSeparateProcess]
     public function testSendsRangeNearEndOfOneTerabyteSparseFile(): void {
@@ -84,6 +88,7 @@ final class HTTPResponseTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testRangeStartBeyondNativeIntegerLimitIsUnsatisfiable(): void {
         $response = new HTTPResponse();

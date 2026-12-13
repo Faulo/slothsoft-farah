@@ -18,6 +18,7 @@ use Slothsoft\Farah\Http\MessageFactory;
  *
  * @see SendBodyStrategy
  *
+ * @internal
  */
 final class SendBodyStrategyTest extends TestCase {
     
@@ -26,6 +27,7 @@ final class SendBodyStrategyTest extends TestCase {
         $this->assertTrue(class_exists(SendBodyStrategy::class), "Failed to load class 'Slothsoft\Farah\ResponseStrategy\SendBodyStrategy'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testBufferedOutputIsNotFlushed(): void {
         $response = MessageFactory::createServerResponse(200, [], MessageFactory::createStreamFromContents('body'));
@@ -44,6 +46,7 @@ final class SendBodyStrategyTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     #[RunInSeparateProcess]
     public function testAlternateDestinationDoesNotChangeOutputBuffers(): void {
         $file = temp_file(__CLASS__);
@@ -64,6 +67,7 @@ final class SendBodyStrategyTest extends TestCase {
     /**
      * @param array<string, string> $headers
      */
+    #[Test]
     #[DataProvider('bufferabilityProvider')]
     #[RunInSeparateProcess]
     public function testDestinationSeesStreamingChunksBeforeProducerFinishes(array $headers, bool $flush): void {

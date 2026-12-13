@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see LinkDecoratorInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class LinkDecoratorInterfaceTest extends TestCase {

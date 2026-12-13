@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMElement;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\Exception\MalformedDocumentException;
@@ -17,9 +18,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  *
  * @see DecoratorFactory
  *
+ * @internal
  */
 final class DecoratorFactoryTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(DecoratorFactory::class), "Failed to load class 'Slothsoft\Farah\LinkDecorator\DecoratorFactory'!");
     }
@@ -33,6 +36,7 @@ final class DecoratorFactoryTest extends TestCase {
         yield 'SVG root fallback' => [DOMHelper::NS_SVG, null];
     }
     
+    #[Test]
     #[DataProvider('namespaces')]
     public function testLinksUseExpectedContainer(string $namespace, ?string $container): void {
         $document = new DOMDocument();
@@ -55,6 +59,7 @@ final class DecoratorFactoryTest extends TestCase {
         $this->assertSame($namespace === DOMHelper::NS_FARAH_MODULE ? 'farah://test@test/script' : '/test@test/script', $script->getAttribute($attribute));
     }
     
+    #[Test]
     #[DataProvider('namespaces')]
     public function testDecoratorsRejectRootlessDocument(string $namespace, ?string $container): void {
         $decorator = DecoratorFactory::createForNamespace($namespace);
@@ -62,11 +67,13 @@ final class DecoratorFactoryTest extends TestCase {
         $decorator->setTarget(new DOMDocument());
     }
     
+    #[Test]
     public function testFactoryRejectsRootlessDocument(): void {
         $this->expectException(MalformedDocumentException::class);
         DecoratorFactory::createForDocument(new DOMDocument());
     }
     
+    #[Test]
     public function testFactoryRejectsElementWithoutOwnerDocument(): void {
         $this->expectException(InvalidArgumentException::class);
         DecoratorFactory::createForElement(new DOMElement('html', '', DOMHelper::NS_HTML));

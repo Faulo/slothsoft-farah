@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ByteRange
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ByteRangeTest extends TestCase {

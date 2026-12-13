@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NullExecutableBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NullExecutableBuilderTest extends TestCase {

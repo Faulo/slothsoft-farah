@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NullInstructionBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NullInstructionBuilderTest extends TestCase {

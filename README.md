@@ -241,6 +241,8 @@ Each source class, interface, and trait has one mirrored unit-test file: `src/Ke
 
 Every non-generated test class must have a class PHPDoc naming the test class and linking its subject with `@see`, for example `KernelTest` and `@see Kernel`. API tests should reference each subject they exercise together; JavaScript and XSL tests can link their public `farah://` asset URLs.
 
+Test classes must be `final` and marked `@internal` in their class PHPDoc, including generated stubs and API tests. Mark every test method with `#[Test]`; lifecycle hooks, data providers, and helper methods do not receive that attribute.
+
 Some APIs use global or static process state, especially `Kernel`, `Module`, configuration fields, stream wrappers, session/tracking helpers, and request/page/sitemap state. Tests that exercise stateful behavior should isolate side effects with PHPUnit's `#[RunInSeparateProcess]` attribute. Test configuration uses attributes, and data providers must be static.
 
 Tests may create temporary files through `temp_file`, `temp_dir`, or `Slothsoft\Core\IO\FileInfoFactory::createTempFile`; those helpers do not require manual cleanup. Files in `test-files/` are canonical fixtures.

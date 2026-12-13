@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ProtocolNotSupportedException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ProtocolNotSupportedExceptionTest extends TestCase {

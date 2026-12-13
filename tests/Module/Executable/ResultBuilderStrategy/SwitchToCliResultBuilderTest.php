@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see SwitchToCliResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class SwitchToCliResultBuilderTest extends TestCase {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see DOMDocumentDOMWriter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class DOMDocumentDOMWriterTest extends TestCase {

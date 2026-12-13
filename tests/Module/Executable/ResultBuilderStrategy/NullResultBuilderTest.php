@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NullResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NullResultBuilderTest extends TestCase {

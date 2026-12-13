@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see LinkModuleInstruction
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class LinkModuleInstructionTest extends TestCase {

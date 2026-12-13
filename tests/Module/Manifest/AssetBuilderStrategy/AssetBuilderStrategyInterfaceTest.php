@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AssetBuilderStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AssetBuilderStrategyInterfaceTest extends TestCase {

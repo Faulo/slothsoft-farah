@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\JavaScript;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\StringStartsWith;
 use Slothsoft\Core\DOMHelper;
@@ -17,6 +18,8 @@ use Slothsoft\FarahTesting\FarahServerTestCase;
  *
  * @see farah://slothsoft@farah/js/XSLT
  * @see farah://slothsoft@farah/js/DOM
+ *
+ * @internal
  */
 final class XSLTTest extends FarahServerTestCase {
     
@@ -34,6 +37,7 @@ final class XSLTTest extends FarahServerTestCase {
         Module::registerWithXmlManifestAndDefaultAssets(self::$authority, 'test-files/test-module');
     }
     
+    #[Test]
     public function test_transformToFragment_exists(): void {
         $arguments = [];
         
@@ -50,6 +54,7 @@ EOT, $arguments);
         $this->assertThat($actual, new StringStartsWith('function'));
     }
     
+    #[Test]
     #[DataProvider('provideTransformations')]
     public function test_transformToFragment_matchesChildCount(string $data, string $template): void {
         $arguments = [
@@ -76,6 +81,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($expected));
     }
     
+    #[Test]
     #[DataProvider('provideTransformations')]
     public function test_transformToFragment_matchesXML(string $data, string $template): void {
         $arguments = [
@@ -104,6 +110,7 @@ EOT, $arguments);
         $this->assertThat($actual, new DOMNodeEqualTo($expected));
     }
     
+    #[Test]
     #[DataProvider('provideTransformations')]
     public function test_transformToFragmentAsync_matchesXML(string $data, string $template): void {
         $arguments = [

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FileWriterResultBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FileWriterResultBuilderTest extends TestCase {

@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\FarahUrl;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
@@ -18,13 +19,17 @@ use Slothsoft\FarahTesting\TestUtils;
  * FarahUrlTest
  *
  * @see FarahUrl
+ *
+ * @internal
  */
-class FarahUrlTest extends TestCase {
+final class FarahUrlTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FarahUrl::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrl'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testCachedAbsoluteReferenceKeepsItsOwnComponents(): void {
         $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'mode=print', 'xml');
@@ -33,6 +38,7 @@ class FarahUrlTest extends TestCase {
         $this->assertSame($url, FarahUrl::createFromReference((string) $url, $context));
     }
     
+    #[Test]
     #[TestWith(['', 'farah://slothsoft@farah/a/b?lang=en'])]
     #[TestWith(['#dom', 'farah://slothsoft@farah/a/b?lang=en#dom'])]
     #[TestWith(['?mode=print', 'farah://slothsoft@farah/a/b?mode=print'])]
@@ -49,6 +55,7 @@ class FarahUrlTest extends TestCase {
         $this->assertSame($expected, (string) FarahUrl::createFromReference($reference, $context));
     }
     
+    #[Test]
     #[TestWith(['/a'])]
     #[TestWith(['/a/'])]
     #[RunInSeparateProcess]
@@ -58,6 +65,7 @@ class FarahUrlTest extends TestCase {
         $this->assertSame('/a/child', FarahUrl::createFromReference('child', $context)->getPath());
     }
     
+    #[Test]
     #[DataProvider('malformedUrlProvider')]
     public function testMalformedUrlParsing(string $ref): void {
         $this->expectException(MalformedUrlException::class);
@@ -80,6 +88,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('incompleteUrlProvider')]
     public function testIncompleteUrlParsing(string $ref): void {
         $this->expectException(IncompleteUrlException::class);
@@ -102,6 +111,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('notFarahUrlProvider')]
     public function testNotFarahUrlParsing(string $ref): void {
         $this->expectException(ProtocolNotSupportedException::class);
@@ -123,6 +133,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('absoluteUrlProvider')]
     public function testAbsoluteUrlParsing(string $expected, string $ref): void {
         $url = FarahUrl::createFromReference($ref);
@@ -156,6 +167,7 @@ class FarahUrlTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('relativeUrlProvider')]
     public function testRelativeUrlParsing(string $expected, string $ref): void {
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'farah');
@@ -207,6 +219,7 @@ class FarahUrlTest extends TestCase {
     /**
      * @throws \Exception
      */
+    #[Test]
     public function testFileModifiedTime(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $assetsPath = realpath('assets/xsl/module.xsl');
@@ -221,6 +234,7 @@ class FarahUrlTest extends TestCase {
         $this->assertEquals(date($dateFormat, $expected), date($dateFormat, $actual));
     }
     
+    #[Test]
     #[DataProvider('componentProvider')]
     public function testCreateFromComponents(string $expectedUrl, FarahUrlAuthority|string $authority, FarahUrlPath|string|null $path, FarahUrlArguments|string|null $args, FarahUrlStreamIdentifier|string|null $fragment): void {
         $expectedUrl = FarahUrl::createFromReference($expectedUrl);
@@ -229,6 +243,7 @@ class FarahUrlTest extends TestCase {
         $this->assertSame($expectedUrl, $actualUrl);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testHashIsTheCanonicalUrlString(): void {
         $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'b=1&a=2', 'xml');
@@ -321,6 +336,7 @@ class FarahUrlTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('withAdditionalQueryArgumentsProvider')]
     public function test_withAdditionalQueryArguments(string $url, string $query, string $expected): void {
         $url = FarahUrl::createFromReference($url);
@@ -366,6 +382,7 @@ class FarahUrlTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('withAdditionalQueryArguments_overwriteExistingProvider')]
     public function test_withAdditionalQueryArguments_overwriteExisting(string $url, string $query, string $expected, bool $overwriteExisting): void {
         $url = FarahUrl::createFromReference($url);
@@ -418,6 +435,7 @@ class FarahUrlTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('fragmentProvider')]
     public function test_getFragment(string $url, string $expected): void {
         $url = FarahUrl::createFromReference($url);

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see LinkInstructionCollection
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class LinkInstructionCollectionTest extends TestCase {

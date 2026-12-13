@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromReferenceExecutableBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromReferenceExecutableBuilderTest extends TestCase {

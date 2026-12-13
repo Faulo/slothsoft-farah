@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\JavaScript;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
@@ -14,6 +15,8 @@ use Slothsoft\FarahTesting\FarahServerTestCase;
  * DOMTest
  *
  * @see farah://slothsoft@farah/js/DOM
+ *
+ * @internal
  */
 final class DOMTest extends FarahServerTestCase {
     
@@ -25,6 +28,7 @@ final class DOMTest extends FarahServerTestCase {
         $this->client->request('GET', '/slothsoft@farah/example-page');
     }
     
+    #[Test]
     #[DataProvider('provideDocuments')]
     public function test_loadDocument(string $uri, string $expected): void {
         $arguments = [
@@ -46,6 +50,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($expected));
     }
     
+    #[Test]
     #[DataProvider('provideDocuments')]
     public function test_loadDocumentAsync(string $uri, string $expected): void {
         $arguments = [
@@ -87,6 +92,7 @@ EOT, $arguments);
         ];
     }
     
+    #[Test]
     #[DataProvider('provideTextContent')]
     public function test_loadXML(string $content): void {
         $arguments = [
@@ -108,6 +114,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($content));
     }
     
+    #[Test]
     #[DataProvider('provideTextContent')]
     public function test_saveXML(string $content): void {
         $arguments = [
@@ -142,6 +149,7 @@ EOT, $arguments);
         ];
     }
     
+    #[Test]
     #[DataProvider('provideXPathLiterals')]
     public function test_evaluate_literal(string $query, int|string|bool $expected): void {
         $arguments = [
@@ -191,6 +199,7 @@ EOT, $arguments);
         ];
     }
     
+    #[Test]
     #[DataProvider('provideXPathNodes')]
     public function test_evaluate_nodes(string $query): void {
         $arguments = [

@@ -7,6 +7,7 @@ use DOMDocument;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Farah\Module\Executable\Executable;
@@ -23,6 +24,8 @@ use Slothsoft\Farah\Sites\Domain;
  * @see Executable
  * @see LookupPageStrategy
  * @see \Slothsoft\Farah\Exception\HttpDownloadException
+ *
+ * @internal
  */
 final class HttpDownloadResponseTest extends TestCase {
     /**
@@ -37,6 +40,7 @@ final class HttpDownloadResponseTest extends TestCase {
         return (new LookupPageStrategy(new Domain($document), Executable::resultIsHtml()))->process($request);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testOrdinaryArchiveRequestRendersTheEnclosingPage(): void {
         $response = $this->request([]);
@@ -49,6 +53,7 @@ final class HttpDownloadResponseTest extends TestCase {
         $this->assertStringContainsString('archive.bin', $body);
     }
     
+    #[Test]
     #[DataProvider('downloadProvider')]
     #[RunInSeparateProcess]
     public function testSelectedFileBypassesTheEnclosingPage(string $stage, string $action, string $method): void {

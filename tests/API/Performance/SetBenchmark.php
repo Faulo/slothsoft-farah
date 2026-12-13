@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\Performance;
 
 use Ds\Set;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\LessThan;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -13,6 +14,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  *
  * @see Set
  * @see FarahUrl
+ *
+ * @internal
  */
 final class SetBenchmark extends TestCase {
     
@@ -20,6 +23,7 @@ final class SetBenchmark extends TestCase {
     
     private const ITERATIONS = 1_000;
     
+    #[Test]
     public function test_performance_mergeSet(): void {
         $target = range(1, self::SET_SIZE);
         $source = new Set(range(1, self::SET_SIZE, 2));
@@ -87,6 +91,7 @@ final class SetBenchmark extends TestCase {
         return $elapsed;
     }
     
+    #[Test]
     public function test_performance_addUrls(): void {
         $urls = new Set();
         foreach (range(1, self::SET_SIZE) as $i) {

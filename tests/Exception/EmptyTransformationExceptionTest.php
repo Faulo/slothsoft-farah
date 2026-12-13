@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see EmptyTransformationException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class EmptyTransformationExceptionTest extends TestCase {

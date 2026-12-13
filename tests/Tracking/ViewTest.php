@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see View
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ViewTest extends TestCase {

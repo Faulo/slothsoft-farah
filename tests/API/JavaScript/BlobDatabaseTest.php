@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\JavaScript;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\IsNull;
 use PHPUnit\Framework\Constraint\IsTrue;
@@ -15,6 +16,8 @@ use Slothsoft\FarahTesting\FarahServerTestCase;
  * BlobDatabaseTest
  *
  * @see farah://slothsoft@farah/js/BlobDatabase
+ *
+ * @internal
  */
 final class BlobDatabaseTest extends FarahServerTestCase {
     
@@ -26,6 +29,7 @@ final class BlobDatabaseTest extends FarahServerTestCase {
         $this->client->request('GET', '/slothsoft@farah/example-page');
     }
     
+    #[Test]
     public function test_lookupBlobTime(): void {
         $arguments = [];
         
@@ -46,6 +50,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual(1000 * time(), 1000 * 60));
     }
     
+    #[Test]
     #[DataProvider('provideTestBlobs')]
     public function test_lookupBlobAsync_missing(string $url): void {
         $arguments = [
@@ -71,6 +76,7 @@ EOT, $arguments);
         $this->assertThat($actual, new LogicalNot(new IsNull()));
     }
     
+    #[Test]
     #[DataProvider('provideTestBlobs')]
     public function test_lookupBlobAsync_twice(string $url): void {
         $arguments = [
@@ -109,6 +115,7 @@ EOT, $arguments);
     /**
      * @param array<string, mixed> $obj
      */
+    #[Test]
     #[DataProvider('provideTestObjects')]
     public function test_insertBlob(array $obj): void {
         $arguments = [

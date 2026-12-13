@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ContentCoding
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ContentCodingTest extends TestCase {

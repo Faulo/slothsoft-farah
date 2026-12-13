@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Asset\PathResolverStrategy;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\XML\LeanElement;
@@ -18,9 +19,12 @@ use Slothsoft\FarahTesting\TestUtils;
  * FromFilesystemPathResolverTest
  *
  * @see FromFilesystemPathResolver
+ *
+ * @internal
  */
-class FromFilesystemPathResolverTest extends TestCase {
+final class FromFilesystemPathResolverTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FromFilesystemPathResolver::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\PathResolverStrategy\FromFilesystemPathResolver'!");
     }
@@ -34,6 +38,7 @@ class FromFilesystemPathResolverTest extends TestCase {
     /**
      * @param list<string> $expected
      */
+    #[Test]
     #[DataProvider('loadChildrenProvider')]
     public function test_loadChildren(?string $mimeType, array $expected): void {
         $root = LeanElement::createOneFromArray(Manifest::TAG_RESOURCE_DIRECTORY, [
@@ -88,6 +93,7 @@ class FromFilesystemPathResolverTest extends TestCase {
     /**
      * @param class-string<\Throwable>|null $exception
      */
+    #[Test]
     #[DataProvider('pathProvider')]
     public function test_resolvePath(string $url, ?string $exception = null): void {
         if ($exception) {

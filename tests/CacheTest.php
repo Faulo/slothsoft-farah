@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see Cache
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class CacheTest extends TestCase {

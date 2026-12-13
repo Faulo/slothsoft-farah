@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see PathResolverStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class PathResolverStrategyInterfaceTest extends TestCase {

@@ -16,9 +16,11 @@ use Slothsoft\Farah\Exception\EmptySitemapException;
  *
  * @see Domain
  *
+ * @internal
  */
 final class DomainTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Domain::class), "Failed to load class 'Slothsoft\Farah\Sites\Domain'!");
     }
@@ -34,6 +36,7 @@ final class DomainTest extends TestCase {
         $domain->getDomainNode();
     }
     
+    #[Test]
     public function testSetCurrentPageNodeReplacesAllMarkers(): void {
         $document = new DOMDocument();
         $document->loadXML('<domain xmlns="' . DOMHelper::NS_FARAH_SITES . '" current="1"><page name="first" current="1"/><page name="second"/></domain>');
@@ -51,6 +54,7 @@ final class DomainTest extends TestCase {
         $this->assertSame($pageNode, $currentNodes->item(0));
     }
     
+    #[Test]
     public function testSetCurrentPageNodeRejectsForeignNode(): void {
         $domainDocument = new DOMDocument();
         $domainDocument->loadXML('<domain xmlns="' . DOMHelper::NS_FARAH_SITES . '"/>');

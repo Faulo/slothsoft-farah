@@ -9,6 +9,7 @@ use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -26,6 +27,8 @@ use Slothsoft\FarahTesting\TestUtils;
  * @see Kernel
  * @see LookupPageStrategy
  * @see Module
+ *
+ * @internal
  */
 final class ParamTest extends TestCase {
     
@@ -55,6 +58,7 @@ final class ParamTest extends TestCase {
         return (string) $lookup->process($request)->getBody();
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_currentRequestPreservesHttpsScheme(): void {
         $document = new DOMDocument();
@@ -64,6 +68,7 @@ final class ParamTest extends TestCase {
         $this->assertSame('https://localhost/request', $document->documentElement->getAttribute('href'));
     }
     
+    #[Test]
     #[DataProvider('webSchemeProvider')]
     #[RunInSeparateProcess]
     public function test_lookupPageUsesRequestSchemeForGeneratedUrls(string $scheme): void {
@@ -95,6 +100,7 @@ final class ParamTest extends TestCase {
         ];
     }
     
+    #[Test]
     #[DataProvider('webSchemeProvider')]
     #[RunInSeparateProcess]
     public function test_sitemapUsesRequestSchemeForFullyQualifiedUrls(string $scheme): void {
@@ -112,6 +118,7 @@ final class ParamTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_currentSitemapTracksResolvedPageAcrossExecutableVariants(): void {
         $lookup = new LookupPageStrategy();
@@ -135,6 +142,7 @@ final class ParamTest extends TestCase {
         }
     }
     
+    #[Test]
     #[DataProvider('pageProvider')]
     #[RunInSeparateProcess]
     public function test_lookupTestPage(string $path, string $content): void {

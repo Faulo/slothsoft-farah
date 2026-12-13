@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FileNotFoundException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FileNotFoundExceptionTest extends TestCase {

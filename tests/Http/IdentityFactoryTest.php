@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see IdentityFactory
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class IdentityFactoryTest extends TestCase {

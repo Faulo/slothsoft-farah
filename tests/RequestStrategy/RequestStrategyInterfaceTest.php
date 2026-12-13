@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see RequestStrategyInterface
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class RequestStrategyInterfaceTest extends TestCase {

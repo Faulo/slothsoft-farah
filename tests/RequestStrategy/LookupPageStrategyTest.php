@@ -9,6 +9,7 @@ use Exception;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\ArrayHasKey;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
@@ -30,13 +31,17 @@ use Slothsoft\FarahTesting\TestUtils;
  * LookupPageStrategyTest
  *
  * @see LookupPageStrategy
+ *
+ * @internal
  */
 final class LookupPageStrategyTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(LookupPageStrategy::class), "Failed to load class 'Slothsoft\Farah\RequestStrategy\LookupPageStrategy'!");
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testDirectLookupInitializesDefaultDomain(): void {
         Kernel::clearCurrentSitemap();
@@ -51,6 +56,7 @@ final class LookupPageStrategyTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     #[DataProvider('urlProvider')]
     public function test_createUrl(string $path, string $reference): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
@@ -125,6 +131,7 @@ final class LookupPageStrategyTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     public function test_createUrl_appliesConfiguredDefaultStream(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $document = DOMHelper::loadDocument(self::SITEMAP);
@@ -141,6 +148,7 @@ final class LookupPageStrategyTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     public function test_createUrl_preservesExplicitStream(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $document = DOMHelper::loadDocument(self::SITEMAP);
@@ -159,6 +167,7 @@ final class LookupPageStrategyTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     #[RunInSeparateProcess]
     public function test_process_appliesHTMLOnlyToPageLookup(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
@@ -187,6 +196,7 @@ XML
     /**
      * @throws Exception
      */
+    #[Test]
     #[DataProvider('physicalHtmlPageProvider')]
     #[RunInSeparateProcess]
     public function test_process_honorsStreamForPhysicalHtmlPage(string $assetName, string $stream, string $expectedMimeType): void {
@@ -246,6 +256,7 @@ XML
     /**
      * @throws Exception
      */
+    #[Test]
     #[RunInSeparateProcess]
     public function test_process_preservesExplicitStreamForPhysicalHtmlPage(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
@@ -268,6 +279,7 @@ XML
     /**
      * @throws Exception
      */
+    #[Test]
     #[DataProvider('webSchemeProvider')]
     #[RunInSeparateProcess]
     public function test_process_acceptsWebScheme(string $scheme): void {
@@ -301,6 +313,7 @@ XML
     /**
      * @throws Exception
      */
+    #[Test]
     #[RunInSeparateProcess]
     public function test_process_rejectsUnsupportedScheme(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
@@ -319,6 +332,7 @@ XML
     /**
      * @throws Exception
      */
+    #[Test]
     #[DataProvider('redirectProvider')]
     public function test_createUrl_redirects(string $path, string $redirect): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
@@ -386,6 +400,7 @@ XML
         return new LookupPageStrategy(new Domain($document));
     }
     
+    #[Test]
     #[DataProvider('parentPathProvider')]
     #[RunInSeparateProcess]
     public function testParentNavigationRedirectsToTheCanonicalUri(string $path, string $target): void {
@@ -412,6 +427,7 @@ XML
         yield 'relative root redirect' => ['/child/home/', '/'];
     }
     
+    #[Test]
     public function testTraversalSkipsNonElementChildren(): void {
         $strategy = $this->createTraversalStrategy();
         $this->assertSame('/', $strategy->lookupPageNode('/')->getAttribute(Domain::ATTR_URI));
@@ -420,12 +436,14 @@ XML
         $this->assertSame('/child/grandchild/', $strategy->lookupPageNode('/child/grandchild/')->getAttribute(Domain::ATTR_URI));
     }
     
+    #[Test]
     public function testMissingPageAfterClampingRemainsNotFound(): void {
         $this->expectException(PageNotFoundException::class);
         $this->createTraversalStrategy()->lookupPageNode('/../../missing/');
     }
     
     /** @throws DOMException */
+    #[Test]
     public function testDetachedContextWithoutAParentStaysPut(): void {
         $document = new DOMDocument();
         $context = $document->createElement('page');

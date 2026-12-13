@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NullPathResolver
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NullPathResolverTest extends TestCase {

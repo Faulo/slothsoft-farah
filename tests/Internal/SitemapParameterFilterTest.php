@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see SitemapParameterFilter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class SitemapParameterFilterTest extends TestCase {

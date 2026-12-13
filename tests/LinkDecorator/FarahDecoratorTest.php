@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\LinkDecorator;
 
 use DOMDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
@@ -13,13 +14,17 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  * FarahDecoratorTest
  *
  * @see FarahDecorator
+ *
+ * @internal
  */
-class FarahDecoratorTest extends TestCase {
+final class FarahDecoratorTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FarahDecorator::class), "Failed to load class 'Slothsoft\Farah\LinkDecorator\FarahDecorator'!");
     }
     
+    #[Test]
     #[DataProvider('provideLinkedStylesheets')]
     public function test_linkStylesheets(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
@@ -51,6 +56,7 @@ EOT
         ];
     }
     
+    #[Test]
     #[DataProvider('provideLinkedScripts')]
     public function test_linkScripts(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
@@ -82,6 +88,7 @@ EOT
         ];
     }
     
+    #[Test]
     #[DataProvider('provideLinkedModules')]
     public function test_linkModules(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
@@ -113,6 +120,7 @@ EOT
         ];
     }
     
+    #[Test]
     #[DataProvider('provideLinkedContents')]
     public function test_linkContents(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();

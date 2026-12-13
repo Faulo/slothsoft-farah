@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\API\XSL;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -18,6 +19,8 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  * @see farah://slothsoft@farah/xsl/html
  * @see \Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter
  * @see \Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuilder
+ *
+ * @internal
  */
 final class LinkingTest extends TestCase {
     
@@ -25,6 +28,7 @@ final class LinkingTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module'), __DIR__ . '/../../../test-files/test-module');
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('exampleProvider')]
     public function test_linkingResult(string $ns, string $tagName, string $expectedXml): void {
@@ -74,6 +78,7 @@ EOT
         ];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_canLinkDefaultContent(): void {
         $linkingDocument = DOMHelper::loadDocument('farah://slothsoft@test-module/tests/linking-data');
@@ -96,6 +101,7 @@ EOT
         $this->assertThat($actual, new DOMNodeEqualTo($expected));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function test_canSerializeLinkedModulesAsHTML5(): void {
         $result = Module::resolveToResult(FarahUrl::createFromReference('farah://slothsoft@test-module/tests/linking#html'));

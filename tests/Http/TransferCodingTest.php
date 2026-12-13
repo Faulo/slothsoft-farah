@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see TransferCoding
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class TransferCodingTest extends TestCase {

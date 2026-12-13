@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromReferenceParameterSupplier
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromReferenceParameterSupplierTest extends TestCase {

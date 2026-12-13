@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Http;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Slothsoft\Core\IO\HTTPFile;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
@@ -13,9 +14,12 @@ use Slothsoft\FarahTesting\Module\AbstractTestCase;
  * MessageFactoryTest
  *
  * @see MessageFactory
+ *
+ * @internal
  */
-class MessageFactoryTest extends AbstractTestCase {
+final class MessageFactoryTest extends AbstractTestCase {
     
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(MessageFactory::class), 'Failed to load class ' . MessageFactory::class . '.');
     }
@@ -27,6 +31,7 @@ class MessageFactoryTest extends AbstractTestCase {
         yield 'larger than temporary memory buffer' => [str_repeat('0123456789', 300000)];
     }
     
+    #[Test]
     #[DataProvider('responseContents')]
     public function testContentsRoundTrip(string $contents): void {
         $stream = MessageFactory::createStreamFromContents($contents);
@@ -38,12 +43,14 @@ class MessageFactoryTest extends AbstractTestCase {
         }
     }
     
+    #[Test]
     public function testMissingFileThrows(): void {
         $file = HTTPFile::createFromPath(temp_file(__METHOD__));
         $this->expectException(RuntimeException::class);
         MessageFactory::createStreamFromFile($file);
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testTemporaryStreamOpenFailureThrows(): void {
         stream_wrapper_unregister('php');
@@ -55,17 +62,20 @@ class MessageFactoryTest extends AbstractTestCase {
         }
     }
     
+    #[Test]
     public function testTypedResponseUsesOnlyCallerHeaders(): void {
         $response = MessageFactory::createServerResponse(200, ['Content-Type' => 'application/octet-stream'], MessageFactory::createStreamFromContents('small'));
         $this->assertSame(['Content-Type' => ['application/octet-stream']], $response->getHeaders());
         $this->assertSame(5, $response->getBody()->getSize());
     }
     
+    #[Test]
     public function testResponsePreservesExplicitHeaders(): void {
         $headers = ['Content-Type' => ['text/event-stream'], 'X-Accel-Buffering' => ['no'], 'X-Content-Type-Options' => ['nosniff']];
         $this->assertSame($headers, MessageFactory::createServerResponse(200, $headers)->getHeaders());
     }
     
+    #[Test]
     public function testCreateServerRequest(): void {
         $_SERVER['REQUEST_URI'] = 'farah://slothsoft@farah/?a=b';
         $pageRequest = MessageFactory::createServerRequest();

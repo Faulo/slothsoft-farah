@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see NullStreamBuilder
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class NullStreamBuilderTest extends TestCase {

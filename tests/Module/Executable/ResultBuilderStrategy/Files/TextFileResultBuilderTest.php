@@ -16,6 +16,7 @@ use SplFileInfo;
  *
  * @see TextFileResultBuilder
  *
+ * @internal
  */
 final class TextFileResultBuilderTest extends TestCase {
     
@@ -30,6 +31,7 @@ final class TextFileResultBuilderTest extends TestCase {
         yield 'text file' => ['Hello <world> & goodbye'];
     }
     
+    #[Test]
     #[DataProvider('fileContents')]
     public function testReadsFileContents(string $contents): void {
         $file = temp_file(__METHOD__);
@@ -43,6 +45,7 @@ final class TextFileResultBuilderTest extends TestCase {
         }
     }
     
+    #[Test]
     public function testMissingFileThrows(): void {
         $file = temp_file(__METHOD__);
         $builder = new TextFileResultBuilder(FarahUrl::createFromReference('farah://test@test'), new SplFileInfo($file));

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see MalformedDocumentException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class MalformedDocumentExceptionTest extends TestCase {

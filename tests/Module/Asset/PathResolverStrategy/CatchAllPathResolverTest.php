@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see CatchAllPathResolver
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class CatchAllPathResolverTest extends TestCase {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see EmptySitemapException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class EmptySitemapExceptionTest extends TestCase {

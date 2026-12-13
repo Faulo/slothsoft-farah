@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\JavaScript;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
@@ -12,6 +13,8 @@ use Slothsoft\FarahTesting\FarahServerTestCase;
  * IndexedDatabaseTest
  *
  * @see farah://slothsoft@farah/js/IndexedDatabase
+ *
+ * @internal
  */
 final class IndexedDatabaseTest extends FarahServerTestCase {
     
@@ -23,6 +26,7 @@ final class IndexedDatabaseTest extends FarahServerTestCase {
         $this->client->request('GET', '/slothsoft@farah/example-page');
     }
     
+    #[Test]
     public function test_dbInitialized(): void {
         $arguments = [];
         
@@ -43,6 +47,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual(true));
     }
     
+    #[Test]
     public function test_dbName(): void {
         $dbName = 'test';
         
@@ -67,6 +72,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($dbName));
     }
     
+    #[Test]
     public function test_dbVersion(): void {
         $dbVersion = 3;
         
@@ -91,6 +97,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($dbVersion));
     }
     
+    #[Test]
     public function test_getObjectByIdAsync(): void {
         $arguments = [];
         
@@ -126,6 +133,7 @@ EOT, $arguments);
     /**
      * @param array<string, mixed> $obj
      */
+    #[Test]
     #[DataProvider('provideTestObjects')]
     public function test_putObjectAsync(array $obj): void {
         $arguments = [
@@ -166,6 +174,7 @@ EOT, $arguments);
     /**
      * @param array<string, mixed> $obj
      */
+    #[Test]
     #[DataProvider('provideTestObjects')]
     public function test_getObjectCursorAsync(array $obj): void {
         $arguments = [
@@ -206,6 +215,7 @@ EOT, $arguments);
     /**
      * @param array<string, mixed> $obj
      */
+    #[Test]
     #[DataProvider('provideTestObjects')]
     public function test_deleteObjectAsync(array $obj): void {
         $arguments = [

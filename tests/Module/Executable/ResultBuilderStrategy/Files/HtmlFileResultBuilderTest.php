@@ -17,6 +17,7 @@ use SplFileInfo;
  *
  * @see HtmlFileResultBuilder
  *
+ * @internal
  */
 final class HtmlFileResultBuilderTest extends TestCase {
     
@@ -25,6 +26,7 @@ final class HtmlFileResultBuilderTest extends TestCase {
         $this->assertTrue(class_exists(HtmlFileResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\HtmlFileResultBuilder'!");
     }
     
+    #[Test]
     public function test_buildResultStrategies_serializesHtmlAsXhtmlForXmlStream(): void {
         $sut = new HtmlFileResultBuilder(
             FarahUrl::createFromReference('farah://slothsoft@test-module/page-html'),

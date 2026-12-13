@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ManifestContainer
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ManifestContainerTest extends TestCase {

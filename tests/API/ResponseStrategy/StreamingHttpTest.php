@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\API\ResponseStrategy;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
 use Symfony\Component\Process\Process;
@@ -15,12 +16,15 @@ use Symfony\Component\Process\Process;
  *
  * @see \Slothsoft\Farah\RequestStrategy\LookupAssetStrategy
  * @see \Slothsoft\Farah\ResponseStrategy\SendHeaderAndBodyStrategy
+ *
+ * @internal
  */
 final class StreamingHttpTest extends TestCase {
     
     /**
      * @throws Exception
      */
+    #[Test]
     #[DataProvider('bufferProvider')]
     #[RunInSeparateProcess]
     public function testClientReceivesChunksBeforeProducerFinishes(string $query, bool $uppercase): void {
@@ -79,6 +83,7 @@ final class StreamingHttpTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     #[RunInSeparateProcess]
     public function testOrdinaryResponseKeepsOutputHandlers(): void {
         $gate = temp_dir(__CLASS__);
@@ -106,6 +111,7 @@ final class StreamingHttpTest extends TestCase {
     /**
      * @throws Exception
      */
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('unsupportedBufferProvider')]
     public function testUnsupportedBufferTerminatesAndPreservesContent(string $query): void {

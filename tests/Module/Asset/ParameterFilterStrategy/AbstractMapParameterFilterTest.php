@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see AbstractMapParameterFilter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class AbstractMapParameterFilterTest extends TestCase {

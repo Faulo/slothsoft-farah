@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see ManifestStrategies
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class ManifestStrategiesTest extends TestCase {

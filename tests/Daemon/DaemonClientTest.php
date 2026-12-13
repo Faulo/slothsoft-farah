@@ -16,6 +16,7 @@ use Socket;
  *
  * @see DaemonClient
  *
+ * @internal
  */
 final class DaemonClientTest extends TestCase {
     
@@ -30,6 +31,7 @@ final class DaemonClientTest extends TestCase {
         yield 'large request' => ['length', str_repeat('x', 3 * 1024 * 1024), 3 * 1024 * 1024];
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('requests')]
     public function testReadsResponseUntilPeerCloses(string $mode, string $request, mixed $expected): void {
@@ -55,6 +57,7 @@ final class DaemonClientTest extends TestCase {
         }
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testInvalidJSONFailsBeforeConnecting(): void {
         $client = new DaemonClient(0);
@@ -62,6 +65,7 @@ final class DaemonClientTest extends TestCase {
         iterator_to_array($client->call("\xff"));
     }
     
+    #[Test]
     #[RunInSeparateProcess]
     public function testRefusedConnectionThrows(): void {
         $reserved = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);

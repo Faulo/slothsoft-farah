@@ -15,6 +15,8 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * DOMWriterResultBuilderTest
  *
  * @see DOMWriterResultBuilder
+ *
+ * @internal
  */
 final class DOMWriterResultBuilderTest extends TestCase {
     
@@ -23,6 +25,7 @@ final class DOMWriterResultBuilderTest extends TestCase {
         $this->assertTrue(class_exists(DOMWriterResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuilder'!");
     }
     
+    #[Test]
     public function test_buildResultStrategies_supportsHTML(): void {
         $document = new DOMDocument();
         $document->loadXML('<html xmlns="http://www.w3.org/1999/xhtml" lang="en"><body /></html>');

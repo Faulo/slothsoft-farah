@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FromManifestParameterSupplier
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FromManifestParameterSupplierTest extends TestCase {

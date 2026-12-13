@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FarahUrlConfigurationField
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FarahUrlConfigurationFieldTest extends TestCase {

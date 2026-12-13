@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see FileInfoDOMWriter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class FileInfoDOMWriterTest extends TestCase {

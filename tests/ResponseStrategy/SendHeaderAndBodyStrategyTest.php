@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @see SendHeaderAndBodyStrategy
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class SendHeaderAndBodyStrategyTest extends TestCase {
