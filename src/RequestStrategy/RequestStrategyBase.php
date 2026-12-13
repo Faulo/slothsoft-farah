@@ -37,7 +37,7 @@ use Slothsoft\Farah\Security\BannedManager;
  */
 abstract class RequestStrategyBase implements RequestStrategyInterface {
     
-    private readonly ServerRequestInterface $request;
+    private ServerRequestInterface $request;
     
     public function process(ServerRequestInterface $request): ResponseInterface {
         try {
