@@ -22,6 +22,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2026-01-20
+ * @internal
  */
 final class FontFaceBuilder implements ExecutableBuilderStrategyInterface {
     

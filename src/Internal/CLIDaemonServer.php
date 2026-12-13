@@ -12,6 +12,7 @@ use Symfony\Component\Process\Process;
  *
  * @author Daniel Schulz
  * @since 2021-01-01
+ * @internal
  */
 final class CLIDaemonServer extends AbstractDaemonServer {
     

@@ -12,6 +12,7 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
  *
  * @author Daniel Schulz
  * @since 2026-09-04
+ * @internal
  */
 final class SitemapParameterFilter implements ParameterFilterStrategyInterface {
     

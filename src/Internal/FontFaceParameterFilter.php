@@ -11,6 +11,7 @@ use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AbstractMapParameterFil
  *
  * @author Daniel Schulz
  * @since 2026-01-20
+ * @internal
  */
 final class FontFaceParameterFilter extends AbstractMapParameterFilter {
     

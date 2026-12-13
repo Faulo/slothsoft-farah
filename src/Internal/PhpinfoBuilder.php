@@ -22,6 +22,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuild
  *
  * @author Daniel Schulz
  * @since 2018-07-02
+ * @internal
  */
 final class PhpinfoBuilder implements ExecutableBuilderStrategyInterface {
     

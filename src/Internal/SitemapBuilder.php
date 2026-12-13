@@ -32,6 +32,7 @@ use Slothsoft\Farah\Sites\Domain;
  *
  * @author Daniel Schulz
  * @since 2025-09-18
+ * @internal
  */
 final class SitemapBuilder implements ExecutableBuilderStrategyInterface, DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;

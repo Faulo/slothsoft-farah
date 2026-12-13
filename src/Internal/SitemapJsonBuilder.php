@@ -14,6 +14,7 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
  *
  * @author Daniel Schulz
  * @since 2026-01-14
+ * @internal
  */
 final class SitemapJsonBuilder implements StringWriterInterface {
     
