@@ -24,6 +24,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class Asset implements AssetInterface {
     
@@ -122,21 +123,21 @@ final class Asset implements AssetInterface {
         }
     }
     
-    public function createCacheFile(string $fileName, FarahUrlArguments|string $args = null, string|FarahUrlStreamIdentifier $fragment = null): SplFileInfo {
+    public function createCacheFile(string $fileName, FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): SplFileInfo {
         return $this->ownerManifest->createCacheFile($fileName, $this->getUrlPath(), $args, $fragment);
     }
     
-    public function createDataFile(string $fileName, FarahUrlArguments|string $args = null, string|FarahUrlStreamIdentifier $fragment = null): SplFileInfo {
+    public function createDataFile(string $fileName, FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): SplFileInfo {
         return $this->ownerManifest->createDataFile($fileName, $this->getUrlPath(), $args, $fragment);
     }
     
-    public function createUrl(FarahUrlArguments|string $args = null, string|FarahUrlStreamIdentifier $fragment = null): FarahUrl {
+    public function createUrl(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
         return $this->ownerManifest->createUrl($this->getUrlPath(), $args, $fragment);
     }
     
     private const URL_PREFERS_GLOBAL_PARAMS = false;
     
-    public function createRealUrl(FarahUrlArguments|string $args = null, string|FarahUrlStreamIdentifier $fragment = null): FarahUrl {
+    public function createRealUrl(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
         if (! $this->manifestElement->hasAttribute(Manifest::ATTR_REFERENCE)) {
             return $this->createUrl($args, $fragment);
         }

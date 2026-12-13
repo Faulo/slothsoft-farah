@@ -22,6 +22,7 @@ use Slothsoft\Farah\Module\Executable\ExecutableInterface;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class Result implements ResultInterface {
     

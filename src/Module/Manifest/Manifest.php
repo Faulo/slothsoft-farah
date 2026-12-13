@@ -6,9 +6,9 @@ namespace Slothsoft\Farah\Module\Manifest;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
-use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\FarahUrl\FarahUrlPath;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Asset\Asset;
 use Slothsoft\Farah\Module\Asset\AssetContainer;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
@@ -20,6 +20,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class Manifest implements ManifestInterface {
     
@@ -181,19 +182,11 @@ final class Manifest implements ManifestInterface {
         return (string) $this->authority;
     }
     
-    /**
-     * @param FarahUrlPath|string|null $path
-     * @param FarahUrlArguments|string|null $args
-     * @param FarahUrlStreamIdentifier|string|null $fragment
-     */
-    public function createUrl($path = null, $args = null, $fragment = null): FarahUrl {
+    public function createUrl(FarahUrlPath|string|null $path = null, FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
         return FarahUrl::createFromComponents($this->authority, $path, $args, $fragment);
     }
     
-    /**
-     * @param FarahUrlPath|string $path
-     */
-    public function lookupAsset($path): AssetInterface {
+    public function lookupAsset(FarahUrlPath|string $path): AssetInterface {
         if (is_string($path)) {
             $path = FarahUrlPath::createFromString($path);
         }

@@ -21,6 +21,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class Executable implements ExecutableInterface {
     
@@ -75,10 +76,7 @@ final class Executable implements ExecutableInterface {
         return $this->linkInstructions;
     }
     
-    /**
-     * @param FarahUrlStreamIdentifier|string $type
-     */
-    public function lookupResult($type): ResultInterface {
+    public function lookupResult(FarahUrlStreamIdentifier|string $type): ResultInterface {
         if (is_string($type)) {
             $type = FarahUrlStreamIdentifier::createFromString($type);
         }
@@ -118,17 +116,11 @@ final class Executable implements ExecutableInterface {
         return $this->lookupResult(self::resultIsXml());
     }
     
-    /**
-     * @param FarahUrlStreamIdentifier|string|null $fragment
-     */
-    public function createUrl($fragment = null): FarahUrl {
+    public function createUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
         return $this->ownerAsset->createUrl($this->args, $fragment);
     }
     
-    /**
-     * @param FarahUrlStreamIdentifier|string|null $fragment
-     */
-    public function createRealUrl($fragment = null): FarahUrl {
+    public function createRealUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
         return $this->ownerAsset->createRealUrl($this->args, $fragment);
     }
 }

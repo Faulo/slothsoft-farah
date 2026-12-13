@@ -70,13 +70,9 @@ final class Module {
     }
     
     /**
-     *
-     * @param FarahUrlAuthority|string $authority
-     * @param string $assetDirectory
-     * @param ManifestStrategies $strategies
-     * @param bool $makeDefault Whether to select this module as the fallback authority.
+     * Register a module with explicit strategies and optionally select it as the fallback authority.
      */
-    public static function register($authority, string $assetDirectory, ManifestStrategies $strategies, bool $makeDefault = true): void {
+    public static function register(FarahUrlAuthority|string $authority, string $assetDirectory, ManifestStrategies $strategies, bool $makeDefault = true): void {
         if (is_string($authority)) {
             $authority = FarahUrlAuthority::createFromHttpAuthority($authority);
         }
@@ -89,12 +85,9 @@ final class Module {
     }
     
     /**
-     *
-     * @param FarahUrlAuthority|string $authority
-     * @param string $assetDirectory
-     * @param bool $makeDefault Whether to select this module as the fallback authority.
+     * Register a module from its XML manifest and optionally select it as the fallback authority.
      */
-    public static function registerWithXmlManifestAndDefaultAssets($authority, string $assetDirectory, bool $makeDefault = true): void {
+    public static function registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority|string $authority, string $assetDirectory, bool $makeDefault = true): void {
         if (is_string($authority)) {
             $authority = FarahUrlAuthority::createFromHttpAuthority($authority);
         }
