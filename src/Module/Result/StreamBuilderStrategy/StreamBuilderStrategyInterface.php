@@ -11,64 +11,66 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 
 /**
+ * Builds writer representations and file metadata for an executable result.
  *
  * @author Daniel Schulz
- *
  */
 interface StreamBuilderStrategyInterface {
     
+    /**
+     * Build a writer that exposes the result as a string.
+     */
     public function buildStringWriter(ResultInterface $context): StringWriterInterface;
     
     /**
-     * Create a stream writer for this result.
+     * Build a writer that exposes the result as a PHP stream.
      */
     public function buildStreamWriter(ResultInterface $context): StreamWriterInterface;
     
     /**
-     * Create a file writer for this result.
+     * Build a writer that exposes the result as a file.
      */
     public function buildFileWriter(ResultInterface $context): FileWriterInterface;
     
     /**
-     * Create a chunk writer for this result.
+     * Build a writer that yields the result in chunks.
      */
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface;
     
     /**
-     * Create a DOM writer for this result.
+     * Build a writer that exposes the result as a DOM document.
      */
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface;
     
     /**
-     * Determine all available stats of this resource, as a call to stat() would.
+     * Determine the available stat-style metadata for the result.
      *
      * @return array{mtime?: int, size?: int, ...<array-key, int>}
      */
     public function buildStreamFileStatistics(ResultInterface $context): array;
     
     /**
-     * Determine the filename of this result.
+     * Determine the filename associated with the result.
      */
     public function buildStreamFileName(ResultInterface $context): string;
     
     /**
-     * Determine the mime type of this result.
+     * Determine the MIME type of the result.
      */
     public function buildStreamMimeType(ResultInterface $context): string;
     
     /**
-     * Determine the character set of this result
-     * Returns a valid character set, or the empty string if not applicable.
+     * Determine the character set, or return an empty string when it is not applicable.
      */
     public function buildStreamCharset(ResultInterface $context): string;
     
     /**
-     * Determine a hash for this resource, or the empty string if undeterminable
+     * Determine a content hash, or return an empty string when it cannot be determined.
      */
     public function buildStreamHash(ResultInterface $context): string;
     
     /**
-     * Determine whether or not intermediate filters are allowed to buffer this result, or should always flush immediately.
+     * Determine whether intermediate consumers may buffer the result instead of flushing immediately.
      */
     public function buildStreamIsBufferable(ResultInterface $context): bool;
 }

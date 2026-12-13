@@ -10,32 +10,49 @@ use Slothsoft\Farah\Module\Asset\LinkInstructionCollection;
 use Slothsoft\Farah\Module\Asset\UseInstructionCollection;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 
+/**
+ * Resolves an asset with canonical arguments into stream-specific results.
+ */
 interface ExecutableInterface {
     
+    /**
+     * Return the canonical sanitized arguments identifying this executable.
+     */
     public function getUrlArguments(): FarahUrlArguments;
     
     /**
-     * Create a FarahUrl for this operation, with stream set as supplied.
+     * Build the executable URL with the supplied stream identifier.
      */
     public function createUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl;
     
     /**
-     * Create a FarahUrl for this operation, with stream set as supplied.
-     * Follows any ref attributes, if present.
+     * Build the executable URL with the supplied stream and follow manifest references.
      */
     public function createRealUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl;
     
     /**
-     * Create the result of this executable, in the representation type specified.
+     * Resolve the requested stream, reusing the default result when the builder treats them as equivalent.
      */
     public function lookupResult(FarahUrlStreamIdentifier|string $type): ResultInterface;
     
+    /**
+     * Resolve the executable result for the default stream.
+     */
     public function lookupDefaultResult(): ResultInterface;
     
+    /**
+     * Resolve the executable result for the xml stream.
+     */
     public function lookupXmlResult(): ResultInterface;
     
+    /**
+     * Resolve the manifest, document, and template instructions for this executable.
+     */
     public function lookupUseInstructions(): UseInstructionCollection;
     
+    /**
+     * Resolve the stylesheet, script, module, content, and dictionary links for this executable.
+     */
     public function lookupLinkInstructions(): LinkInstructionCollection;
 }
 

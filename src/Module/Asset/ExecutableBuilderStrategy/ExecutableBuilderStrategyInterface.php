@@ -8,8 +8,14 @@ use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 
+/**
+ * Builds executable strategies from canonical and typed asset arguments.
+ */
 interface ExecutableBuilderStrategyInterface {
     
+    /**
+     * Build the executable strategy bundle using the asset and its sanitized arguments.
+     */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies;
 }
 

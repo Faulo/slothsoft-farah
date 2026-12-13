@@ -11,73 +11,86 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 
 /**
+ * Exposes a resolved executable stream as writers and file metadata.
  *
  * @author Daniel Schulz
- *
  */
 interface ResultInterface {
     
     /**
-     * Create a FarahUrl for this result.
+     * Return the Farah URL identifying this executable result and its stream.
      */
     public function createUrl(): FarahUrl;
     
     /**
-     * Create a FarahUrl for this result.
-     * Follows any ref attributes, if present.
+     * Return the result URL after following manifest references.
      */
     public function createRealUrl(): FarahUrl;
     
+    /**
+     * Resolve a writer that exposes the result as a string.
+     */
     public function lookupStringWriter(): StringWriterInterface;
     
+    /**
+     * Resolve a writer that exposes the result as a PHP stream.
+     */
     public function lookupStreamWriter(): StreamWriterInterface;
     
+    /**
+     * Resolve a writer that exposes the result as a file.
+     */
     public function lookupFileWriter(): FileWriterInterface;
     
+    /**
+     * Resolve a writer that exposes the result as a DOM document.
+     */
     public function lookupDOMWriter(): DOMWriterInterface;
     
+    /**
+     * Resolve a writer that yields the result in chunks.
+     */
     public function lookupChunkWriter(): ChunkWriterInterface;
     
     /**
-     * Determine all available statistics of this result, as a call to stat() would.
+     * Return available stat-style metadata for this result.
      *
      * @return array{mtime?: int, size?: int, ...<array-key, int>}
      */
     public function lookupFileStatistics(): array;
     
     /**
-     * Look up the time of the last change to this result, or 0 if undeterminable.
+     * Return the last-change timestamp, or zero when it is unavailable.
      */
     public function lookupFileChangeTime(): int;
     
     /**
-     * Look up the size of this result, or 0 if it is unavailable or negative.
+     * Return the result size, or zero when the size is unavailable or negative.
      */
     public function lookupFileSize(): int;
     
     /**
-     * Determine the filename of this result.
+     * Return the filename associated with this result.
      */
     public function lookupFileName(): string;
     
     /**
-     * Determine the mime type of this result.
+     * Return the MIME type of this result.
      */
     public function lookupMimeType(): string;
     
     /**
-     * Determine the character set of this result
-     * Returns a valid character set, or the empty string if not applicable.
+     * Return the character set, or an empty string when it is not applicable.
      */
     public function lookupCharset(): string;
     
     /**
-     * Determine a hash for this resource, or the empty string if undeterminable
+     * Return a content hash, or an empty string when it cannot be determined.
      */
     public function lookupHash(): string;
     
     /**
-     * Determine whether or not intermediate filters are allowed to buffer this result, or should always flush immediately.
+     * Report whether intermediate consumers may buffer this result instead of flushing immediately.
      */
     public function lookupIsBufferable(): bool;
 }
