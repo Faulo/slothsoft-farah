@@ -16,9 +16,7 @@ final class ArgumentsExecutableBuilder implements ExecutableBuilderStrategyInter
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         if ($typedArgs instanceof SearchAssetArguments) {
             $query = $typedArgs->query;
-            if (isset($query['search']['modes'])) {
-                $query['search']['modes'] = array_map(static fn(ESearchMode $mode): string => $mode->name, $query['search']['modes']);
-            }
+            $query['search']['modes'] = array_map(static fn(ESearchMode $mode): string => $mode->name, $query['search']['modes']);
             
             $values = [
                 'mode' => $typedArgs->mode->value,

@@ -47,7 +47,7 @@ final class AssetArgumentsTest extends TestCase {
     public function testEnumCasesAndDefaultsShareTheCanonicalExecutables(): void {
         $default = $this->lookup('search');
         $this->assertSame('names', $default->getUrlArguments()->get('search-mode'));
-        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":[]}', $this->render('search'));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search'));
         
         foreach (['search-mode=names', 'search-mode', 'search-mode=unknown', 'search-mode[]=printings', 'unknown-arg', 'another-unknown-arg'] as $query) {
             $this->assertSame($default, $this->lookup("search?$query"), $query);
@@ -56,7 +56,7 @@ final class AssetArgumentsTest extends TestCase {
         $printings = $this->lookup('search?search-mode=printings');
         $this->assertNotSame($default, $printings);
         $this->assertSame('printings', $printings->getUrlArguments()->get('search-mode'));
-        $this->assertSame('{"mode":"printings","weight":0.0,"label":null,"query":[]}', $this->render('search?search-mode=printings'));
+        $this->assertSame('{"mode":"printings","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search?search-mode=printings'));
     }
     
     public function testExplicitArgumentsOverrideManifestDefaults(): void {
@@ -64,7 +64,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('printings', $default->getUrlArguments()->get('search-mode'));
         $this->assertSame('0.5', $default->getUrlArguments()->get('weight'));
         $this->assertSame('manifest', $default->getUrlArguments()->get('label'));
-        $this->assertSame('{"mode":"printings","weight":0.5,"label":"manifest","query":[]}', $this->render('search-defaults'));
+        $this->assertSame('{"mode":"printings","weight":0.5,"label":"manifest","query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search-defaults'));
         $this->assertSame($default, $this->lookup('search-defaults?search-mode=printings&weight=0.5&label=manifest'));
         
         $override = $this->lookup('search-defaults?search-mode=names&weight=0&label=caller');
@@ -72,20 +72,20 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('names', $override->getUrlArguments()->get('search-mode'));
         $this->assertSame('0', $override->getUrlArguments()->get('weight'));
         $this->assertSame('caller', $override->getUrlArguments()->get('label'));
-        $this->assertSame('{"mode":"names","weight":0.0,"label":"caller","query":[]}', $this->render('search-defaults?search-mode=names&weight=0&label=caller'));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":"caller","query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search-defaults?search-mode=names&weight=0&label=caller'));
         $this->assertSame($override, $this->lookup('search-defaults?search-mode=names&weight=0.0&label=caller'));
         
         $partial = $this->lookup('search-defaults?search-mode=names');
         $this->assertSame('names', $partial->getUrlArguments()->get('search-mode'));
         $this->assertSame('0.5', $partial->getUrlArguments()->get('weight'));
         $this->assertSame('manifest', $partial->getUrlArguments()->get('label'));
-        $this->assertSame('{"mode":"names","weight":0.5,"label":"manifest","query":[]}', $this->render('search-defaults?search-mode=names'));
+        $this->assertSame('{"mode":"names","weight":0.5,"label":"manifest","query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search-defaults?search-mode=names'));
     }
     
     public function testExplicitEmptyArgumentsOverrideManifestDefaults(): void {
         $empty = $this->lookup('search-defaults?label');
         $this->assertSame('', $empty->getUrlArguments()->get('label'));
-        $this->assertSame('{"mode":"printings","weight":0.5,"label":null,"query":[]}', $this->render('search-defaults?label'));
+        $this->assertSame('{"mode":"printings","weight":0.5,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search-defaults?label'));
         $this->assertSame($empty, $this->lookup('search-defaults?label='));
         $this->assertNotSame($this->lookup('search-defaults'), $empty);
     }
@@ -97,7 +97,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($zero, $this->lookup('search?weight=invalid'));
         $this->assertSame($zero, $this->lookup('search'));
         $this->assertNotSame($zero, $this->lookup('search?weight=0.25'));
-        $this->assertSame('{"mode":"names","weight":0.25,"label":null,"query":[]}', $this->render('search?weight=0.25'));
+        $this->assertSame('{"mode":"names","weight":0.25,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search?weight=0.25'));
         
         $empty = $this->lookup('search?label');
         $this->assertSame($zero, $empty);
@@ -105,7 +105,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame('', $zero->getUrlArguments()->get('label'));
         $this->assertSame('', $empty->getUrlArguments()->get('label'));
         $this->assertStringStartsWith('label&', (string) $empty->getUrlArguments());
-        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":[]}', $this->render('search?label'));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search?label'));
     }
     
     #[DataProvider('floatCacheValues')]
@@ -130,20 +130,38 @@ final class AssetArgumentsTest extends TestCase {
         $query = 'search?query[search][name]=%21Alpha%7CBeta+Gamma&query[search][price_gt]=0';
         $ref = "$query&query[search][modes][]=printings&query[search][modes][]=unknown&query[search][modes][bad][]=names&query[search][modes][]=names&query[search][unknown]=x&query[unknown]=y";
         $this->assertSame(['search' => ['modes' => ['printings', 'names'], 'name' => '!Alpha|Beta Gamma', 'price_gt' => '0']], $this->lookup($ref)->getUrlArguments()->get('query'));
-        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"modes":["Printings","Names"],"name":"!Alpha|Beta Gamma","price_gt":0.0}}}', $this->render($ref));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"!Alpha|Beta Gamma","price_gt":0.0,"modes":["Printings","Names"]}}}', $this->render($ref));
         $this->assertSame($this->lookup($ref), $this->lookup("$query&query[search][modes]=printings+unknown+names"));
         
         $omittedField = 'search?query[search][name]=Alpha';
         $nullableField = "$omittedField&query[search][price_gt]=invalid";
-        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"Alpha","price_gt":null}}}', $this->render($nullableField));
-        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"Alpha"}}}', $this->render($omittedField));
-        $this->assertNotSame($this->lookup($omittedField), $this->lookup($nullableField));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"Alpha","price_gt":null,"modes":[]}}}', $this->render($nullableField));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"Alpha","price_gt":null,"modes":[]}}}', $this->render($omittedField));
+        $this->assertSame($this->lookup($omittedField), $this->lookup($nullableField));
         $this->assertSame($this->lookup($nullableField), $this->lookup("$omittedField&query[search][price_gt]"));
         
-        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":[]}', $this->render('search?query[search]=scalar'));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render('search?query[search]=scalar'));
         $this->assertSame($this->lookup('search'), $this->lookup('search?query[search]=scalar'));
         $this->assertSame($this->lookup('search'), $this->lookup('search?query=scalar'));
         $this->assertSame($this->lookup('search'), $this->lookup('search?query[][name]=ignored'));
+    }
+    
+    #[DataProvider('nestedDefaultsFirstReferences')]
+    public function testNestedDefaultsShareIdentityRegardlessOfLookupOrder(string $firstReference): void {
+        $default = $this->lookup($firstReference);
+        $this->assertSame(['search' => ['name' => '', 'price_gt' => '']], $default->getUrlArguments()->get('query'));
+        $this->assertSame('{"mode":"names","weight":0.0,"label":null,"query":{"search":{"name":"","price_gt":null,"modes":[]}}}', $this->render($firstReference));
+        
+        foreach (['search', 'search?', 'search?query=scalar', 'search?query[search]=scalar', 'search?query[][name]=ignored', 'search?query[search][name]=&query[search][price_gt]=&query[search][modes][]=unknown'] as $reference) {
+            $this->assertSame($default, $this->lookup($reference), $reference);
+        }
+        $this->assertSame($default, $this->lookup('search?' . $default->getUrlArguments()));
+    }
+    
+    /** @return iterable<string, array{string}> */
+    public static function nestedDefaultsFirstReferences(): iterable {
+        yield 'missing input first' => ['search'];
+        yield 'invalid nested input first' => ['search?query[search]=scalar'];
     }
     
     public function testRelativeAndAlreadyCanonicalFarahReferencesReachTheBuilder(): void {

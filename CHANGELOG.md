@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Run the development test suite on PHPUnit 10.5.
-- Require `slothsoft/core` 1.17.0 or newer.
+- Require `slothsoft/core` 1.17.1 or newer. Declared nested array fields receive sanitizer defaults, including when input is missing, empty, or invalid.
 - For Farah 2.0, filters bind typed sanitizer results to `AssetArgumentsInterface` DTOs and executable builders receive the DTO as a required third argument.
 - `FarahUrlArguments` serializes native scalars, `Stringable` objects, backed enums, and nested arrays for both direct callers and asset lookups. Null values encode as empty strings and remain null in DTOs. Float query encoding follows PHP's runtime `precision` setting. Sanitizers define cache identity before DTO binding and executable lookup.
 - Sanitize missing asset parameters through `apply(null)` before cache lookup, allowing sanitizers to resolve contextual defaults.
