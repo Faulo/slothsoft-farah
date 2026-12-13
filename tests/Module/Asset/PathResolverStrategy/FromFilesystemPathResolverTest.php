@@ -53,7 +53,7 @@ class FromFilesystemPathResolverTest extends TestCase {
     /**
      * @return iterable<array{string|null, list<string>}>
      */
-    public function loadChildrenProvider(): iterable {
+    public static function loadChildrenProvider(): iterable {
         yield 'no type loads all files' => [
             null,
             [
@@ -103,7 +103,7 @@ class FromFilesystemPathResolverTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1?: class-string<\Throwable>|null}>
      */
-    public function pathProvider(): iterable {
+    public static function pathProvider(): iterable {
         yield 'valid directory' => [
             'farah://slothsoft@farah/js'
         ];
