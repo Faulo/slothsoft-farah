@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Make asset, executable, manifest, and result strategy bundles readonly with promoted constructor properties. Omit the instruction builder to select `NullInstructionBuilder`; explicitly passing null is no longer accepted.
 - Make fixed-configuration leaf writers, result builders, and stream adapters readonly; protect constructor-only private settings and mark pipeline cache containers and manifest element construction as internal.
 - Mirror source types in unit-test paths, restore existence-test stubs, and keep integration suites under `tests/API`.
 - Move expressible parameter types into native signatures, make nullable asset parameters explicit, document source interfaces, and configure PHPUnit tests with attributes and static data providers.

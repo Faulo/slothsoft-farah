@@ -12,15 +12,9 @@ use Slothsoft\Farah\Module\Manifest\TreeLoaderStrategy\TreeLoaderStrategyInterfa
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class ManifestStrategies {
+final readonly class ManifestStrategies {
     
-    public TreeLoaderStrategyInterface $treeLoader;
-    
-    public AssetBuilderStrategyInterface $assetBuilder;
-    
-    public function __construct(TreeLoaderStrategyInterface $treeLoader, AssetBuilderStrategyInterface $assetBuilder) {
-        $this->treeLoader = $treeLoader;
-        $this->assetBuilder = $assetBuilder;
+    public function __construct(public TreeLoaderStrategyInterface $treeLoader, public AssetBuilderStrategyInterface $assetBuilder) {
     }
 }
 

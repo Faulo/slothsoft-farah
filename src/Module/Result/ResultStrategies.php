@@ -11,12 +11,9 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInt
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class ResultStrategies {
+final readonly class ResultStrategies {
     
-    public StreamBuilderStrategyInterface $streamBuilder;
-    
-    public function __construct(StreamBuilderStrategyInterface $streamBuilder) {
-        $this->streamBuilder = $streamBuilder;
+    public function __construct(public StreamBuilderStrategyInterface $streamBuilder) {
     }
 }
 

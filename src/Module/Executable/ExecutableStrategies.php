@@ -13,15 +13,9 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrateg
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class ExecutableStrategies {
+final readonly class ExecutableStrategies {
     
-    public ResultBuilderStrategyInterface $resultBuilder;
-    
-    public InstructionBuilderStrategyInterface $instructionBuilder;
-    
-    public function __construct(ResultBuilderStrategyInterface $resultBuilder, ?InstructionBuilderStrategyInterface $instructionBuilder = null) {
-        $this->resultBuilder = $resultBuilder;
-        $this->instructionBuilder = $instructionBuilder ?? new NullInstructionBuilder();
+    public function __construct(public ResultBuilderStrategyInterface $resultBuilder, public InstructionBuilderStrategyInterface $instructionBuilder = new NullInstructionBuilder()) {
     }
 }
 

@@ -15,24 +15,9 @@ use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterf
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class AssetStrategies {
+final readonly class AssetStrategies {
     
-    public ExecutableBuilderStrategyInterface $executableBuilder;
-    
-    public PathResolverStrategyInterface $pathResolver;
-    
-    public ParameterFilterStrategyInterface $parameterFilter;
-    
-    public ParameterSupplierStrategyInterface $parameterSupplier;
-    
-    public InstructionStrategyInterface $instruction;
-    
-    public function __construct(ExecutableBuilderStrategyInterface $executableBuilder, PathResolverStrategyInterface $pathResolver, ParameterFilterStrategyInterface $parameterFilter, ParameterSupplierStrategyInterface $parameterSupplier, InstructionStrategyInterface $instruction) {
-        $this->executableBuilder = $executableBuilder;
-        $this->pathResolver = $pathResolver;
-        $this->parameterFilter = $parameterFilter;
-        $this->parameterSupplier = $parameterSupplier;
-        $this->instruction = $instruction;
+    public function __construct(public ExecutableBuilderStrategyInterface $executableBuilder, public PathResolverStrategyInterface $pathResolver, public ParameterFilterStrategyInterface $parameterFilter, public ParameterSupplierStrategyInterface $parameterSupplier, public InstructionStrategyInterface $instruction) {
     }
 }
 
