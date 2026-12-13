@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -17,13 +19,18 @@ use SplFileInfo;
  */
 final class Base64FileResultBuilderTest extends TestCase {
     
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(Base64FileResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\Base64FileResultBuilder'!");
+    }
+    
     /** @return iterable<string, array{string}> */
     public static function fileContents(): iterable {
         yield 'empty file' => [''];
         yield 'text file' => ['Hello <world> & goodbye'];
     }
     
-    /** @dataProvider fileContents */
+    #[DataProvider('fileContents')]
     public function testReadsFileContents(string $contents): void {
         $file = temp_file(__METHOD__);
         file_put_contents($file, $contents);
@@ -44,11 +51,4 @@ final class Base64FileResultBuilderTest extends TestCase {
         $builder->toElement(new DOMDocument());
     }
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(Base64FileResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\Base64FileResultBuilder'!");
-    }
 }

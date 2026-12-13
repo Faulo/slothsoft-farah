@@ -5,6 +5,9 @@ namespace Slothsoft\Farah\Exception;
 
 use DOMXPath;
 use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Slothsoft\Core\StreamWrapper\StreamWrapperFactoryInterface;
@@ -17,10 +20,7 @@ use Slothsoft\Core\StreamWrapper\StreamWrapperRegistrar;
  */
 final class ExceptionContextTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(ExceptionContext::class), "Failed to load class 'Slothsoft\Farah\Exception\ExceptionContext'!");
     }
@@ -32,10 +32,8 @@ final class ExceptionContextTest extends TestCase {
         yield 'resolution failure' => [false, true];
     }
     
-    /**
-     * @dataProvider stylesheetAvailability
-     * @runInSeparateProcess
-     */
+    #[DataProvider('stylesheetAvailability')]
+    #[RunInSeparateProcess]
     public function testStylesheetAvailabilityUsesStatOnly(bool $exists, bool $throws): void {
         $factory = $this->createMock(StreamWrapperFactoryInterface::class);
         $factory->expects($this->never())->method('createStreamWrapper');
@@ -53,7 +51,7 @@ final class ExceptionContextTest extends TestCase {
         $this->assertSame('Original error', $document->documentElement?->getAttribute('message'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testPublishedStylesheetIsAvailable(): void {
         $this->assertTrue(file_exists('farah://slothsoft@farah/xsl/error'));
         $document = ExceptionContext::append(new Exception('test'))->toDocument();

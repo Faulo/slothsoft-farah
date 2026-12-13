@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\DOMWriter;
 
 use DOMXPath;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 
@@ -15,10 +16,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  */
 final class AssetFragmentDOMWriterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(AssetFragmentDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter'!");
+    }
+    
+    #[Test]
     public function testBuildsMetadataWithNumericParameters(): void {
         $writer = new AssetFragmentDOMWriter(FarahUrl::createFromReference('farah://test@test/asset?0=value'));
         $document = $writer->toDocument();
@@ -27,7 +29,4 @@ final class AssetFragmentDOMWriterTest extends TestCase {
         $this->assertSame('value', $xpath->evaluate('string(//*[local-name()="param"][@name="0"]/@value)'));
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(AssetFragmentDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter'!");
-    }
 }

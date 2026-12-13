@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\XSL;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\Dictionary;
@@ -17,7 +19,7 @@ class MiscTransformationsTest extends TestCase {
     /**
      * @return array<array{0: string, 1: string, 2: string}>
      */
-    public function exampleProvider(): array {
+    public static function exampleProvider(): array {
         return [
             'farah://slothsoft@farah/xsl/graph' => [
                 'farah://slothsoft@farah/xsl/graph',
@@ -66,11 +68,8 @@ class MiscTransformationsTest extends TestCase {
         TestUtils::changeWorkingDirectoryToComposerRoot();
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider exampleProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('exampleProvider')]
     public function test_xslTemplate(string $templateFile, string $inputFile, string $expectedFile): void {
         Dictionary::setSupportedLanguages('en-us', 'de-de');
         

@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\XSL;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -16,11 +18,8 @@ final class LinkingTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module'), __DIR__ . '/../../../test-files/test-module');
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider exampleProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('exampleProvider')]
     public function test_linkingResult(string $ns, string $tagName, string $expectedXml): void {
         $linkingDocument = DOMHelper::loadDocument('farah://slothsoft@test-module/tests/linking');
         
@@ -38,7 +37,7 @@ final class LinkingTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string}>
      */
-    public function exampleProvider(): iterable {
+    public static function exampleProvider(): iterable {
         yield 'only one link' => [
             DOMHelper::NS_HTML,
             'link',
@@ -68,10 +67,7 @@ EOT
         ];
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_canLinkDefaultContent(): void {
         $linkingDocument = DOMHelper::loadDocument('farah://slothsoft@test-module/tests/linking-data');
         
@@ -93,10 +89,7 @@ EOT
         $this->assertThat($actual, new DOMNodeEqualTo($expected));
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_canSerializeLinkedModulesAsHTML5(): void {
         $result = Module::resolveToResult(FarahUrl::createFromReference('farah://slothsoft@test-module/tests/linking#html'));
         

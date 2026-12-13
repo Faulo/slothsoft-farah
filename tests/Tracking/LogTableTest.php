@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Tracking;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,10 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class LogTableTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(LogTable::class), "Failed to load class 'Slothsoft\Farah\Tracking\LogTable'!");
     }

@@ -4,6 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah;
 
 use ArrayObject;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -14,10 +17,7 @@ use RuntimeException;
  */
 final class HTTPRequestTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(HTTPRequest::class), "Failed to load class 'Slothsoft\Farah\HTTPRequest'!");
     }
@@ -41,7 +41,7 @@ final class HTTPRequestTest extends TestCase {
         $this->assertSame($input, $request->input);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testUnavailableBodyPreservesFalseResult(): void {
         $request = new HTTPRequest();
         stream_wrapper_unregister('php');
@@ -60,10 +60,8 @@ final class HTTPRequestTest extends TestCase {
         yield 'legacy input' => ['getInputJSON'];
     }
     
-    /**
-     * @runInSeparateProcess
-     * @dataProvider jsonReaders
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('jsonReaders')]
     public function testUnavailableJSONBodyThrows(string $reader): void {
         $request = new HTTPRequest();
         stream_wrapper_unregister('php');
@@ -87,7 +85,7 @@ final class HTTPRequestTest extends TestCase {
         $this->assertSame('https://localhost/page', $request->getURL());
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testProtocolRecognitionIsBoolean(): void {
         $request = new HTTPRequest();
         $this->assertTrue($request->protocolRecognised);

@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Asset;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Sanitizer\ArraySanitizer;
 use Slothsoft\Core\IO\Sanitizer\IntegerSanitizer;
@@ -27,10 +29,8 @@ use stdClass;
 use Stringable;
 use UnexpectedValueException;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class AssetArgumentsTest extends TestCase {
     
     public function testClassExists(): void {
@@ -242,7 +242,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($second, $asset->lookupExecutable($second->getUrlArguments()));
     }
     
-    /** @dataProvider scalarValues */
+    #[DataProvider('scalarValues')]
     public function testScalarLeavesPreserveTheirNativeTypes(mixed $value, string $query): void {
         $sanitizer = $this->createStub(SanitizerInterface::class);
         $sanitizer->method('apply')->willReturn($value);
@@ -307,7 +307,7 @@ final class AssetArgumentsTest extends TestCase {
         $this->assertSame($executable, $asset->lookupExecutable($executable->getUrlArguments()));
     }
     
-    /** @dataProvider unsupportedValues */
+    #[DataProvider('unsupportedValues')]
     public function testUnsupportedNestedValuesFailBeforeBinding(mixed $value): void {
         $sanitizer = $this->createStub(SanitizerInterface::class);
         $sanitizer->method('apply')->willReturn(['child' => $value]);

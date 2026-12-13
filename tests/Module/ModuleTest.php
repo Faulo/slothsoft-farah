@@ -4,6 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module;
 
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\FileSystem;
@@ -39,10 +42,7 @@ final class ModuleTest extends TestCase {
         TestUtils::changeWorkingDirectoryToComposerRoot();
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testGetBaseUrl(): void {
         $expected = FarahUrl::createFromReference('farah://slothsoft@farah');
         
@@ -53,9 +53,7 @@ final class ModuleTest extends TestCase {
         $this->assertEquals($expected, $actual);
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testGetBaseUrlUsesLatestRegisteredModule(): void {
         $expected = FarahUrl::createFromReference('farah://vendor@module');
         
@@ -68,10 +66,8 @@ final class ModuleTest extends TestCase {
         $this->assertEquals($expected, $actual);
     }
     
-    /**
-     * @runInSeparateProcess
-     * @dataProvider nonDefaultRegistrationProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('nonDefaultRegistrationProvider')]
     public function testRegistrationCanPreserveDefault(bool $useXmlHelper): void {
         $mainAuthority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-main');
         $fixtureAuthority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-fixtures');
@@ -103,14 +99,12 @@ final class ModuleTest extends TestCase {
     /**
      * @return iterable<array{bool}>
      */
-    public function nonDefaultRegistrationProvider(): iterable {
+    public static function nonDefaultRegistrationProvider(): iterable {
         yield 'direct registration' => [false];
         yield 'XML registration helper' => [true];
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testGetBaseUrlUsesKernelSitemapBeforeSelectedDefault(): void {
         $builtInAuthority = Module::getDefaultModule();
         $fallbackAuthority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module');
@@ -129,28 +123,20 @@ final class ModuleTest extends TestCase {
         $this->assertSame($builtInAuthority, Module::getDefaultModule());
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testCannotSelectUnregisteredModuleAsDefault(): void {
         $this->expectException(ModuleNotFoundException::class);
         Module::setDefaultModule('slothsoft@unregistered');
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_clearAllCachedAssets_phpinfoPrintsServer(): void {
         $_SERVER['TEST_VARIABLE'] = 'test_clearAllCachedAssets';
         $expected = FileInfo::readContents('farah://slothsoft@farah/phpinfo');
         $this->assertStringContainsString('test_clearAllCachedAssets', $expected);
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_clearAllCachedAssets_isNecessary(): void {
         $_SERVER['TEST_VARIABLE'] = 'test_clearAllCachedAssets expected';
         $expected = FileInfo::readContents('farah://slothsoft@farah/phpinfo');
@@ -161,10 +147,7 @@ final class ModuleTest extends TestCase {
         $this->assertStringContainsString('test_clearAllCachedAssets expected', $actual);
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_clearAllCachedAssets_works(): void {
         $_SERVER['TEST_VARIABLE'] = 'test_clearAllCachedAssets expected';
         $expected = FileInfo::readContents('farah://slothsoft@farah/phpinfo');
@@ -177,10 +160,7 @@ final class ModuleTest extends TestCase {
         $this->assertStringContainsString('test_clearAllCachedAssets actual', $actual);
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testCanNotLoadMissingModule(): void {
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test');
         Module::registerWithXmlManifestAndDefaultAssets($authority, 'test-files/missing');
@@ -196,10 +176,7 @@ final class ModuleTest extends TestCase {
         return Module::resolveToManifest(FarahUrl::createFromComponents($authority));
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testCanLoadTestModule(): string {
         $directory = 'test-files' . DIRECTORY_SEPARATOR . 'test-module';
         $manifest = $this->loadTestModule($directory);
@@ -207,10 +184,7 @@ final class ModuleTest extends TestCase {
         return $directory;
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testModuleCacheUsesAbsoluteManifestDirectory(): void {
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-cache-path');
         $relativeDirectory = 'test-files' . DIRECTORY_SEPARATOR . 'test-module';
@@ -228,12 +202,9 @@ final class ModuleTest extends TestCase {
         $this->assertSame(filesize($absoluteDirectory . DIRECTORY_SEPARATOR . 'document.html'), $stream->getSize());
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider modulePathProvider
-     * @depends      testCanLoadTestModule
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('modulePathProvider')]
+    #[Depends('testCanLoadTestModule')]
     public function testModuleUsesManifestDirectory(string $path, string $manifestDirectory): void {
         $manifest = $this->loadTestModule($manifestDirectory);
         $mime = $manifest->lookupAsset($path)
@@ -247,7 +218,7 @@ final class ModuleTest extends TestCase {
     /**
      * @return iterable<array{string}>
      */
-    public function modulePathProvider(): iterable {
+    public static function modulePathProvider(): iterable {
         yield 'main module' => [
             '/'
         ];
@@ -262,10 +233,7 @@ final class ModuleTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testCanLoadImportModule(): string {
         $directory = 'test-files' . DIRECTORY_SEPARATOR . 'test-import';
         $manifest = $this->loadTestModule($directory);
@@ -273,12 +241,9 @@ final class ModuleTest extends TestCase {
         return $directory;
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider importPathProvider
-     * @depends      testCanLoadImportModule
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('importPathProvider')]
+    #[Depends('testCanLoadImportModule')]
     public function testModuleCanImportAssets(string $path, string $manifestDirectory): void {
         $manifest = $this->loadTestModule($manifestDirectory);
         $mime = $manifest->lookupAsset($path)
@@ -292,7 +257,7 @@ final class ModuleTest extends TestCase {
     /**
      * @return iterable<array{string}>
      */
-    public function importPathProvider(): iterable {
+    public static function importPathProvider(): iterable {
         $hierarchy = [
             'import' => [
                 'query' => [],
@@ -335,12 +300,9 @@ final class ModuleTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider importAttributeProvider
-     * @depends      testCanLoadImportModule
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('importAttributeProvider')]
+    #[Depends('testCanLoadImportModule')]
     public function testModuleDoesNormalizeAttributes(string $path, string $attribute, string $value, string $manifestDirectory): void {
         $manifest = $this->loadTestModule($manifestDirectory);
         $element = $manifest->lookupAsset($path)->getManifestElement();
@@ -351,7 +313,7 @@ final class ModuleTest extends TestCase {
     /**
      * @return iterable<array{string, string, string}>
      */
-    public function importAttributeProvider(): iterable {
+    public static function importAttributeProvider(): iterable {
         yield 'module name' => [
             '/',
             Manifest::ATTR_NAME,
@@ -420,12 +382,11 @@ final class ModuleTest extends TestCase {
     }
     
     /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider importContentProvider
-     * @depends      testCanLoadImportModule
      * @param array<string, array<string, string>> $elements
      */
+    #[RunInSeparateProcess]
+    #[DataProvider('importContentProvider')]
+    #[Depends('testCanLoadImportModule')]
     public function testModuleDoesImportInfo(string $path, array $elements, string $manifestDirectory): void {
         $manifest = $this->loadTestModule($manifestDirectory);
         $url = FarahUrl::createFromReference($path, $manifest->createUrl());
@@ -448,7 +409,7 @@ final class ModuleTest extends TestCase {
     /**
      * @return iterable<array{string, array<string, array<string, string>>}>
      */
-    public function importContentProvider(): iterable {
+    public static function importContentProvider(): iterable {
         return [
             '/import' => [
                 '/import',
@@ -618,12 +579,9 @@ final class ModuleTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider importUrlProvider
-     * @depends      testCanLoadImportModule
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('importUrlProvider')]
+    #[Depends('testCanLoadImportModule')]
     public function testModuleCanServeImport(string $expectedPath, string $actualPath, string $manifestDirectory): void {
         $manifest = $this->loadTestModule($manifestDirectory);
         $expectedUrl = FarahUrl::createFromReference($expectedPath, $manifest->createUrl());
@@ -635,7 +593,7 @@ final class ModuleTest extends TestCase {
     /**
      * @return iterable<array{string, string}>
      */
-    public function importUrlProvider(): iterable {
+    public static function importUrlProvider(): iterable {
         return [
             '/result-use-manifest' => [
                 '/import/fragment',

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\LinkDecorator;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
@@ -19,10 +20,7 @@ class SvgDecoratorTest extends TestCase {
         $this->assertTrue(class_exists(SvgDecorator::class), "Failed to load class 'Slothsoft\Farah\LinkDecorator\SvgDecorator'!");
     }
     
-    /**
-     *
-     * @dataProvider provideLinkedStylesheets
-     */
+    #[DataProvider('provideLinkedStylesheets')]
     public function test_linkStylesheets(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
         $inputDocument->loadXML($input);
@@ -41,7 +39,7 @@ class SvgDecoratorTest extends TestCase {
     /**
      * @return iterable<string, array{string, string, string}>
      */
-    public function provideLinkedStylesheets(): iterable {
+    public static function provideLinkedStylesheets(): iterable {
         yield 'data' => [
             <<<EOT
 <data>
@@ -76,10 +74,7 @@ EOT
         ];
     }
     
-    /**
-     *
-     * @dataProvider provideLinkedScripts
-     */
+    #[DataProvider('provideLinkedScripts')]
     public function test_linkScripts(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
         $inputDocument->loadXML($input);
@@ -98,7 +93,7 @@ EOT
     /**
      * @return iterable<string, array{string, string, string}>
      */
-    public function provideLinkedScripts(): iterable {
+    public static function provideLinkedScripts(): iterable {
         yield 'data' => [
             <<<EOT
 <data>
@@ -133,10 +128,7 @@ EOT
         ];
     }
     
-    /**
-     *
-     * @dataProvider provideLinkedModules
-     */
+    #[DataProvider('provideLinkedModules')]
     public function test_linkModules(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
         $inputDocument->loadXML($input);
@@ -155,7 +147,7 @@ EOT
     /**
      * @return iterable<string, array{string, string, string}>
      */
-    public function provideLinkedModules(): iterable {
+    public static function provideLinkedModules(): iterable {
         yield 'data' => [
             <<<EOT
 <data>
@@ -188,10 +180,7 @@ EOT
         ];
     }
     
-    /**
-     *
-     * @dataProvider provideLinkedContents
-     */
+    #[DataProvider('provideLinkedContents')]
     public function test_linkContents(string $input, string $url, string $expected): void {
         $inputDocument = new DOMDocument();
         $inputDocument->loadXML($input);
@@ -210,7 +199,7 @@ EOT
     /**
      * @return iterable<string, array{string, string, string}>
      */
-    public function provideLinkedContents(): iterable {
+    public static function provideLinkedContents(): iterable {
         yield 'data' => [
             <<<EOT
 <data>

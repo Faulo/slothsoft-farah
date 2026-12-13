@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\JavaScript;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
@@ -118,10 +119,9 @@ EOT, $arguments);
     }
     
     /**
-     *
-     * @dataProvider provideTestObjects
      * @param array<string, mixed> $obj
      */
+    #[DataProvider('provideTestObjects')]
     public function test_putObjectAsync(array $obj): void {
         $arguments = [
             $obj
@@ -159,10 +159,9 @@ EOT, $arguments);
     }
     
     /**
-     *
-     * @dataProvider provideTestObjects
      * @param array<string, mixed> $obj
      */
+    #[DataProvider('provideTestObjects')]
     public function test_getObjectCursorAsync(array $obj): void {
         $arguments = [
             $obj
@@ -200,10 +199,9 @@ EOT, $arguments);
     }
     
     /**
-     *
-     * @dataProvider provideTestObjects
      * @param array<string, mixed> $obj
      */
+    #[DataProvider('provideTestObjects')]
     public function test_deleteObjectAsync(array $obj): void {
         $arguments = [
             $obj
@@ -245,7 +243,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: array<string, mixed>}>
      */
-    public function provideTestObjects(): iterable {
+    public static function provideTestObjects(): iterable {
         yield 'object' => [
             [
                 'id' => 2

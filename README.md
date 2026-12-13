@@ -111,7 +111,7 @@ Throw strategy-carrying exceptions from builder hooks: `HttpDownloadAssetExcepti
 
 All three constructors default to a forced attachment response. Pass `true` as the second argument to display the selected result inline. Both modes bypass the enclosing page transformation and retain the selected result's filename, media type, and content. These signals represent successful response selection; unrelated exceptions continue to propagate as failures.
 
-The executable examples live in `tests/RequestStrategy/DownloadArchiveBuilder.php` and `HttpDownloadResponseTest.php`, using the local manifest, layout, and binary payload under `test-files/http-downloads/`. They cover ordinary listing rendering, attachment and inline responses, result-builder variants, direct results, and HEAD requests.
+The executable examples live in `tests/RequestStrategy/DownloadArchiveBuilder.php` and `tests/API/RequestStrategy/HttpDownloadResponseTest.php`, using the local manifest, layout, and binary payload under `test-files/http-downloads/`. They cover ordinary listing rendering, attachment and inline responses, result-builder variants, direct results, and HEAD requests.
 
 ## Historical / Deprecated
 
@@ -237,7 +237,9 @@ composer exec farah-page "/path/to/page?arguments#stream-type"
 
 ## Development Notes
 
-Some APIs use global or static process state, especially `Kernel`, `Module`, configuration fields, stream wrappers, session/tracking helpers, and request/page/sitemap state. Tests that exercise stateful behavior should isolate side effects with `@runInSeparateProcess`.
+Each source class, interface, and trait has one mirrored unit-test file: `src/Kernel.php` maps to `tests/KernelTest.php`. Keep related unit tests in that file and put `testClassExists`, `testInterfaceExists`, or `testTraitExists` first among its tests. A stub containing only that existence test must carry `@todo auto-generated` in its class PHPDoc; remove the marker when adding behavioral tests. Integration tests belong in `tests/API`, which is exempt from the mirror and stub rules.
+
+Some APIs use global or static process state, especially `Kernel`, `Module`, configuration fields, stream wrappers, session/tracking helpers, and request/page/sitemap state. Tests that exercise stateful behavior should isolate side effects with PHPUnit's `#[RunInSeparateProcess]` attribute. Test configuration uses attributes, and data providers must be static.
 
 Tests may create temporary files through `temp_file`, `temp_dir`, or `Slothsoft\Core\IO\FileInfoFactory::createTempFile`; those helpers do not require manual cleanup. Files in `test-files/` are canonical fixtures.
 

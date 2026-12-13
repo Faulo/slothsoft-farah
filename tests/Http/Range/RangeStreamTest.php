@@ -5,11 +5,17 @@ namespace Slothsoft\Farah\Http\Range;
 
 use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\Utils;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Farah\RequestStrategy\RangeEntityStream;
 
 final class RangeStreamTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(RangeStream::class), 'Failed to load class ' . RangeStream::class . '.');
+    }
+    
     public function testLazyBoundedSliceDoesNotReadWholeEntity(): void {
         $source = new RangeEntityStream(PHP_INT_MAX, 4);
         $stream = new RangeStream($source, new ByteRange(2, 5, PHP_INT_MAX));
@@ -86,7 +92,7 @@ final class RangeStreamTest extends TestCase {
         $this->assertSame('4567', $stream->getContents());
     }
     
-    /** @dataProvider failedReadProvider */
+    #[DataProvider('failedReadProvider')]
     public function testSourceFailureIsReported(bool $eof, string $message): void {
         $source = FnStream::decorate(Utils::streamFor(''), [
             'isSeekable' => static fn(): bool => false,
@@ -102,7 +108,7 @@ final class RangeStreamTest extends TestCase {
     /**
      * @return iterable<array{0: bool, 1: string}>
      */
-    public function failedReadProvider(): iterable {
+    public static function failedReadProvider(): iterable {
         yield [true, 'Unexpected end'];
         yield [false, 'no read progress'];
     }
@@ -137,9 +143,9 @@ final class RangeStreamTest extends TestCase {
     }
     
     /**
-     * @dataProvider unsupportedOperationProvider
      * @param list<int|string> $arguments
      */
+    #[DataProvider('unsupportedOperationProvider')]
     public function testRangeIsReadOnlyAndForwardOnly(string $method, array $arguments): void {
         $stream = new RangeStream(Utils::streamFor('0123'), new ByteRange(1, 2, 4));
         $this->assertFalse($stream->isWritable());
@@ -151,9 +157,40 @@ final class RangeStreamTest extends TestCase {
     /**
      * @return iterable<array{string, list<int|string>}>
      */
-    public function unsupportedOperationProvider(): iterable {
+    public static function unsupportedOperationProvider(): iterable {
         yield ['seek', [0]];
         yield ['rewind', []];
         yield ['write', ['x']];
+    }
+    
+    public function testFixtureFiniteEntityAndEndOfStream(): void {
+        $stream = new RangeEntityStream(10);
+        $this->assertSame(10, $stream->getSize());
+        $this->assertSame('0123456789', $stream->read(20));
+        $this->assertSame(10, $stream->tell());
+        $this->assertTrue($stream->eof());
+        $this->assertSame('', $stream->read(1));
+    }
+    
+    public function testFixtureReadCrossesDecimalBoundary(): void {
+        $stream = new RangeEntityStream(200);
+        $stream->seek(99);
+        $this->assertSame('901', $stream->read(3));
+        $this->assertSame(102, $stream->tell());
+    }
+    
+    public function testFixtureReadBudgetPreventsUnboundedBuffering(): void {
+        $stream = new RangeEntityStream(PHP_INT_MAX, 8);
+        $this->assertSame('01234567', $stream->read(8));
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('whole virtual entity');
+        $stream->read(1);
+    }
+    
+    public function testFixtureSuffixCanBeReadAtLargeOffset(): void {
+        $stream = new RangeEntityStream(PHP_INT_MAX - PHP_INT_MAX % 10);
+        $stream->seek(-4, SEEK_END);
+        $this->assertSame('6789', $stream->read(4));
+        $this->assertTrue($stream->eof());
     }
 }

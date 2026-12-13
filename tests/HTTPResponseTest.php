@@ -4,6 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,7 +17,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class HTTPResponseTest extends TestCase {
     
-    /** @runInSeparateProcess */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(HTTPResponse::class), "Failed to load class 'Slothsoft\Farah\HTTPResponse'!");
+    }
+    
+    #[RunInSeparateProcess]
     public function testUnavailableOptionalTrackingInputDoesNotAbortResponse(): void {
         $response = new HTTPResponse();
         $response->setBody('response');
@@ -31,11 +38,8 @@ final class HTTPResponseTest extends TestCase {
         $this->assertSame('response', $response->getBody());
     }
     
-    /**
-     *
-     * @test
-     */
-    /** @runInSeparateProcess */
+    #[Test]
+    #[RunInSeparateProcess]
     public function testEmptyDocumentWithTimingEnabledRemainsSupported(): void {
         HTTPResponse::setHttpConfig(['doc-timestamp' => true]);
         $response = new HTTPResponse();
@@ -50,10 +54,9 @@ final class HTTPResponseTest extends TestCase {
     
     /**
      * On Windows the fixture must explicitly be marked sparse before writing.
-     *
-     * @requires OS Linux
-     * @runInSeparateProcess
      */
+    #[RequiresOperatingSystem('Linux')]
+    #[RunInSeparateProcess]
     public function testSendsRangeNearEndOfOneTerabyteSparseFile(): void {
         if (PHP_INT_SIZE < 8) {
             $this->markTestSkipped('A one-terabyte offset requires 64-bit PHP.');
@@ -81,7 +84,7 @@ final class HTTPResponseTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testRangeStartBeyondNativeIntegerLimitIsUnsatisfiable(): void {
         $response = new HTTPResponse();
         $response->setStatus(HTTPResponse::STATUS_OK);
@@ -92,7 +95,4 @@ final class HTTPResponseTest extends TestCase {
         $this->assertSame(HTTPResponse::STATUS_REQUESTED_RANGE_NOT_SATISFIABLE, $response->getStatus());
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(HTTPResponse::class), "Failed to load class 'Slothsoft\Farah\HTTPResponse'!");
-    }
 }

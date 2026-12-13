@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Result\StreamBuilderStrategy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\IsTrue;
 use PHPUnit\Framework\TestCase;
@@ -23,13 +24,17 @@ use SplFileInfo;
  */
 class FileWriterStreamBuilderTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FileWriterStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileWriterStreamBuilder'!");
+    }
+    
     /** @return iterable<string, array{string}> */
     public static function metadataOperations(): iterable {
         yield 'statistics' => ['buildStreamFileStatistics'];
         yield 'hash' => ['buildStreamHash'];
     }
     
-    /** @dataProvider metadataOperations */
+    #[DataProvider('metadataOperations')]
     public function testRequiredMissingFileThrows(string $operation): void {
         $writer = $this->createMock(FileWriterInterface::class);
         $file = temp_file(__METHOD__);
@@ -38,10 +43,6 @@ class FileWriterStreamBuilderTest extends TestCase {
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage($file);
         $builder->$operation($this->createMock(ResultInterface::class));
-    }
-    
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileWriterStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileWriterStreamBuilder'!");
     }
     
     private FileInfo $file;

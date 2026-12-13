@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Daemon;
 
 use LogicException;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
@@ -18,7 +20,12 @@ use Socket;
  */
 final class AbstractDaemonServerTest extends TestCase {
     
-    /** @runInSeparateProcess */
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(AbstractDaemonServer::class), "Failed to load class 'Slothsoft\Farah\Daemon\AbstractDaemonServer'!");
+    }
+    
+    #[RunInSeparateProcess]
     public function testHandlesSocketObjects(): void {
         $server = new class(0) extends AbstractDaemonServer {
             public function onInitialize(FarahUrlArguments $args): void {
@@ -81,7 +88,7 @@ final class AbstractDaemonServerTest extends TestCase {
         return $client;
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testEncodingFailureUsesErrorOutputAndClosesClient(): void {
         $server = $this->createServer(invalidJSON: true);
         $server->init(FarahUrlArguments::createEmpty());
@@ -97,7 +104,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testAbandonedGeneratorClosesAcceptedClient(): void {
         $server = $this->createServer();
         $server->init(FarahUrlArguments::createEmpty());
@@ -112,7 +119,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testBindFailureThrowsAndCanBeRetried(): void {
         $first = $this->createServer();
         $first->init(FarahUrlArguments::createEmpty());
@@ -130,7 +137,7 @@ final class AbstractDaemonServerTest extends TestCase {
         $this->assertSame($port, $newPort);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testInitializationFailureReleasesListener(): void {
         $server = new class(0) extends AbstractDaemonServer {
             public int $boundPort;
@@ -163,7 +170,7 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testReadFailureThrows(): void {
         $server = $this->createServer();
         $server->init(FarahUrlArguments::createEmpty());
@@ -178,18 +185,11 @@ final class AbstractDaemonServerTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testRequiresInitialization(): void {
         $server = $this->createServer();
         $this->expectException(LogicException::class);
         iterator_to_array($server->toChunks());
     }
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(AbstractDaemonServer::class), "Failed to load class 'Slothsoft\Farah\Daemon\AbstractDaemonServer'!");
-    }
 }

@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,10 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class InstructionBuilderStrategyInterfaceTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testInterfaceExists(): void {
         $this->assertTrue(interface_exists(InstructionBuilderStrategyInterface::class), "Failed to load interface 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\InstructionBuilderStrategyInterface'!");
     }

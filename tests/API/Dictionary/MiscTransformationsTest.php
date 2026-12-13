@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\Dictionary;
 
 use Ds\Set;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -20,10 +22,7 @@ final class MiscTransformationsTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-dictionary'), __DIR__ . '/../../../test-files/test-dictionary');
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_currentLang(): void {
         $dict = Dictionary::getInstance();
         
@@ -32,11 +31,8 @@ final class MiscTransformationsTest extends TestCase {
         $this->assertThat($dict->getLang(), new IsEqual('en'));
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider translateDocumentViaDictionaryProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('translateDocumentViaDictionaryProvider')]
     public function test_translateDocumentViaDictionary(string $inputUrl, string $dictionaryUrl, string $language, string $expectedUrl): void {
         Dictionary::setSupportedLanguages($language);
         
@@ -56,7 +52,7 @@ final class MiscTransformationsTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string, 3: string}>
      */
-    public function translateDocumentViaDictionaryProvider(): iterable {
+    public static function translateDocumentViaDictionaryProvider(): iterable {
         yield 'translate document' => [
             'farah://slothsoft@test-dictionary/documents/test',
             'farah://slothsoft@test-dictionary/dictionary',
@@ -79,11 +75,8 @@ final class MiscTransformationsTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider autoTranslateProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('autoTranslateProvider')]
     public function test_autoTranslate(string $actualUrl, string $language, string $expectedUrl): void {
         TransformationResultBuilder::$translateDictionaryAlpha = false;
         
@@ -99,7 +92,7 @@ final class MiscTransformationsTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string}>
      */
-    public function autoTranslateProvider(): iterable {
+    public static function autoTranslateProvider(): iterable {
         yield 'translate document' => [
             'farah://slothsoft@test-dictionary/translations/test',
             'en',

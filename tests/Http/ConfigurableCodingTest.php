@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\Http;
 
 use GuzzleHttp\Psr7\Utils;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\StreamInterface;
 use Slothsoft\Core\IO\Psr7\ZlibFilteredStreamFactory;
@@ -12,6 +13,10 @@ use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
 
 /** @see ConfigurableCoding */
 final class ConfigurableCodingTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(ConfigurableCoding::class), 'Failed to load class ' . ConfigurableCoding::class . '.');
+    }
     
     /** @return iterable<string, array{string, bool}> */
     public static function missingFilters(): iterable {
@@ -21,7 +26,7 @@ final class ConfigurableCodingTest extends TestCase {
         yield 'decoding cleared' => ['decoding', true];
     }
     
-    /** @dataProvider missingFilters */
+    #[DataProvider('missingFilters')]
     public function testMissingFilterThrowsWithoutReadingInput(string $direction, bool $clear): void {
         $coding = new ConfigurableCoding('custom');
         $set = 'set' . ucfirst($direction) . 'Filter';

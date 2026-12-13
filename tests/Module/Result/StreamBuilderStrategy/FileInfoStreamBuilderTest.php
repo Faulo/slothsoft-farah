@@ -22,6 +22,10 @@ use SplFileInfo;
  */
 class FileInfoStreamBuilderTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FileInfoStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileInfoStreamBuilder'!");
+    }
+    
     public function testMissingOptionalFileKeepsEmptyMetadata(): void {
         $builder = new FileInfoStreamBuilder(new SplFileInfo(temp_file(__METHOD__)));
         $context = $this->createMock(ResultInterface::class);
@@ -53,10 +57,6 @@ class FileInfoStreamBuilderTest extends TestCase {
                 unlink($path);
             }
         }
-    }
-    
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileInfoStreamBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileInfoStreamBuilder'!");
     }
     
     private FileInfo $file;

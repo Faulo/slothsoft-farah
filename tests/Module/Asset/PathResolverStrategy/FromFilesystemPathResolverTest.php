@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset\PathResolverStrategy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\XML\LeanElement;
@@ -31,10 +32,9 @@ class FromFilesystemPathResolverTest extends TestCase {
     }
     
     /**
-     *
-     * @dataProvider loadChildrenProvider
      * @param list<string> $expected
      */
+    #[DataProvider('loadChildrenProvider')]
     public function test_loadChildren(?string $mimeType, array $expected): void {
         $root = LeanElement::createOneFromArray(Manifest::TAG_RESOURCE_DIRECTORY, [
             Manifest::ATTR_TYPE => $mimeType,
@@ -86,10 +86,9 @@ class FromFilesystemPathResolverTest extends TestCase {
     }
     
     /**
-     *
-     * @dataProvider pathProvider
      * @param class-string<\Throwable>|null $exception
      */
+    #[DataProvider('pathProvider')]
     public function test_resolvePath(string $url, ?string $exception = null): void {
         if ($exception) {
             $this->expectException($exception);

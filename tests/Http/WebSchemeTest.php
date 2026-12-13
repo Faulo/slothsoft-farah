@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Http;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -13,10 +14,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class WebSchemeTest extends TestCase {
     
-    /**
-     *
-     * @dataProvider supportedSchemeProvider
-     */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(WebScheme::class), 'Failed to load class ' . WebScheme::class . '.');
+    }
+    
+    #[DataProvider('supportedSchemeProvider')]
     public function testNormalize(string $input, string $expected): void {
         $this->assertSame($expected, WebScheme::normalize($input));
     }
@@ -24,7 +26,7 @@ final class WebSchemeTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function supportedSchemeProvider(): iterable {
+    public static function supportedSchemeProvider(): iterable {
         yield 'HTTP' => [
             'HTTP',
             WebScheme::HTTP

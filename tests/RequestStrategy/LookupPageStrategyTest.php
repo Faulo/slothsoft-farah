@@ -7,6 +7,8 @@ use DOMDocument;
 use DOMException;
 use Exception;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\ArrayHasKey;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
@@ -31,15 +33,15 @@ use Slothsoft\FarahTesting\TestUtils;
  */
 final class LookupPageStrategyTest extends TestCase {
     
-    /** @runInSeparateProcess */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(LookupPageStrategy::class), "Failed to load class 'Slothsoft\Farah\RequestStrategy\LookupPageStrategy'!");
+    }
+    
+    #[RunInSeparateProcess]
     public function testDirectLookupInitializesDefaultDomain(): void {
         Kernel::clearCurrentSitemap();
         $root = (new LookupPageStrategy())->lookupPageNode('/');
         $this->assertSame('localhost', $root->getAttribute('name'));
-    }
-    
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(LookupPageStrategy::class), "Failed to load class 'Slothsoft\Farah\RequestStrategy\LookupPageStrategy'!");
     }
     
     private const SITEMAP = 'test-files/domain.xml';
@@ -47,10 +49,9 @@ final class LookupPageStrategyTest extends TestCase {
     private const ITERATIONS = 1_000;
     
     /**
-     *
-     * @dataProvider urlProvider
      * @throws Exception
      */
+    #[DataProvider('urlProvider')]
     public function test_createUrl(string $path, string $reference): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $document = DOMHelper::loadDocument(self::SITEMAP);
@@ -84,7 +85,7 @@ final class LookupPageStrategyTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function urlProvider(): iterable {
+    public static function urlProvider(): iterable {
         yield 'domain' => [
             '/',
             'farah://slothsoft@schema.slothsoft.net/pages/index'
@@ -156,10 +157,9 @@ final class LookupPageStrategyTest extends TestCase {
     }
     
     /**
-     *
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[RunInSeparateProcess]
     public function test_process_appliesHTMLOnlyToPageLookup(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module'), 'test-files/test-module');
@@ -185,10 +185,10 @@ XML
     }
     
     /**
-     * @dataProvider physicalHtmlPageProvider
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[DataProvider('physicalHtmlPageProvider')]
+    #[RunInSeparateProcess]
     public function test_process_honorsStreamForPhysicalHtmlPage(string $assetName, string $stream, string $expectedMimeType): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module'), 'test-files/test-module');
@@ -220,7 +220,7 @@ XML
     /**
      * @return iterable<array{0: string, 1: string, 2: string}>
      */
-    public function physicalHtmlPageProvider(): iterable {
+    public static function physicalHtmlPageProvider(): iterable {
         yield '.html + #html' => [
             'page-html',
             Executable::RESULT_IS_HTML,
@@ -244,9 +244,9 @@ XML
     }
     
     /**
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[RunInSeparateProcess]
     public function test_process_preservesExplicitStreamForPhysicalHtmlPage(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module'), 'test-files/test-module');
@@ -266,11 +266,10 @@ XML
     }
     
     /**
-     *
-     * @dataProvider webSchemeProvider
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[DataProvider('webSchemeProvider')]
+    #[RunInSeparateProcess]
     public function test_process_acceptsWebScheme(string $scheme): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         Module::registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module'), 'test-files/test-module');
@@ -290,7 +289,7 @@ XML
     /**
      * @return iterable<array{0: string}>
      */
-    public function webSchemeProvider(): iterable {
+    public static function webSchemeProvider(): iterable {
         yield 'HTTP' => [
             'http'
         ];
@@ -300,10 +299,9 @@ XML
     }
     
     /**
-     *
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[RunInSeparateProcess]
     public function test_process_rejectsUnsupportedScheme(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $document = new DOMDocument();
@@ -319,10 +317,9 @@ XML
     }
     
     /**
-     *
-     * @dataProvider redirectProvider
      * @throws Exception
      */
+    #[DataProvider('redirectProvider')]
     public function test_createUrl_redirects(string $path, string $redirect): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
         $document = DOMHelper::loadDocument(self::SITEMAP);
@@ -347,7 +344,7 @@ XML
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function redirectProvider(): iterable {
+    public static function redirectProvider(): iterable {
         yield 'redirect-root' => [
             '/sitemap/redirect-root',
             '/'
@@ -389,10 +386,8 @@ XML
         return new LookupPageStrategy(new Domain($document));
     }
     
-    /**
-     * @dataProvider parentPathProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('parentPathProvider')]
+    #[RunInSeparateProcess]
     public function testParentNavigationRedirectsToTheCanonicalUri(string $path, string $target): void {
         try {
             $this->createTraversalStrategy()->createUrl(new ServerRequest('GET', 'http://localhost' . $path));
@@ -406,7 +401,7 @@ XML
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function parentPathProvider(): iterable {
+    public static function parentPathProvider(): iterable {
         yield 'parent of root' => ['/..', '/'];
         yield 'repeated parents above root' => ['/../../', '/'];
         yield 'child back to root' => ['/child/..', '/'];

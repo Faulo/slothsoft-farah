@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
@@ -14,7 +16,7 @@ class StreamTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function someFarahAssets(): iterable {
+    public static function someFarahAssets(): iterable {
         yield 'farah://slothsoft@farah/' => [
             'farah://slothsoft@farah/',
             'dynamic'
@@ -29,11 +31,8 @@ class StreamTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider someFarahAssets
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('someFarahAssets')]
     public function test_FarahAssetStream_getContents(string $ref, string $type): void {
         $url = FarahUrl::createFromReference($ref);
         
@@ -48,11 +47,8 @@ class StreamTest extends TestCase {
         return $contents;
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider someFarahAssets
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('someFarahAssets')]
     public function test_FarahAssetStream_getSize(string $ref, string $type): void {
         $url = FarahUrl::createFromReference($ref);
         
@@ -66,11 +62,8 @@ class StreamTest extends TestCase {
         return strlen($this->getExpectedContent($ref, $type));
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider someFarahAssets
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('someFarahAssets')]
     public function test_FarahAssetStream_isSeekable(string $ref, string $type): void {
         $url = FarahUrl::createFromReference($ref);
         

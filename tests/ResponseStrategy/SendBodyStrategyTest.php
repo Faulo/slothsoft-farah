@@ -4,6 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\ResponseStrategy;
 
 use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\IO\Writable\Adapter\StreamWriterFromChunkWriter;
@@ -18,15 +21,12 @@ use Slothsoft\Farah\Http\MessageFactory;
  */
 final class SendBodyStrategyTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(SendBodyStrategy::class), "Failed to load class 'Slothsoft\Farah\ResponseStrategy\SendBodyStrategy'!");
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testBufferedOutputIsNotFlushed(): void {
         $response = MessageFactory::createServerResponse(200, [], MessageFactory::createStreamFromContents('body'));
         ob_start();
@@ -42,9 +42,9 @@ final class SendBodyStrategyTest extends TestCase {
     }
     
     /**
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[RunInSeparateProcess]
     public function testAlternateDestinationDoesNotChangeOutputBuffers(): void {
         $file = temp_file(__CLASS__);
         $response = MessageFactory::createServerResponse(200, ['X-Accel-Buffering' => 'no'], MessageFactory::createStreamFromContents('body'));
@@ -62,10 +62,10 @@ final class SendBodyStrategyTest extends TestCase {
     }
     
     /**
-     * @dataProvider bufferabilityProvider
-     * @runInSeparateProcess
      * @param array<string, string> $headers
      */
+    #[DataProvider('bufferabilityProvider')]
+    #[RunInSeparateProcess]
     public function testDestinationSeesStreamingChunksBeforeProducerFinishes(array $headers, bool $flush): void {
         $this->assertTrue(stream_wrapper_register('farah-test-output', BufferedOutputStream::class));
         ob_start();
@@ -93,7 +93,7 @@ final class SendBodyStrategyTest extends TestCase {
     /**
      * @return iterable<array{array<string, string>, bool}>
      */
-    public function bufferabilityProvider(): iterable {
+    public static function bufferabilityProvider(): iterable {
         yield 'explicit streaming header flushes each chunk' => [['x-accel-buffering' => 'NO'], true];
         yield 'explicit buffering waits for stream closure' => [['X-Accel-Buffering' => 'yes'], false];
         yield 'SSE and unknown size wait for stream closure by default' => [['Content-Type' => 'text/event-stream'], false];

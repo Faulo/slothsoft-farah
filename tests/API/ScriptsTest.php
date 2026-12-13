@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\FarahTesting\TestUtils;
@@ -17,7 +19,7 @@ class ScriptsTest extends TestCase {
     /**
      * @return array<array{0: string}>
      */
-    public function someFarahAssets(): array {
+    public static function someFarahAssets(): array {
         return [
             'farah://slothsoft@farah/' => [
                 'farah://slothsoft@farah/'
@@ -28,11 +30,8 @@ class ScriptsTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider someFarahAssets
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('someFarahAssets')]
     public function testFarahAsset(string $url): void {
         $process = new Process([
             PHP_BINARY,

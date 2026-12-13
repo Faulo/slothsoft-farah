@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Result\StreamBuilderStrategy;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\IsTrue;
 use PHPUnit\Framework\TestCase;
@@ -101,10 +102,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($actual, new IsIdentical($expected));
     }
     
-    /**
-     *
-     * @dataProvider namespaceExamples
-     */
+    #[DataProvider('namespaceExamples')]
     public function test_buildStreamFileName(string $content, string $extension, string $mimeType): void {
         $name = 'test';
         
@@ -119,7 +117,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string}>
      */
-    public function namespaceExamples(): iterable {
+    public static function namespaceExamples(): iterable {
         yield 'xml' => [
             '<xml>test content</xml>',
             'xml',
@@ -167,10 +165,7 @@ class DOMWriterStreamBuilderTest extends TestCase {
         $this->assertThat($sut->buildStreamFileStatistics($context), new IsIdentical([]));
     }
     
-    /**
-     *
-     * @dataProvider namespaceExamples
-     */
+    #[DataProvider('namespaceExamples')]
     public function test_buildStreamMimeType(string $content, string $extension, string $mimeType): void {
         $name = 'test';
         

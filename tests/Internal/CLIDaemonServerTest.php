@@ -12,6 +12,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class CLIDaemonServerTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(CLIDaemonServer::class), 'Failed to load class ' . CLIDaemonServer::class . '.');
+    }
+    
     public function testServer(): void {
         $server = new CLIDaemonServer(0);
         foreach ($server->onMessage([

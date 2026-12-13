@@ -7,6 +7,10 @@ use PHPUnit\Framework\TestCase;
 
 final class EnumSanitizerTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(EnumSanitizer::class), 'Failed to load class ' . EnumSanitizer::class . '.');
+    }
+    
     public function testNumericBackingStringsSelectACaseAndIntegersUseTheDefault(): void {
         $sanitizer = new EnumSanitizer(EEnumSanitizerValue::Fallback);
         

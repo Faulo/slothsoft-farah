@@ -6,6 +6,9 @@ namespace Slothsoft\Farah\Internal;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Core\DOMHelper;
@@ -25,10 +28,11 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  */
 final class SitemapBuilderTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(SitemapBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\SitemapBuilder'!");
+    }
+    
+    #[Test]
     private function createAsset(DOMWriterInterface $writer): AssetInterface {
         $result = $this->createMock(ResultInterface::class);
         $result->method('lookupDOMWriter')->willReturn($writer);
@@ -46,10 +50,8 @@ final class SitemapBuilderTest extends TestCase {
         yield 'writer exception' => [true];
     }
     
-    /**
-     * @dataProvider loadFailures
-     * @runInSeparateProcess
-     */
+    #[DataProvider('loadFailures')]
+    #[RunInSeparateProcess]
     public function testFailedLoadCanBeRetried(bool $throw): void {
         $document = new DOMDocument();
         $document->loadXML('<domain xmlns="' . DOMHelper::NS_FARAH_SITES . '" name="example.test"><page name="hello"/></domain>');
@@ -79,7 +81,7 @@ final class SitemapBuilderTest extends TestCase {
         $this->assertSame('http://example.test/hello/', (new DOMXPath($document))->evaluate('string(//*[@name="hello"]/@url)'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testMissingConfigurationBuildsDefaultSitemap(): void {
         Kernel::clearCurrentSitemap();
         $document = (new SitemapBuilder())->toDocument();
@@ -89,7 +91,4 @@ final class SitemapBuilderTest extends TestCase {
         $this->assertSame('/', $root->getAttribute('uri'));
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(SitemapBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\SitemapBuilder'!");
-    }
 }

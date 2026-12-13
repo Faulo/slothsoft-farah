@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\LinkDecorator;
 use DOMDocument;
 use DOMElement;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\Exception\MalformedDocumentException;
@@ -19,10 +20,10 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  */
 final class DecoratorFactoryTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(DecoratorFactory::class), "Failed to load class 'Slothsoft\Farah\LinkDecorator\DecoratorFactory'!");
+    }
+    
     /** @return iterable<string, array{string, string|null}> */
     public static function namespaces(): iterable {
         yield 'Farah' => [DOMHelper::NS_FARAH_MODULE, null];
@@ -32,7 +33,7 @@ final class DecoratorFactoryTest extends TestCase {
         yield 'SVG root fallback' => [DOMHelper::NS_SVG, null];
     }
     
-    /** @dataProvider namespaces */
+    #[DataProvider('namespaces')]
     public function testLinksUseExpectedContainer(string $namespace, ?string $container): void {
         $document = new DOMDocument();
         $root = $document->createElementNS($namespace, 'root');
@@ -54,7 +55,7 @@ final class DecoratorFactoryTest extends TestCase {
         $this->assertSame($namespace === DOMHelper::NS_FARAH_MODULE ? 'farah://test@test/script' : '/test@test/script', $script->getAttribute($attribute));
     }
     
-    /** @dataProvider namespaces */
+    #[DataProvider('namespaces')]
     public function testDecoratorsRejectRootlessDocument(string $namespace, ?string $container): void {
         $decorator = DecoratorFactory::createForNamespace($namespace);
         $this->expectException(MalformedDocumentException::class);
@@ -71,7 +72,4 @@ final class DecoratorFactoryTest extends TestCase {
         DecoratorFactory::createForElement(new DOMElement('html', '', DOMHelper::NS_HTML));
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(DecoratorFactory::class), "Failed to load class 'Slothsoft\Farah\LinkDecorator\DecoratorFactory'!");
-    }
 }

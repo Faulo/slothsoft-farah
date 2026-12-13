@@ -3,16 +3,20 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use stdClass;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class NullableFarahUrlSanitizerTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(NullableFarahUrlSanitizer::class), 'Failed to load class ' . NullableFarahUrlSanitizer::class . '.');
+    }
     
     public function testResolvesReferencesAgainstAnExplicitBase(): void {
         $base = FarahUrl::createFromReference('farah://test@caller/exports');

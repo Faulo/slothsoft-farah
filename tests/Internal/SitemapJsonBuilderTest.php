@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Internal;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 
@@ -15,10 +16,10 @@ use Slothsoft\Core\IO\Writable\DOMWriterInterface;
  */
 final class SitemapJsonBuilderTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(SitemapJsonBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\SitemapJsonBuilder'!");
+    }
+    
     /** @return iterable<string, array{string|null, list<string>}> */
     public static function sitemapDocuments(): iterable {
         yield 'empty document' => [null, []];
@@ -26,9 +27,9 @@ final class SitemapJsonBuilderTest extends TestCase {
     }
     
     /**
-     * @dataProvider sitemapDocuments
      * @param list<string> $expected
      */
+    #[DataProvider('sitemapDocuments')]
     public function testSerializesSitemapUris(?string $xml, array $expected): void {
         $document = new DOMDocument();
         if ($xml !== null) {
@@ -40,7 +41,4 @@ final class SitemapJsonBuilderTest extends TestCase {
         $this->assertSame($expected, json_decode($builder->toString(), true));
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(SitemapJsonBuilder::class), "Failed to load class 'Slothsoft\Farah\Internal\SitemapJsonBuilder'!");
-    }
 }

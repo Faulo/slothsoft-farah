@@ -1,9 +1,11 @@
 <?php
 declare(strict_types = 1);
 
-namespace Slothsoft\Farah\ResponseStrategy;
+namespace Slothsoft\Farah\API\ResponseStrategy;
 
 use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfo;
 use Symfony\Component\Process\Process;
@@ -11,10 +13,10 @@ use Symfony\Component\Process\Process;
 final class StreamingHttpTest extends TestCase {
     
     /**
-     * @dataProvider bufferProvider
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[DataProvider('bufferProvider')]
+    #[RunInSeparateProcess]
     public function testClientReceivesChunksBeforeProducerFinishes(string $query, bool $uppercase): void {
         $gate = temp_dir(__CLASS__);
         [$server, $port] = $this->startServer($gate);
@@ -24,7 +26,7 @@ final class StreamingHttpTest extends TestCase {
                 'http' => ['timeout' => 3]
             ]));
             $this->assertIsResource($client);
-            $responseHeaders = array_map('strtolower', $http_response_header);
+            $responseHeaders = array_map('strtolower', stream_get_meta_data($client)['wrapper_data']);
             $this->assertContains('x-content-type-options: nosniff', $responseHeaders);
             $this->assertContains('x-accel-buffering: no', $responseHeaders);
             stream_set_timeout($client, 3);
@@ -46,7 +48,7 @@ final class StreamingHttpTest extends TestCase {
             clearstatcache();
             $this->assertFileExists($gate . '/completed');
             $this->assertBufferStackPreserved($gate);
-            $this->assertStringContainsString('text/plain', implode('\n', $http_response_header));
+            $this->assertStringContainsString('text/plain', implode('\n', $responseHeaders));
         } finally {
             touch($gate . '/next');
             touch($gate . '/finish');
@@ -61,7 +63,7 @@ final class StreamingHttpTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: bool}>
      */
-    public function bufferProvider(): iterable {
+    public static function bufferProvider(): iterable {
         yield 'PHP output_buffering=4096' => ['', false];
         yield 'non-removable flushable buffer' => ['?nonremovable=1', false];
         yield 'custom flushable handler remains active' => ['?custom=1', true];
@@ -69,30 +71,37 @@ final class StreamingHttpTest extends TestCase {
     }
     
     /**
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[RunInSeparateProcess]
     public function testOrdinaryResponseKeepsOutputHandlers(): void {
         $gate = temp_dir(__CLASS__);
         [$server, $port] = $this->startServer($gate);
+        $client = null;
         try {
-            $body = file_get_contents("http://127.0.0.1:$port/test@streaming/events?buffered=1", false, stream_context_create([
+            $client = fopen("http://127.0.0.1:$port/test@streaming/events?buffered=1", 'rb', false, stream_context_create([
                 'http' => ['timeout' => 3]
             ]));
+            $this->assertIsResource($client);
+            $responseHeaders = array_map('strtolower', stream_get_meta_data($client)['wrapper_data']);
+            $body = stream_get_contents($client);
             $this->assertSame("PREFIX:EVENT:START\nDATA:\n\nEVENT:NEXT\nDATA:SECOND\n\n", $body);
-            $this->assertContains('x-accel-buffering: yes', array_map('strtolower', $http_response_header));
+            $this->assertContains('x-accel-buffering: yes', $responseHeaders);
             $this->assertFileExists($gate . '/completed');
             $this->assertBufferStackPreserved($gate);
         } finally {
+            if (is_resource($client)) {
+                fclose($client);
+            }
             $server->stop(1);
         }
     }
     
     /**
-     * @runInSeparateProcess
-     * @dataProvider unsupportedBufferProvider
      * @throws Exception
      */
+    #[RunInSeparateProcess]
+    #[DataProvider('unsupportedBufferProvider')]
     public function testUnsupportedBufferTerminatesAndPreservesContent(string $query): void {
         $gate = temp_dir(__CLASS__);
         [$server, $port] = $this->startServer($gate);
@@ -111,7 +120,7 @@ final class StreamingHttpTest extends TestCase {
     /**
      * @return iterable<array{0: string}>
      */
-    public function unsupportedBufferProvider(): iterable {
+    public static function unsupportedBufferProvider(): iterable {
         yield 'non-flushable handler' => ['?blocked=1'];
         yield 'outer buffer retains flushed inner output' => ['?nested=1'];
     }
@@ -135,7 +144,7 @@ final class StreamingHttpTest extends TestCase {
         $this->assertNotFalse($separator);
         $port = (int) substr($address, $separator + 1);
         fclose($socket);
-        $root = dirname(__DIR__, 2);
+        $root = dirname(__DIR__, 3);
         $server = new Process([
             PHP_BINARY, '-d', 'output_buffering=4096', '-d', 'zlib.output_compression=0',
             '-S', "127.0.0.1:$port", $root . '/test-files/http-streaming/router.php'

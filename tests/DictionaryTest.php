@@ -5,6 +5,8 @@ namespace Slothsoft\Farah;
 
 use DOMDocument;
 use DOMElement;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
@@ -16,7 +18,11 @@ use Slothsoft\Farah\Module\Module;
  */
 class DictionaryTest extends TestCase {
     
-    /** @runInSeparateProcess */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(Dictionary::class), "Failed to load class 'Slothsoft\Farah\Dictionary'!");
+    }
+    
+    #[RunInSeparateProcess]
     public function testEmptyDocumentRemainsEmpty(): void {
         $dictionary = Dictionary::getInstance();
         $dictionary->setLang('en');
@@ -25,14 +31,14 @@ class DictionaryTest extends TestCase {
         $this->assertNull($document->documentElement);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testNoLanguageHasEmptyXsltValue(): void {
         Dictionary::setSupportedLanguages();
         $this->assertNull(Dictionary::getInstance()->getLang());
         $this->assertSame('', Dictionary::xsltCurrentLanguage());
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testNoLanguagePreservesTextWithoutLoadingDictionaries(): void {
         Dictionary::setSupportedLanguages();
         $dictionary = Dictionary::getInstance();
@@ -43,7 +49,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame($original, $dictionary->lookupFragment($original)->textContent);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testNoLanguagePreservesOriginalFragmentInTargetDocument(): void {
         Dictionary::setSupportedLanguages();
         $source = new DOMDocument();
@@ -63,10 +69,8 @@ class DictionaryTest extends TestCase {
         yield 'explicit language without selection' => [false, 'en'];
     }
     
-    /**
-     * @runInSeparateProcess
-     * @dataProvider languageSelection
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('languageSelection')]
     public function testRegisteredDictionaryLookupWithLanguage(bool $selected, string $override): void {
         Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-dictionary', __DIR__ . '/../test-files/test-dictionary');
         Dictionary::setSupportedLanguages(...($selected ? ['en'] : []));
@@ -76,7 +80,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame($selected ? 'en' : null, $dictionary->getLang());
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testLegacyLookupsHonorExplicitLanguageWithoutSelection(): void {
         Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-module', __DIR__ . '/../test-files/test-module');
         Dictionary::setSupportedLanguages();
@@ -86,14 +90,7 @@ class DictionaryTest extends TestCase {
         $this->assertNull($dictionary->getLang());
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(Dictionary::class), "Failed to load class 'Slothsoft\Farah\Dictionary'!");
-    }
-    
-    /**
-     *
-     * @dataProvider sanitationProvider
-     */
+    #[DataProvider('sanitationProvider')]
     public function test_xsltSanitizeKey(string $input, string $expected): void {
         $actual = Dictionary::xsltSanitizeKey($input);
         
@@ -101,7 +98,7 @@ class DictionaryTest extends TestCase {
         $this->assertSame($actual, Dictionary::xsltSanitizeKey($actual));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testSanitizeKeyDiscardsMalformedUtf8WithoutSubstitution(): void {
         $substitute = mb_substitute_character();
         try {
@@ -119,7 +116,7 @@ class DictionaryTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function sanitationProvider(): iterable {
+    public static function sanitationProvider(): iterable {
         yield 'empty string' => [
             '',
             ''

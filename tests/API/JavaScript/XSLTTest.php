@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\JavaScript;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\StringStartsWith;
 use Slothsoft\Core\DOMHelper;
@@ -43,10 +44,7 @@ EOT, $arguments);
         $this->assertThat($actual, new StringStartsWith('function'));
     }
     
-    /**
-     *
-     * @dataProvider provideTransformations
-     */
+    #[DataProvider('provideTransformations')]
     public function test_transformToFragment_matchesChildCount(string $data, string $template): void {
         $arguments = [
             $data,
@@ -72,10 +70,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider provideTransformations
-     */
+    #[DataProvider('provideTransformations')]
     public function test_transformToFragment_matchesXML(string $data, string $template): void {
         $arguments = [
             $data,
@@ -103,10 +98,7 @@ EOT, $arguments);
         $this->assertThat($actual, new DOMNodeEqualTo($expected));
     }
     
-    /**
-     *
-     * @dataProvider provideTransformations
-     */
+    #[DataProvider('provideTransformations')]
     public function test_transformToFragmentAsync_matchesXML(string $data, string $template): void {
         $arguments = [
             $data,
@@ -137,7 +129,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function provideTransformations(): iterable {
+    public static function provideTransformations(): iterable {
         yield 'html' => [
             'farah://slothsoft@farah/schema',
             'farah://slothsoft@farah/xsl/html?includes=embed'

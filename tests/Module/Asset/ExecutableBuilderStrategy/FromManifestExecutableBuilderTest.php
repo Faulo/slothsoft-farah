@@ -5,6 +5,8 @@ namespace Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy;
 
 use DOMDocument;
 use DOMNodeList;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\IsTrue;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -23,11 +25,8 @@ final class FromManifestExecutableBuilderTest extends TestCase {
         $this->assertTrue(class_exists(FromManifestExecutableBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromManifestExecutableBuilder'!");
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider provideURLsAndQuery
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('provideURLsAndQuery')]
     public function testManifestIsValidXml(string $url): void {
         FileSystem::removeDir(ServerEnvironment::getCacheDirectory(), true);
         
@@ -38,11 +37,8 @@ final class FromManifestExecutableBuilderTest extends TestCase {
         $this->assertThat($doc->loadXML($xml), new IsTrue());
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider provideURLsAndQuery
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('provideURLsAndQuery')]
     public function testManifestContainsDocument(string $url, string $query): void {
         FileSystem::removeDir(ServerEnvironment::getCacheDirectory(), true);
         

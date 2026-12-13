@@ -1,14 +1,18 @@
 <?php
 declare(strict_types = 1);
 
-namespace Slothsoft\Farah\RequestStrategy;
+namespace Slothsoft\Farah\API\RequestStrategy;
 
 use DOMDocument;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Module;
+use Slothsoft\Farah\RequestStrategy\DownloadArchiveBuilder;
+use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\Farah\Sites\Domain;
 
 /** Executable examples of using download exceptions to escape page rendering. */
@@ -18,14 +22,14 @@ final class HttpDownloadResponseTest extends TestCase {
      * @param array<string, string> $parameters
      */
     private function request(array $parameters, string $method = 'GET'): ResponseInterface {
-        Module::registerWithXmlManifestAndDefaultAssets('test@http-downloads', dirname(__DIR__, 2) . '/test-files/http-downloads');
+        Module::registerWithXmlManifestAndDefaultAssets('test@http-downloads', dirname(__DIR__, 3) . '/test-files/http-downloads');
         $document = new DOMDocument();
         $document->loadXML('<domain xmlns="http://schema.slothsoft.net/farah/sitemap" name="localhost" vendor="test" module="http-downloads" ref="/page" uri="/" version="1.1" />');
         $request = (new ServerRequest($method, 'http://localhost/'))->withQueryParams($parameters);
         return (new LookupPageStrategy(new Domain($document), Executable::resultIsHtml()))->process($request);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testOrdinaryArchiveRequestRendersTheEnclosingPage(): void {
         $response = $this->request([]);
         $this->assertSame(200, $response->getStatusCode());
@@ -37,10 +41,8 @@ final class HttpDownloadResponseTest extends TestCase {
         $this->assertStringContainsString('archive.bin', $body);
     }
     
-    /**
-     * @dataProvider downloadProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('downloadProvider')]
+    #[RunInSeparateProcess]
     public function testSelectedFileBypassesTheEnclosingPage(string $stage, string $action, string $method): void {
         $response = $this->request(['stage' => $stage, 'action' => $action], $method);
         $this->assertSame(200, $response->getStatusCode());
@@ -59,7 +61,7 @@ final class HttpDownloadResponseTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string}>
      */
-    public function downloadProvider(): iterable {
+    public static function downloadProvider(): iterable {
         foreach (['asset', 'asset-from-result', 'result', 'direct'] as $stage) {
             foreach (['download', 'show'] as $action) {
                 foreach (['GET', 'HEAD'] as $method) {

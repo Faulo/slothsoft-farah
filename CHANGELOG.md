@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Mirror source types in unit-test paths, restore existence-test stubs, and keep integration suites under `tests/API`.
+- Move expressible parameter types into native signatures, make nullable asset parameters explicit, document source interfaces, and configure PHPUnit tests with attributes and static data providers.
 - Run the development test suite on PHPUnit 10.5.
 - Require `slothsoft/core` 1.17.1 or newer. Declared nested array fields receive sanitizer defaults, including when input is missing, empty, or invalid.
 - For Farah 2.0, filters bind typed sanitizer results to `AssetArgumentsInterface` DTOs and executable builders receive the DTO as a required third argument.
@@ -25,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Read HTTP response headers from stream metadata in integration tests to avoid PHP 8.5's deprecated response-header variable.
 - Give explicit asset arguments priority over manifest-supplied parameters, including explicit empty values.
 
 ## [1.31.0] - 2026-12-06

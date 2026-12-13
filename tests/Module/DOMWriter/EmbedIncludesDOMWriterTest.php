@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\DOMWriter;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -17,6 +19,10 @@ use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
  */
 class EmbedIncludesDOMWriterTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(EmbedIncludesDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\FileInfoDOMWriter'!");
+    }
+    
     private FarahUrl $base;
     
     public function setUp(): void {
@@ -24,22 +30,15 @@ class EmbedIncludesDOMWriterTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets($this->base->getAssetAuthority(), __DIR__ . '/../../../test-files/test-module');
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testEmptyDocumentRemainsEmpty(): void {
         $document = new DOMDocument();
         EmbedIncludesDOMWriter::embedIncludes($document, $this->base);
         $this->assertNull($document->documentElement);
     }
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(EmbedIncludesDOMWriter::class), "Failed to load class 'Slothsoft\Farah\Module\DOMWriter\FileInfoDOMWriter'!");
-    }
-    
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider exampleProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('exampleProvider')]
     public function test_toDocument(string $inputXML, string $expectedXML): void {
         $delegate = function () use ($inputXML): DOMDocument {
             $document = new DOMDocument();
@@ -58,11 +57,8 @@ class EmbedIncludesDOMWriterTest extends TestCase {
         $this->assertThat($sut->toDocument(), new DOMNodeEqualTo($document));
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider exampleProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('exampleProvider')]
     public function test_toElement(string $inputXML, string $expectedXML): void {
         $delegate = function () use ($inputXML): DOMDocument {
             $document = new DOMDocument();
@@ -84,7 +80,7 @@ class EmbedIncludesDOMWriterTest extends TestCase {
     /**
      * @return iterable<string, array{string, string}>
      */
-    public function exampleProvider(): iterable {
+    public static function exampleProvider(): iterable {
         yield 'skip includes without href' => [
             <<<EOT
 <root>

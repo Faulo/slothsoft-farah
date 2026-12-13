@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\XSL;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -18,11 +20,8 @@ final class IncludeTest extends TestCase {
         Module::registerWithXmlManifestAndDefaultAssets($this->base->getAssetAuthority(), __DIR__ . '/../../../test-files/test-module');
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     * @dataProvider exampleProvider
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('exampleProvider')]
     public function test_linkingResult(string $path, string $expectedFile): void {
         $url = FarahUrl::createFromReference($path, $this->base);
         
@@ -36,7 +35,7 @@ final class IncludeTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function exampleProvider(): iterable {
+    public static function exampleProvider(): iterable {
         yield 'no include' => [
             '/xsl/import',
             __DIR__ . '/../../../test-files/test-module/xsl/import.xsl'

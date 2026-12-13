@@ -1,10 +1,12 @@
 <?php
 declare(strict_types = 1);
 
-namespace Slothsoft\Farah\Module;
+namespace Slothsoft\Farah\API\Module;
 
 use DOMDocument;
 use GuzzleHttp\Psr7\Uri;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfo;
@@ -12,18 +14,17 @@ use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Module\DOMWriter\AssetManifestDOMWriter;
+use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FarahTesting\Constraints\DOMDocumentIsValidAccordingToSchema;
 
 final class QueryKeyReferencesTest extends TestCase {
     
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testNestedQueryKeysValidateAndRoundTripThroughHttp(): void {
         ServerEnvironment::setCacheDirectory(temp_dir(__CLASS__));
-        $directory = dirname(__DIR__, 2) . '/test-files/query-keys';
+        $directory = dirname(__DIR__, 3) . '/test-files/query-keys';
         Module::registerWithXmlManifestAndDefaultAssets('test@query-keys', $directory);
         
         $schema = new DOMDocumentIsValidAccordingToSchema('farah://slothsoft@farah/schema/module/1.1');

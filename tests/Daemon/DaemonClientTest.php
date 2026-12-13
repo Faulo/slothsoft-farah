@@ -4,6 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Daemon;
 
 use JsonException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Socket;
@@ -16,16 +19,19 @@ use Socket;
  */
 final class DaemonClientTest extends TestCase {
     
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(DaemonClient::class), "Failed to load class 'Slothsoft\Farah\Daemon\DaemonClient'!");
+    }
+    
     /** @return iterable<string, array{string, string, mixed}> */
     public static function requests(): iterable {
         yield 'echo until EOF' => ['', 'hello', 'hello'];
         yield 'large request' => ['length', str_repeat('x', 3 * 1024 * 1024), 3 * 1024 * 1024];
     }
     
-    /**
-     * @runInSeparateProcess
-     * @dataProvider requests
-     */
+    #[RunInSeparateProcess]
+    #[DataProvider('requests')]
     public function testReadsResponseUntilPeerCloses(string $mode, string $request, mixed $expected): void {
         $process = proc_open([PHP_BINARY, __DIR__ . '/response-server.php', $mode], [
             0 => ['pipe', 'r'],
@@ -49,14 +55,14 @@ final class DaemonClientTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testInvalidJSONFailsBeforeConnecting(): void {
         $client = new DaemonClient(0);
         $this->expectException(JsonException::class);
         iterator_to_array($client->call("\xff"));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testRefusedConnectionThrows(): void {
         $reserved = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
         $this->assertInstanceOf(Socket::class, $reserved);
@@ -71,11 +77,4 @@ final class DaemonClientTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(DaemonClient::class), "Failed to load class 'Slothsoft\Farah\Daemon\DaemonClient'!");
-    }
 }

@@ -5,6 +5,8 @@ namespace Slothsoft\Farah\Internal;
 
 use DOMDocument;
 use DOMElement;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -65,11 +67,8 @@ final class PhpinfoBuilderTest extends TestCase {
         ) ?? throw new \RuntimeException(preg_last_error_msg());
     }
     
-    /**
-     *
-     * @dataProvider countProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('countProvider')]
+    #[RunInSeparateProcess]
     public function test_read(int $count): void {
         for ($i = 0; $i < $count; $i++) {
             $actual = FileInfo::readContents(self::REFERENCE);
@@ -83,7 +82,7 @@ final class PhpinfoBuilderTest extends TestCase {
     /**
      * @return iterable<array{0: int}>
      */
-    public function countProvider(): iterable {
+    public static function countProvider(): iterable {
         yield 'once' => [
             1
         ];
@@ -95,9 +94,7 @@ final class PhpinfoBuilderTest extends TestCase {
         ];
     }
     
-    /**
-     * @dataProvider responseProvider
-     */
+    #[DataProvider('responseProvider')]
     public function test_phpinfo_response(string $path, string $mimeType, string $fileName, bool $isHTML): void {
         $server = new FarahServer();
         $server->setModule(
@@ -139,7 +136,7 @@ final class PhpinfoBuilderTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string, 2: string, 3: bool}>
      */
-    public function responseProvider(): iterable {
+    public static function responseProvider(): iterable {
         yield 'asset XML' => [
             '/slothsoft@farah/phpinfo%23xml',
             'application/xhtml+xml',
@@ -170,14 +167,22 @@ final class PhpinfoBuilderTest extends TestCase {
      * @return array{string, array<string, string>}
      */
     private function request(string $url): array {
-        // Keep the native call here to capture $http_response_header in this scope.
-        $source = file_get_contents($url);
+        $stream = fopen($url, 'rb');
+        if ($stream === false) {
+            throw new RuntimeException("Failed to open $url.");
+        }
+        try {
+            $responseHeaders = stream_get_meta_data($stream)['wrapper_data'];
+            $source = stream_get_contents($stream);
+        } finally {
+            fclose($stream);
+        }
         if (! is_string($source)) {
             throw new RuntimeException("Failed to retrieve $url.");
         }
         
         $headers = [];
-        foreach ($http_response_header as $header) {
+        foreach ($responseHeaders as $header) {
             if (($separator = strpos($header, ':')) !== false) {
                 $headers[strtolower(substr($header, 0, $separator))] = trim(substr($header, $separator + 1));
             }

@@ -8,6 +8,10 @@ use Slothsoft\Farah\Module\Asset\ESearchMode;
 
 final class EnumListSanitizerTest extends TestCase {
     
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(EnumListSanitizer::class), 'Failed to load class ' . EnumListSanitizer::class . '.');
+    }
+    
     public function testResolvesCasesInInputOrder(): void {
         $sanitizer = new EnumListSanitizer(ESearchMode::class);
         $expected = [ESearchMode::Printings, ESearchMode::Names, ESearchMode::Printings];

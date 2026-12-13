@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\JavaScript;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
@@ -19,10 +20,7 @@ final class DOMTest extends FarahServerTestCase {
         $this->client->request('GET', '/slothsoft@farah/example-page');
     }
     
-    /**
-     *
-     * @dataProvider provideDocuments
-     */
+    #[DataProvider('provideDocuments')]
     public function test_loadDocument(string $uri, string $expected): void {
         $arguments = [
             $uri
@@ -43,10 +41,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider provideDocuments
-     */
+    #[DataProvider('provideDocuments')]
     public function test_loadDocumentAsync(string $uri, string $expected): void {
         $arguments = [
             $uri
@@ -70,7 +65,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function provideDocuments(): iterable {
+    public static function provideDocuments(): iterable {
         yield 'phpinfo' => [
             '/slothsoft@farah/phpinfo',
             'PHP Version ' . PHP_VERSION
@@ -87,10 +82,7 @@ EOT, $arguments);
         ];
     }
     
-    /**
-     *
-     * @dataProvider provideTextContent
-     */
+    #[DataProvider('provideTextContent')]
     public function test_loadXML(string $content): void {
         $arguments = [
             $content
@@ -111,10 +103,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual($content));
     }
     
-    /**
-     *
-     * @dataProvider provideTextContent
-     */
+    #[DataProvider('provideTextContent')]
     public function test_saveXML(string $content): void {
         $arguments = [
             $content
@@ -139,7 +128,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: string}>
      */
-    public function provideTextContent(): iterable {
+    public static function provideTextContent(): iterable {
         yield [
             'hello world'
         ];
@@ -148,10 +137,7 @@ EOT, $arguments);
         ];
     }
     
-    /**
-     *
-     * @dataProvider provideXPathLiterals
-     */
+    #[DataProvider('provideXPathLiterals')]
     public function test_evaluate_literal(string $query, int|string|bool $expected): void {
         $arguments = [
             $query
@@ -173,7 +159,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{string, int|string|bool}>
      */
-    public function provideXPathLiterals(): iterable {
+    public static function provideXPathLiterals(): iterable {
         yield 'xmlns' => [
             'count(//html:head)',
             1
@@ -200,10 +186,7 @@ EOT, $arguments);
         ];
     }
     
-    /**
-     *
-     * @dataProvider provideXPathNodes
-     */
+    #[DataProvider('provideXPathNodes')]
     public function test_evaluate_nodes(string $query): void {
         $arguments = [
             $query
@@ -239,7 +222,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: string}>
      */
-    public function provideXPathNodes(): iterable {
+    public static function provideXPathNodes(): iterable {
         yield 'xmlns' => [
             '//html:head'
         ];

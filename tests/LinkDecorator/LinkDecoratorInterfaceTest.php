@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\LinkDecorator;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,10 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class LinkDecoratorInterfaceTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testInterfaceExists(): void {
         $this->assertTrue(interface_exists(LinkDecoratorInterface::class), "Failed to load interface 'Slothsoft\Farah\LinkDecorator\LinkDecoratorInterface'!");
     }

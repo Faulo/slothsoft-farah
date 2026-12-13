@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\API\JavaScript;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\IsNull;
 use PHPUnit\Framework\Constraint\IsTrue;
@@ -40,10 +41,7 @@ EOT, $arguments);
         $this->assertThat($actual, new IsEqual(1000 * time(), 1000 * 60));
     }
     
-    /**
-     *
-     * @dataProvider provideTestBlobs
-     */
+    #[DataProvider('provideTestBlobs')]
     public function test_lookupBlobAsync_missing(string $url): void {
         $arguments = [
             $url
@@ -68,10 +66,7 @@ EOT, $arguments);
         $this->assertThat($actual, new LogicalNot(new IsNull()));
     }
     
-    /**
-     *
-     * @dataProvider provideTestBlobs
-     */
+    #[DataProvider('provideTestBlobs')]
     public function test_lookupBlobAsync_twice(string $url): void {
         $arguments = [
             $url
@@ -100,17 +95,16 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: string}>
      */
-    public function provideTestBlobs(): iterable {
+    public static function provideTestBlobs(): iterable {
         yield 'url' => [
             '/slothsoft@farah/'
         ];
     }
     
     /**
-     *
-     * @dataProvider provideTestObjects
      * @param array<string, mixed> $obj
      */
+    #[DataProvider('provideTestObjects')]
     public function test_insertBlob(array $obj): void {
         $arguments = [
             $obj
@@ -138,7 +132,7 @@ EOT, $arguments);
     /**
      * @return iterable<array{0: array<string, mixed>}>
      */
-    public function provideTestObjects(): iterable {
+    public static function provideTestObjects(): iterable {
         yield 'object' => [
             [
                 'url' => '/',

@@ -6,6 +6,8 @@ namespace Slothsoft\Farah\Tracking;
 use ArrayIterator;
 use mysqli;
 use mysqli_result;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
@@ -13,6 +15,10 @@ use Slothsoft\Core\DBMS\Client;
 use Slothsoft\Core\DBMS\Manager;
 
 final class QueryTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(Query::class), 'Failed to load class ' . Query::class . '.');
+    }
     
     /** @var list<mysqli_result|false> */
     private array $queryResults = [];
@@ -34,10 +40,8 @@ final class QueryTest extends TestCase {
         }
     }
     
-    /**
-     * @dataProvider readOperations
-     * @runInSeparateProcess
-     */
+    #[DataProvider('readOperations')]
+    #[RunInSeparateProcess]
     public function testFailedReadThrows(string $operation): void {
         $this->configureConnection([false]);
         $this->expectException(RuntimeException::class);
@@ -46,10 +50,8 @@ final class QueryTest extends TestCase {
         $this->read($operation);
     }
     
-    /**
-     * @dataProvider readOperations
-     * @runInSeparateProcess
-     */
+    #[DataProvider('readOperations')]
+    #[RunInSeparateProcess]
     public function testEmptyResultIsSuccessful(string $operation): void {
         $this->configureConnection([$this->mockQueryResult($operation === 'count' ? [['count' => 0]] : [])]);
         $expected = match ($operation) {
@@ -66,10 +68,8 @@ final class QueryTest extends TestCase {
         yield 'backup' => ['backup'];
     }
     
-    /**
-     * @dataProvider batchOperations
-     * @runInSeparateProcess
-     */
+    #[DataProvider('batchOperations')]
+    #[RunInSeparateProcess]
     public function testFailedBatchReadDoesNotWriteOrAdvance(string $operation): void {
         // The ID lookup succeeds, but fetching those records fails. No update or delete may follow.
         $this->configureConnection([$this->mockQueryResult([['id' => 42]]), false]);
@@ -78,7 +78,7 @@ final class QueryTest extends TestCase {
         $this->read($operation);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testMissingConnectionConfigurationThrows(): void {
         Client::clearDefaultAuthority();
         putenv(Client::ENV_CONNECTION_PASSWORD . '=');

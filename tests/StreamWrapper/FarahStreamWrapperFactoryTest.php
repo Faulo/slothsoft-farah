@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\StreamWrapper;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\LogicalNot;
 use PHPUnit\Framework\TestCase;
@@ -22,10 +24,8 @@ class FarahStreamWrapperFactoryTest extends TestCase {
         $this->assertTrue(class_exists(FarahStreamWrapperFactory::class), "Failed to load class 'Slothsoft\Farah\StreamWrapper\FarahStreamWrapperFactory'!");
     }
     
-    /**
-     * @dataProvider downloadProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('downloadProvider')]
+    #[RunInSeparateProcess]
     public function testStatUrlReturnsTheSelectedDownloadFileStatistics(string $stage, string $action): void {
         Module::registerWithXmlManifestAndDefaultAssets('test@http-downloads', dirname(__DIR__, 2) . '/test-files/http-downloads');
         $url = 'farah://test@http-downloads/archive?stage=' . $stage . '&action=' . $action;
@@ -45,7 +45,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     /**
      * @return iterable<string, array{string, string}>
      */
-    public function downloadProvider(): iterable {
+    public static function downloadProvider(): iterable {
         foreach (['asset', 'asset-from-result', 'result', 'direct'] as $stage) {
             foreach (['download', 'show'] as $action) {
                 yield "$stage / $action" => [$stage, $action];
@@ -53,10 +53,8 @@ class FarahStreamWrapperFactoryTest extends TestCase {
         }
     }
     
-    /**
-     * @dataProvider statusProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('statusProvider')]
+    #[RunInSeparateProcess]
     public function testStatUrlMapsHttpStatusesToExistenceWithoutMetadata(int $status): void {
         Module::registerWithXmlManifestAndDefaultAssets('test@http-stat', dirname(__DIR__, 2) . '/test-files/http-stat');
         $url = 'farah://test@http-stat/status?status=' . $status;
@@ -79,7 +77,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     /**
      * @return iterable<string, array{int}>
      */
-    public function statusProvider(): iterable {
+    public static function statusProvider(): iterable {
         yield 'no content' => [204];
         yield 'redirect' => [302];
         yield 'not modified' => [304];
@@ -90,10 +88,9 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     }
     
     /**
-     *
-     * @dataProvider fileExceptionProvider
      * @param class-string<\Throwable>|null $exception
      */
+    #[DataProvider('fileExceptionProvider')]
     public function test_file_exists(string $uri, ?string $exception = null): void {
         if ($exception) {
             $this->assertFileDoesNotExist($uri);
@@ -103,10 +100,9 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     }
     
     /**
-     *
-     * @dataProvider fileExceptionProvider
      * @param class-string<\Throwable>|null $exception
      */
+    #[DataProvider('fileExceptionProvider')]
     public function test_file_get_contents(string $uri, ?string $exception = null): void {
         if ($exception) {
             $this->expectException($exception);
@@ -125,7 +121,7 @@ class FarahStreamWrapperFactoryTest extends TestCase {
     /**
      * @return iterable<string, array{0: string, 1?: class-string<\Throwable>}>
      */
-    public function fileExceptionProvider(): iterable {
+    public static function fileExceptionProvider(): iterable {
         yield 'farah://slothsoft@farah/ does exist' => [
             'farah://slothsoft@farah/'
         ];

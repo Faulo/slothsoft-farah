@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Asset\PathResolverStrategy;
 
 use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Slothsoft\Core\XML\LeanElement;
@@ -17,6 +19,11 @@ use SplFileInfo;
  * @see FromSubManifestPathResolver
  */
 final class FromSubManifestPathResolverTest extends TestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FromSubManifestPathResolver::class), 'Failed to load class ' . FromSubManifestPathResolver::class . '.');
+    }
+    
     private const DIRECTORY = 'nested';
     
     private string $manifestPath;
@@ -66,10 +73,8 @@ final class FromSubManifestPathResolverTest extends TestCase {
         $this->context->method('getManifestElement')->willReturn($element);
     }
     
-    /**
-     * @test
-     * @dataProvider provideChangedTimestamps
-     */
+    #[Test]
+    #[DataProvider('provideChangedTimestamps')]
     public function invalidatesCacheWhenSourceTimestampChanges(int $firstOffset, int $secondOffset): void {
         $timestamp = time() - 3600;
         $this->writeManifest('first', $timestamp + $firstOffset);
@@ -113,7 +118,7 @@ final class FromSubManifestPathResolverTest extends TestCase {
         yield 'unexpected object' => ['O:8:"stdClass":0:{}'];
     }
     
-    /** @dataProvider provideInvalidCacheContents */
+    #[DataProvider('provideInvalidCacheContents')]
     public function testRebuildsInvalidCache(string $contents): void {
         $timestamp = time() - 3600;
         $this->writeManifest('recovered', $timestamp);

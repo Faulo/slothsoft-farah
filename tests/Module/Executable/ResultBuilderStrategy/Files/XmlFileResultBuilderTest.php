@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Executable\Executable;
@@ -19,14 +20,11 @@ use SplFileInfo;
  */
 final class XmlFileResultBuilderTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(XmlFileResultBuilder::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\XmlFileResultBuilder'!");
     }
-
+    
     public function test_buildResultStrategies_serializesXhtmlAsHtml(): void {
         $sut = $this->createXhtmlBuilder('farah://slothsoft@test-module/page-xhtml');
         $context = $this->createMock(ExecutableInterface::class);
@@ -34,7 +32,7 @@ final class XmlFileResultBuilderTest extends TestCase {
         $type = Executable::resultIsHtml();
         $streamBuilder = $sut->buildResultStrategies($context, $type)->streamBuilder;
         $body = $streamBuilder->buildStringWriter($result)->toString();
-
+        
         $this->assertTrue($sut->isDifferentFromDefault($type));
         $this->assertInstanceOf(HTML5DOMWriterStreamBuilder::class, $streamBuilder);
         $this->assertSame('text/html', $streamBuilder->buildStreamMimeType($result));
@@ -43,30 +41,30 @@ final class XmlFileResultBuilderTest extends TestCase {
         $this->assertStringContainsString('<br>', $body);
         $this->assertStringContainsString('<script type="module"></script>', $body);
     }
-
+    
     public function test_buildResultStrategies_serializesEmbeddedXhtmlAsHtml(): void {
         $sut = $this->createXhtmlBuilder('farah://slothsoft@test-module/page-xhtml?includes=embed');
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
         $streamBuilder = $sut->buildResultStrategies($context, Executable::resultIsHtml())->streamBuilder;
         $body = $streamBuilder->buildStringWriter($result)->toString();
-
+        
         $this->assertInstanceOf(HTML5DOMWriterStreamBuilder::class, $streamBuilder);
         $this->assertSame('text/html', $streamBuilder->buildStreamMimeType($result));
         $this->assertStringStartsWith('<!DOCTYPE html>', $body);
         $this->assertStringNotContainsString('<?xml', $body);
     }
-
+    
     public function test_isDifferentFromDefault_doesNotApplyHtmlToGenericXml(): void {
         $sut = new XmlFileResultBuilder(
             FarahUrl::createFromReference('farah://slothsoft@test-module/data'),
             new SplFileInfo(__DIR__ . '/../../../../../test-files/test-module/data.xml'),
             'application/xml'
         );
-
+        
         $this->assertFalse($sut->isDifferentFromDefault(Executable::resultIsHtml()));
     }
-
+    
     private function createXhtmlBuilder(string $url): XmlFileResultBuilder {
         return new XmlFileResultBuilder(
             FarahUrl::createFromReference($url),

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Result\StreamBuilderStrategy;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
@@ -11,7 +12,11 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
 
 final class HTML5DOMWriterStreamBuilderTest extends TestCase {
     
-    /** @runInSeparateProcess */
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(HTML5DOMWriterStreamBuilder::class), 'Failed to load class ' . HTML5DOMWriterStreamBuilder::class . '.');
+    }
+    
+    #[RunInSeparateProcess]
     public function testTemporaryStreamOpenFailureThrows(): void {
         $builder = $this->createSuT();
         $context = $this->createMock(ResultInterface::class);

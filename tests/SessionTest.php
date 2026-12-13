@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -13,7 +15,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class SessionTest extends TestCase {
     
-    /** @runInSeparateProcess */
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(Session::class), "Failed to load class 'Slothsoft\Farah\Session'!");
+    }
+    
+    #[RunInSeparateProcess]
     public function testNullCookieValuePreservesDefaultLookup(): void {
         $this->assertFalse(headers_sent());
         $session = new Session();
@@ -25,7 +32,7 @@ final class SessionTest extends TestCase {
         $this->assertSame('fallback', $session->getCookie('farah-test-cookie', 'fallback'));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testGenerateKeyWithoutRequestMetadata(): void {
         unset($_SERVER['REQUEST_TIME_FLOAT'], $_SERVER['REMOTE_ADDR']);
         $session = (new \ReflectionClass(Session::class))->newInstanceWithoutConstructor();
@@ -34,11 +41,4 @@ final class SessionTest extends TestCase {
         $this->assertMatchesRegularExpression('/^[a-f0-9]{40}$/', $method->invoke($session));
     }
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(Session::class), "Failed to load class 'Slothsoft\Farah\Session'!");
-    }
 }

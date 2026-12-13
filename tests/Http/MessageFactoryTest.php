@@ -3,11 +3,17 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Http;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use RuntimeException;
 use Slothsoft\Core\IO\HTTPFile;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
 
 class MessageFactoryTest extends AbstractTestCase {
+    
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(MessageFactory::class), 'Failed to load class ' . MessageFactory::class . '.');
+    }
     
     /** @return iterable<string, array{string}> */
     public static function responseContents(): iterable {
@@ -16,7 +22,7 @@ class MessageFactoryTest extends AbstractTestCase {
         yield 'larger than temporary memory buffer' => [str_repeat('0123456789', 300000)];
     }
     
-    /** @dataProvider responseContents */
+    #[DataProvider('responseContents')]
     public function testContentsRoundTrip(string $contents): void {
         $stream = MessageFactory::createStreamFromContents($contents);
         try {
@@ -33,7 +39,7 @@ class MessageFactoryTest extends AbstractTestCase {
         MessageFactory::createStreamFromFile($file);
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testTemporaryStreamOpenFailureThrows(): void {
         stream_wrapper_unregister('php');
         try {

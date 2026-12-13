@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\API\Performance;
 
 use DOMDocument;
 use DOMNodeList;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -80,7 +81,7 @@ final class DOMNodeListBenchmark extends TestCase {
     /**
      * @return iterable<array{0: string, 1?: string|null}>
      */
-    public function searchProvider(): iterable {
+    public static function searchProvider(): iterable {
         yield 'all elements' => [
             '*'
         ];
@@ -96,10 +97,7 @@ final class DOMNodeListBenchmark extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider searchProvider
-     */
+    #[DataProvider('searchProvider')]
     public function test_getElementsByTagName(string $tag, ?string $ns = null): void {
         $methods = [];
         $methods['stub'] = self::stub_DOMNodeList(...);
@@ -133,10 +131,7 @@ final class DOMNodeListBenchmark extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider searchProvider
-     */
+    #[DataProvider('searchProvider')]
     public function test_evaluate(string $tag, ?string $ns = null): void {
         $methods = [];
         $methods['stub'] = self::stub_DOMNodeList(...);
@@ -178,10 +173,7 @@ final class DOMNodeListBenchmark extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider searchProvider
-     */
+    #[DataProvider('searchProvider')]
     public function test_query(string $tag, ?string $ns = null): void {
         $methods = [];
         $methods['stub'] = self::stub_DOMNodeList(...);
@@ -223,10 +215,7 @@ final class DOMNodeListBenchmark extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider isLiveProvider
-     */
+    #[DataProvider('isLiveProvider')]
     public function test_DOMNodeList_isLive(string $mode, bool $remove, int $expected): void {
         $document = new DOMDocument();
         $node = $document->createElement('root');
@@ -249,7 +238,7 @@ final class DOMNodeListBenchmark extends TestCase {
     /**
      * @return iterable<array{0: string, 1: bool, 2: int}>
      */
-    public function isLiveProvider(): iterable {
+    public static function isLiveProvider(): iterable {
         yield 'getElementsByTagName, as-is' => [
             'getElementsByTagName',
             false,

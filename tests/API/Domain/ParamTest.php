@@ -7,6 +7,8 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -46,10 +48,7 @@ final class ParamTest extends TestCase {
         return (string) $lookup->process($request)->getBody();
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_currentRequestPreservesHttpsScheme(): void {
         $document = new DOMDocument();
         $document->loadXML(self::requestPage('/request', 'https'));
@@ -58,11 +57,8 @@ final class ParamTest extends TestCase {
         $this->assertSame('https://localhost/request', $document->documentElement->getAttribute('href'));
     }
     
-    /**
-     *
-     * @dataProvider webSchemeProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('webSchemeProvider')]
+    #[RunInSeparateProcess]
     public function test_lookupPageUsesRequestSchemeForGeneratedUrls(string $scheme): void {
         $lookup = new LookupPageStrategy();
         $request = new ServerRequest('GET', "$scheme://localhost/");
@@ -83,7 +79,7 @@ final class ParamTest extends TestCase {
     /**
      * @return iterable<array{0: string}>
      */
-    public function webSchemeProvider(): iterable {
+    public static function webSchemeProvider(): iterable {
         yield 'HTTP' => [
             'http'
         ];
@@ -92,11 +88,8 @@ final class ParamTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider webSchemeProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('webSchemeProvider')]
+    #[RunInSeparateProcess]
     public function test_sitemapUsesRequestSchemeForFullyQualifiedUrls(string $scheme): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@farah/sitemap-generator');
         Kernel::setCurrentRequest(new ServerRequest('GET', "$scheme://localhost/sitemap/"));
@@ -112,10 +105,7 @@ final class ParamTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function test_currentSitemapTracksResolvedPageAcrossExecutableVariants(): void {
         $lookup = new LookupPageStrategy();
         
@@ -138,11 +128,8 @@ final class ParamTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider pageProvider
-     * @runInSeparateProcess
-     */
+    #[DataProvider('pageProvider')]
+    #[RunInSeparateProcess]
     public function test_lookupTestPage(string $path, string $content): void {
         $dom = new DOMHelper();
         $expected = $dom->parse($content);
@@ -160,7 +147,7 @@ final class ParamTest extends TestCase {
     /**
      * @return iterable<array{0: string, 1: string}>
      */
-    public function pageProvider(): iterable {
+    public static function pageProvider(): iterable {
         yield '/' => [
             '/',
             <<<EOT

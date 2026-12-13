@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\RequestStrategy;
 
 use GuzzleHttp\Psr7\Uri;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -21,10 +22,7 @@ final class LookupAssetStrategyTest extends TestCase {
         $this->assertTrue(class_exists(LookupAssetStrategy::class), "Failed to load class 'Slothsoft\Farah\RequestStrategy\LookupAssetStrategy'!");
     }
     
-    /**
-     *
-     * @dataProvider assetUrlProvider
-     */
+    #[DataProvider('assetUrlProvider')]
     public function testLookupUrl(UriInterface $input, FarahUrl $expected): void {
         $request = MessageFactory::createCustomRequest('GET', $input);
         
@@ -34,10 +32,7 @@ final class LookupAssetStrategyTest extends TestCase {
         $this->assertEquals($expected, $actual);
     }
     
-    /**
-     *
-     * @dataProvider relativeAssetUrlProvider
-     */
+    #[DataProvider('relativeAssetUrlProvider')]
     public function testLookupRelativeUrl(string $path): void {
         $request = MessageFactory::createCustomRequest('GET', new Uri($path));
         $expected = FarahUrl::createFromReference($path, Module::getBaseUrl());
@@ -51,7 +46,7 @@ final class LookupAssetStrategyTest extends TestCase {
     /**
      * @return iterable<array{0: string}>
      */
-    public function relativeAssetUrlProvider(): iterable {
+    public static function relativeAssetUrlProvider(): iterable {
         yield 'root path' => [
             '/'
         ];
@@ -64,7 +59,7 @@ final class LookupAssetStrategyTest extends TestCase {
     /**
      * @return iterable<array{0: UriInterface, 1: FarahUrl}>
      */
-    public function assetUrlProvider(): iterable {
+    public static function assetUrlProvider(): iterable {
         yield 'path' => [
             new Uri('/slothsoft@farah/phpinfo'),
             FarahUrl::createFromReference('farah://slothsoft@farah/phpinfo')
