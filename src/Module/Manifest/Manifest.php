@@ -230,21 +230,11 @@ final class Manifest implements ManifestInterface {
         return new SplFileInfo($this->manifestDirectory . DIRECTORY_SEPARATOR . $fileName);
     }
     
-    /**
-     * @param FarahUrlPath|string|null $path
-     * @param FarahUrlArguments|string|null $args
-     * @param FarahUrlStreamIdentifier|string|null $fragment
-     */
-    public function createCacheFile(string $fileName, $path = null, $args = null, $fragment = null): SplFileInfo {
+    public function createCacheFile(string $fileName, FarahUrlPath|string|null $path = null, FarahUrlArguments|string|null $args = null, string|FarahUrlStreamIdentifier|null $fragment = null): SplFileInfo {
         return $this->ownerKernel->createCachedFile($fileName, $this->createUrl($path, $args, $fragment));
     }
     
-    /**
-     * @param FarahUrlPath|string|null $path
-     * @param FarahUrlArguments|string|null $args
-     * @param FarahUrlStreamIdentifier|string|null $fragment
-     */
-    public function createDataFile(string $fileName, $path = null, $args = null, $fragment = null): SplFileInfo {
+    public function createDataFile(string $fileName, FarahUrlPath|string|null $path = null, FarahUrlArguments|string|null $args = null, string|FarahUrlStreamIdentifier|null $fragment = null): SplFileInfo {
         return $this->ownerKernel->createDataFile($fileName, $this->createUrl($path, $args, $fragment));
     }
     
