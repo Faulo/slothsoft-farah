@@ -15,6 +15,7 @@ interface ExecutableBuilderStrategyInterface {
     
     /**
      * Build the executable strategy bundle using the asset and its sanitized arguments.
+     * Read parameter values from $typedArgs; use $args for canonical URLs and cache paths.
      */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies;
 }

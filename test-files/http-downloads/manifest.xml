@@ -5,5 +5,5 @@
         <use-template ref="/layout" />
         <use-document name="listing" ref="/archive" />
     </fragment>
-    <custom-asset name="archive" executable-builder="Slothsoft\Farah\RequestStrategy\DownloadArchiveBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AllowAllParameterFilter" />
+    <custom-asset name="archive" executable-builder="Slothsoft\Farah\RequestStrategy\DownloadArchiveBuilder" parameter-filter="Slothsoft\Farah\RequestStrategy\DownloadArchiveParameterFilter" />
 </assets>

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Demonstrate custom DTO binding in the bundled font-face generator and download example. Font references sanitize to `FarahUrl` values in readonly `FontFaceArguments`; empty references resolve to the generator URL. Download executable and result builders consume readonly `DownloadArchiveArguments` with a separate result-builder instance per executable. Retain canonical arguments for URLs, cache paths, and request serialization.
 - Make asset, executable, manifest, and result strategy bundles readonly with promoted constructor properties. Omit the instruction builder to select `NullInstructionBuilder`; explicitly passing null is no longer accepted.
 - Make fixed-configuration leaf writers, result builders, and stream adapters readonly; protect constructor-only private settings and mark pipeline cache containers and manifest element construction as internal.
 - Mirror source types in unit-test paths, restore existence-test stubs, and keep integration suites under `tests/API`.

@@ -113,6 +113,8 @@ All three constructors default to a forced attachment response. Pass `true` as t
 
 The executable examples live in `tests/RequestStrategy/DownloadArchiveBuilder.php` and `tests/API/RequestStrategy/HttpDownloadResponseTest.php`, using the local manifest, layout, and binary payload under `test-files/http-downloads/`. They cover ordinary listing rendering, attachment and inline responses, result-builder variants, direct results, and HEAD requests.
 
+`DownloadArchiveParameterFilter` binds sanitized `stage` and `action` strings to a readonly `DownloadArchiveArguments` DTO. The executable builder passes that DTO to a fresh result-builder instance for each executable, so later result building reads the same typed values without sharing request state or reparsing canonical URL arguments.
+
 ## Historical / Deprecated
 
 These components are included for historical reasons only. Do not use them for new code.
@@ -196,6 +198,8 @@ public function buildExecutableStrategies(
 ```
 
 Register builders and filters through the manifest's `executable-builder` and `parameter-filter` attributes. Implement `bindArguments(array $sanitized): AssetArgumentsInterface` on custom filters to map accepted names to a DTO. A filter may declare its concrete DTO return type, and the builder may narrow to that type with an `instanceof` assertion. `AbstractMapParameterFilter` and `AllowAllParameterFilter` provide the read-only `AssetArguments` map as a default. Its `has()` and `get()` methods support dynamic names and preserve explicitly bound null values.
+
+The bundled font-face generator demonstrates a custom DTO in `src/Internal/FontFaceArguments.php`, `FontFaceParameterFilter.php`, and `FontFaceBuilder.php`. Its filter uses `NullableFarahUrlSanitizer` with the generator URL as the base, then binds the sanitized URL to a readonly `FontFaceArguments` object. The builder asserts that DTO type and reads its `?FarahUrl $assets` property directly. URL parsing happens before cache lookup, so equivalent references share the canonical URL and executable. Missing or invalid references bind to null and produce no result; an empty reference resolves to the generator URL, following the sanitizer's reference rules.
 
 Explicit arguments passed to `Asset::lookupExecutable()` take priority over manifest-supplied parameters. Manifest values fill missing keys before sanitization; an explicitly supplied empty value still overrides the manifest value.
 

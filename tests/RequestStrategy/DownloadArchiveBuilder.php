@@ -5,6 +5,7 @@ namespace Slothsoft\Farah\RequestStrategy;
 
 use DOMDocument;
 use Exception;
+use RuntimeException;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
@@ -33,13 +34,17 @@ final class DownloadArchiveBuilder implements ExecutableBuilderStrategyInterface
     /** Allows the direct-result test to verify that the response uses this exact result. */
     public static ?ResultInterface $selectedResult = null;
     
+    public function __construct(private readonly DownloadArchiveArguments $arguments = new DownloadArchiveArguments('asset', '')) {
+    }
+    
     /** @throws Exception */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        if ($args->get('stage', 'asset') === 'asset' && $args->get('action', '') !== '') {
+        assert($typedArgs instanceof DownloadArchiveArguments);
+        if ($typedArgs->stage === 'asset' && $typedArgs->action !== '') {
             // This is the pattern used by server-archive's executable builder.
-            throw new HttpDownloadAssetException(new ExecutableStrategies($this->fileBuilder()), $args->get('action') === 'show');
+            throw new HttpDownloadAssetException(new ExecutableStrategies($this->fileBuilder()), $typedArgs->action === 'show');
         }
-        return new ExecutableStrategies($this);
+        return new ExecutableStrategies(new self($typedArgs));
     }
     
     public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
@@ -48,8 +53,7 @@ final class DownloadArchiveBuilder implements ExecutableBuilderStrategyInterface
     
     /** @throws Exception */
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        $args = $context->getUrlArguments();
-        if ($args->get('action', '') === '') {
+        if ($this->arguments->action === '') {
             $writer = new DOMWriterFromDocumentDelegate(static function (): DOMDocument {
                 $document = new DOMDocument();
                 $document->loadXML('<archive><file name="archive.bin" /></archive>');
@@ -58,8 +62,8 @@ final class DownloadArchiveBuilder implements ExecutableBuilderStrategyInterface
             return (new DOMWriterResultBuilder($writer, 'listing'))->buildResultStrategies($context, $type);
         }
         $builder = $this->fileBuilder();
-        $inline = $args->get('action') === 'show';
-        switch ($args->get('stage')) {
+        $inline = $this->arguments->action === 'show';
+        switch ($this->arguments->stage) {
             case 'asset-from-result':
                 // Regression example for Executable's replacement result-builder path.
                 throw new HttpDownloadAssetException(new ExecutableStrategies($builder), $inline);
@@ -80,7 +84,7 @@ final class DownloadArchiveBuilder implements ExecutableBuilderStrategyInterface
         $encoded = FileInfo::readContents(dirname(__DIR__, 2) . '/test-files/http-downloads/payload.base64');
         $payload = base64_decode($encoded, true);
         if ($payload === false) {
-            throw new \RuntimeException('Invalid base64 in the download fixture.');
+            throw new RuntimeException('Invalid base64 in the download fixture.');
         }
         file_put_contents($file, $payload);
         return new FileInfoResultBuilder(new SplFileInfo($file));

@@ -3,8 +3,9 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Internal;
 
-use Slothsoft\Core\IO\Sanitizer\StringSanitizer;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AbstractMapParameterFilter;
+use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\Sanitizer\NullableFarahUrlSanitizer;
 
 /**
  * Parameter filter for the bundled font-face generator asset.
@@ -19,8 +20,12 @@ final class FontFaceParameterFilter extends AbstractMapParameterFilter {
     
     protected function createValueSanitizers(): array {
         return [
-            self::PARAM_ASSETS => new StringSanitizer('')
+            self::PARAM_ASSETS => new NullableFarahUrlSanitizer(baseUrl: FarahUrl::createFromReference('farah://slothsoft@farah/font-face-generator'))
         ];
+    }
+    
+    public function bindArguments(array $sanitized): FontFaceArguments {
+        return new FontFaceArguments($sanitized[self::PARAM_ASSETS]);
     }
 }
 

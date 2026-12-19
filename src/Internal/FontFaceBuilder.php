@@ -40,14 +40,13 @@ final class FontFaceBuilder implements ExecutableBuilderStrategyInterface {
     ];
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $assetsRef = $args->get(FontFaceParameterFilter::PARAM_ASSETS);
+        assert($typedArgs instanceof FontFaceArguments);
         
-        if (! is_string($assetsRef) || $assetsRef === '') {
+        if ($typedArgs->assets === null) {
             return new ExecutableStrategies(new NullResultBuilder());
         }
         
-        $assetsUrl = FarahUrl::createFromReference($assetsRef, $context->createUrl());
-        $assetsAsset = Module::resolveToAsset($assetsUrl);
+        $assetsAsset = Module::resolveToAsset($typedArgs->assets);
         $assetUrls = [];
         /** @var AssetInterface $asset */
         foreach ($assetsAsset->getAssetChildren() as $asset) {

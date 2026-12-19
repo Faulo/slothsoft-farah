@@ -10,8 +10,13 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
+use Slothsoft\Farah\Exception\HttpDownloadExecutableException;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Module;
+use Slothsoft\Farah\Module\Result\Result;
+use Slothsoft\Farah\RequestStrategy\DownloadArchiveArguments;
 use Slothsoft\Farah\RequestStrategy\DownloadArchiveBuilder;
 use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\Farah\Sites\Domain;
@@ -51,6 +56,27 @@ final class HttpDownloadResponseTest extends TestCase {
         $this->assertStringContainsString('outer-layout', $body);
         $this->assertStringContainsString('Archive listing', $body);
         $this->assertStringContainsString('archive.bin', $body);
+    }
+    
+    /** @throws \Exception */
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testResultBuildersRetainTheirOwnTypedArguments(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@http-downloads', dirname(__DIR__, 3) . '/test-files/http-downloads');
+        $asset = Module::resolveToAsset(FarahUrl::createFromReference('farah://test@http-downloads/archive'));
+        $builder = new DownloadArchiveBuilder();
+        $args = FarahUrlArguments::createFromQuery('stage=asset&action=');
+        $download = $builder->buildExecutableStrategies($asset, $args, new DownloadArchiveArguments('result', 'show'));
+        $listing = $builder->buildExecutableStrategies($asset, $args, new DownloadArchiveArguments('asset', ''));
+        $this->assertNotSame($download->resultBuilder, $listing->resultBuilder);
+        
+        $type = Executable::resultIsDefault();
+        $context = new Executable($asset, $args, $listing);
+        $result = new Result($context, $type, $listing->resultBuilder->buildResultStrategies($context, $type));
+        $this->assertStringContainsString('archive.bin', $result->lookupStringWriter()->toString());
+        
+        $this->expectException(HttpDownloadExecutableException::class);
+        $download->resultBuilder->buildResultStrategies($context, $type);
     }
     
     #[Test]
