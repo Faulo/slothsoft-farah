@@ -111,7 +111,7 @@ final class FarahUrl implements UriInterface, Hashable {
         
         $arguments = isset($res['query'])
             ? FarahUrlArguments::createFromQuery($res['query'])
-            : $inheritedUrl?->getArguments() ?? FarahUrlArguments::createEmpty();
+            : $inheritedUrl?->getQueryArguments() ?? FarahUrlArguments::createEmpty();
         
         $fragment = FarahUrlStreamIdentifier::createFromString($res['fragment'] ?? '');
         
@@ -162,13 +162,13 @@ final class FarahUrl implements UriInterface, Hashable {
         return $this->path;
     }
     
-    /**
-     *
-     * @return FarahUrlArguments
-     * @todo rename to getQueryArguments
-     *
-     */
+    /** @deprecated Use getQueryArguments() instead. */
     public function getArguments(): FarahUrlArguments {
+        return $this->getQueryArguments();
+    }
+    
+    /** Returns the parsed query arguments, corresponding to getQuery(). */
+    public function getQueryArguments(): FarahUrlArguments {
         return $this->args;
     }
     

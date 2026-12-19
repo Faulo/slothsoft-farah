@@ -15,7 +15,7 @@ final class FromReferenceParameterSupplier implements ParameterSupplierStrategyI
     
     public function supplyParameters(AssetInterface $context): iterable {
         $url = $context->createRealUrl();
-        return $url->getArguments();
+        return $url->getQueryArguments();
     }
 }
 

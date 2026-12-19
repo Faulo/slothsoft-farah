@@ -31,6 +31,21 @@ final class FarahUrlTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
+    public function testQueryArgumentsAccessorPreservesParsedValuesAndLegacyAlias(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/asset?empty&query[name]=font&query[formats][2]=woff2#xml');
+        $arguments = $url->getQueryArguments();
+        
+        $this->assertSame([
+            'empty' => '',
+            'query' => ['formats' => [2 => 'woff2'], 'name' => 'font']
+        ], $arguments->getValueList());
+        $this->assertSame($url->getQuery(), (string) $arguments);
+        $this->assertSame($arguments, $url->getArguments());
+        $this->assertSame($arguments, $url->getQueryArguments());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
     public function testCachedAbsoluteReferenceKeepsItsOwnComponents(): void {
         $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'mode=print', 'xml');
         $context = FarahUrl::createFromComponents('other@module', '/base', 'lang=en', 'html');

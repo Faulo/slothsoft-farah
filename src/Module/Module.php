@@ -103,7 +103,7 @@ final class Module {
     }
     
     public static function resolveToExecutable(FarahUrl $url): ExecutableInterface {
-        return self::resolveToAsset($url)->lookupExecutable($url->getArguments());
+        return self::resolveToAsset($url)->lookupExecutable($url->getQueryArguments());
     }
     
     public static function resolveToResult(FarahUrl $url): ResultInterface {

@@ -46,7 +46,7 @@ final class AssetFragmentDOMWriter implements DOMWriterInterface {
         
         $targetDoc->appendChild($node);
         
-        foreach ($this->url->getArguments()->getValueList() as $key => $value) {
+        foreach ($this->url->getQueryArguments()->getValueList() as $key => $value) {
             $child = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, 'sfm:param');
             $child->setAttribute('name', (string) $key);
             if (is_string($value)) {

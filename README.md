@@ -181,6 +181,8 @@ See `assets/manifest.xml`, `assets/example-domain.xml`, and `test-files/` for ca
 
 ### Resolving Farah URL references
 
+Use `FarahUrl::getQueryArguments()` to read the parsed `FarahUrlArguments` object; `getQuery()` returns its query string. The former `getArguments()` accessor remains available as a deprecated alias.
+
 Farah normalizes `/a` and `/a/` to the same asset path, `/a`. A relative child path appends to the entire base path, so `child` resolves to `/a/child` from either form. RFC 3986 merges relative paths with the base path up to its last slash. [RFC 3986 path merging](https://www.rfc-editor.org/rfc/rfc3986.html#section-5.2.3)
 
 An empty or fragment-only reference keeps the base path and query arguments. A query-only reference keeps the base path and replaces the query, so `?` clears it. A reference with a scheme, authority, or non-empty path uses its own query. The stream identifier always comes from the reference.

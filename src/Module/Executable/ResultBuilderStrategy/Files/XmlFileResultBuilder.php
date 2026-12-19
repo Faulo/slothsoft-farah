@@ -44,11 +44,11 @@ final class XmlFileResultBuilder extends AbstractFileResultBuilder {
     
     public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
         return ($this->mimeType === self::MIME_XHTML and $type === Executable::resultIsHtml())
-            or $this->url->getArguments()->get(Manifest::PARAM_INCLUDES) === Manifest::PARAM_INCLUDES_EMBED;
+            or $this->url->getQueryArguments()->get(Manifest::PARAM_INCLUDES) === Manifest::PARAM_INCLUDES_EMBED;
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        $embedIncludes = $this->url->getArguments()->get(Manifest::PARAM_INCLUDES) === Manifest::PARAM_INCLUDES_EMBED;
+        $embedIncludes = $this->url->getQueryArguments()->get(Manifest::PARAM_INCLUDES) === Manifest::PARAM_INCLUDES_EMBED;
         $writer = $embedIncludes ? new EmbedIncludesDOMWriter($this, $this->url) : $this;
         
         if ($this->mimeType === self::MIME_XHTML and $type === Executable::resultIsHtml()) {

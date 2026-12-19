@@ -185,9 +185,9 @@ final class AssetArgumentsTest extends TestCase {
         $relative = 'reference?source=custom-sets';
         $absolute = 'reference?source=farah%3A%2F%2Ftest%40caller%2Fcustom-sets';
         $requested = $this->url($absolute);
-        $this->assertSame('farah://test@caller/custom-sets', $requested->getArguments()->get('source'));
+        $this->assertSame('farah://test@caller/custom-sets', $requested->getQueryArguments()->get('source'));
         $executable = $this->lookup($absolute);
-        $this->assertSame($requested->getArguments(), $executable->getUrlArguments());
+        $this->assertSame($requested->getQueryArguments(), $executable->getUrlArguments());
         $this->assertSame($executable, $this->lookup($relative));
         $this->assertSame('{"source":"farah:\/\/test@caller\/custom-sets"}', $this->render($absolute));
     }

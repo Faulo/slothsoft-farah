@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `FarahUrl::getQueryArguments()` for parsed query arguments, matching `withQueryArguments()`.
 - Add enum, enum list, and Farah URL sanitizers for asset filters. Filters can also use Core's nested array fields.
 
 ### Changed
@@ -32,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Read HTTP response headers from stream metadata in integration tests to avoid PHP 8.5's deprecated response-header variable.
 - Give explicit asset arguments priority over manifest-supplied parameters, including explicit empty values.
+
+### Deprecated
+
+- Deprecate `FarahUrl::getArguments()` in favor of `getQueryArguments()`. The old accessor forwards to the new method and returns the same argument object.
 
 ## [1.31.0] - 2026-12-06
 
