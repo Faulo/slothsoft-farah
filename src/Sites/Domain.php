@@ -23,12 +23,13 @@ use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
  * @since 2018-02-21
  */
 final class Domain {
+    public const NS_RUNTIME = 'http://schema.slothsoft.net/farah/runtime-sitemap';
     
     public const CURRENT_SITEMAP = 'farah://slothsoft@farah/current-sitemap';
     
     public static function createWithDefaultSitemap(string $scheme = WebScheme::HTTP): Domain {
         // Keep validating the parameter for backward compatibility. The current
-        // request scheme is baked into the singleton sitemap when it is loaded.
+        // request scheme is resolved by the current-sitemap parameter filter.
         WebScheme::normalize($scheme);
         $url = FarahUrl::createFromReference(self::CURRENT_SITEMAP);
         return new self(Module::resolveToDOMWriter($url)->toDocument());
@@ -63,6 +64,7 @@ final class Domain {
     public function __construct(DOMDocument $document) {
         $this->document = $document;
         $this->xpath = DOMHelper::loadXPath($this->document, DOMHelper::XPATH_SLOTHSOFT | DOMHelper::XPATH_PHP);
+        $this->xpath->registerNamespace('sfr', self::NS_RUNTIME);
     }
     
     public function getDocument(): DOMDocument {

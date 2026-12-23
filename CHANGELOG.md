@@ -9,11 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add sitemap configuration schema 2.0 and runtime sitemap schema 1.0 (`sfr`). Configuration v2 opts into the runtime namespace; older configurations retain their output vocabulary and schema version.
 - Add `FarahUrl::getQueryArguments()` for parsed query arguments, matching `withQueryArguments()`.
 - Add enum, enum list, and Farah URL sanitizers for asset filters. Filters can also use Core's nested array fields.
 
 ### Changed
 
+- Restrict v2 runtime sitemap output to its schema vocabulary with fixed default-runtime and `sfm` namespace declarations. Preserve defined attributes and `xml:lang`; discard unknown elements, foreign metadata, and non-element content. Remove generic prefix handling and schema-location rewriting; legacy normalization is unchanged.
+- Isolate legacy and v2 sitemap normalization in independent `LegacySitemapNormalizer` and `RuntimeSitemapNormalizer` classes. Keep version selection in `SitemapNormalizer` and separate include expansion and regression tests to protect legacy compatibility during runtime optimization.
+- Generate v2 runtime sitemaps as escaped XML in one read-only traversal and parse the result once, avoiding intermediate DOM annotations and per-node output construction. Clone input only for include expansion; preserve legacy normalization.
+- Give current-sitemap typed `sitemap` and `scheme` arguments. Resolve Kernel defaults during sanitation and include them in canonical executable URLs; default to HTTPS when no supported request scheme is configured. Writers consume those captured inputs without reading Kernel.
+- Store Kernel's current sitemap as a `FarahUrl` instead of an asset. Keep the existing static method names, accept URL objects/strings or null, and resolve the complete configured URL, including arguments and stream, when loading its document.
+- Separate the stateless sitemap executable builder from `SitemapWriter`, which owns each executable's canonical URL and memoized document shared by XML and JSON representations.
 - Demonstrate custom DTO binding in the bundled font-face generator and download example. Font references sanitize to `FarahUrl` values in readonly `FontFaceArguments`; empty references resolve to the generator URL. Download executable and result builders consume readonly `DownloadArchiveArguments` with a separate result-builder instance per executable. Retain canonical arguments for URLs, cache paths, and request serialization.
 - Make asset, executable, manifest, and result strategy bundles readonly with promoted constructor properties. Omit the instruction builder to select `NullInstructionBuilder`; explicitly passing null is no longer accepted.
 - Make fixed-configuration leaf writers, result builders, and stream adapters readonly; protect constructor-only private settings and mark pipeline cache containers and manifest element construction as internal.
@@ -31,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Capture sitemap and scheme defaults in the bundled sitemap aliases' cache keys so aliases follow Kernel configuration changes.
+- Set DOM result document URIs to the resolved Farah URL, preserving shared source documents.
+- Expand sitemap includes without releasing their imported root prematurely on PHP 8.2, and canonicalize unused current-sitemap arguments so routing annotations share one derived document.
+- Reuse a proxy target's cached result instance, preserving its canonical stream and resolved URL across equivalent references.
+- Give current-sitemap documents their canonical Farah URI and clone configured source documents before annotating them. Keep sitemap writer state scoped to each executable.
 - Read HTTP response headers from stream metadata in integration tests to avoid PHP 8.5's deprecated response-header variable.
 - Give explicit asset arguments priority over manifest-supplied parameters, including explicit empty values.
 

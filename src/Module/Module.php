@@ -45,7 +45,7 @@ final class Module {
     private static FarahUrlAuthority $defaultModule;
     
     public static function getBaseUrl(): FarahUrl {
-        $authority = Kernel::hasCurrentSitemap() ? Kernel::getCurrentSitemap()->createUrl()->getAssetAuthority() : self::getDefaultModule();
+        $authority = Kernel::hasCurrentSitemap() ? Kernel::getCurrentSitemap()->getAssetAuthority() : self::getDefaultModule();
         return FarahUrl::createFromComponents($authority);
     }
     

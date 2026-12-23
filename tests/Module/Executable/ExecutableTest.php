@@ -6,6 +6,7 @@ namespace Slothsoft\Farah\Module\Executable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\LogicalNot;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +36,60 @@ final class ExecutableTest extends TestCase {
     #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Executable::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\Executable'!");
+    }
+    
+    /** @throws \JsonException */
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    #[RunInSeparateProcess]
+    public function testProxyStreamsPreserveTargetIdentityAndLookupOrder(bool $isReversed): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $base = FarahUrl::createFromReference('farah://slothsoft@farah/');
+        $cases = [
+            ['/current-sitemap/json', '/current-sitemap#json', 'application/json'],
+            ['/current-sitemap/json#xml', '/current-sitemap', 'application/xml'],
+            ['/current-sitemap/json#json', '/current-sitemap#json', 'application/json'],
+            ['/current-sitemap#json', '/current-sitemap#json', 'application/json'],
+            ['/current-sitemap#xml', '/current-sitemap', 'application/xml'],
+            ['farah://test@proxy-streams/chain', '/current-sitemap#json', 'application/json'],
+            ['farah://test@proxy-streams/chain#xml', '/current-sitemap', 'application/xml']
+        ];
+        if ($isReversed) {
+            $cases = array_reverse($cases);
+        }
+        Module::clearAllCachedAssets();
+        for ($round = 0; $round < 2; $round++) {
+            foreach ($cases as [$reference, $realReference, $mime]) {
+                $url = FarahUrl::createFromReference($reference, $base);
+                $result = Module::resolveToResult($url);
+                $realUrl = FarahUrl::createFromReference('farah://slothsoft@farah' . $realReference);
+                $real = Module::resolveToResult($realUrl);
+                
+                $this->assertSame($mime, $result->lookupMimeType(), $reference);
+                $this->assertSame($real, $result, $reference);
+                $this->assertSame((string) $realUrl, (string) $result->createRealUrl()->withQuery(''), $reference);
+                $this->assertSame($result, Module::resolveToResult($url));
+                $this->assertSame($real->lookupStringWriter()->toString(), $result->lookupStringWriter()->toString());
+                if ($mime === 'application/json') {
+                    $this->assertIsArray(json_decode($result->lookupStringWriter()->toString(), true, 512, JSON_THROW_ON_ERROR));
+                } else {
+                    $this->assertSame($real->lookupDOMWriter()->toDocument(), $result->lookupDOMWriter()->toDocument());
+                }
+            }
+        }
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testPooledHtmlStreamKeepsItsRepresentation(): void {
+        Module::clearAllCachedAssets();
+        $reference = 'farah://slothsoft@farah/example-page#html';
+        $url = FarahUrl::createFromReference($reference);
+        $result = Module::resolveToResult($url);
+        
+        $this->assertSame('text/html', $result->lookupMimeType());
+        $this->assertSame($reference, (string) $result->createRealUrl());
     }
     
     #[Test]

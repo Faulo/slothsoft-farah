@@ -46,7 +46,7 @@
     "require-dev": {
         "phpstan/phpstan": "^2.3.2",
         "phpunit/phpunit": "^10.5.67",
-        "slothsoft/farah-testing": "^1.4@dev",
+        "slothsoft/farah-testing": "^2.0@dev",
         "symfony/polyfill-php83": "^1.30",
         "ext-mysqli": "*"
     },
@@ -73,7 +73,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.31.x-dev"
+            "dev-main": "2.0.x-dev"
         }
     },
     "homepage": "https://faulo.github.io/slothsoft-farah/",

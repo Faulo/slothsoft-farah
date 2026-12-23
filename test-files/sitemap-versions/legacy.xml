@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<domain xmlns="http://schema.slothsoft.net/farah/sitemap" xmlns:sfm="http://schema.slothsoft.net/farah/module" name="example.test" vendor="test" module="sitemap-versions" ref="/payload" version="1.1" status-active="" status-public="">
+    <page name="section" ref="/payload" status-active="" status-public="">
+        <include-pages ref="/included" />
+        <sfm:param name="lang" value="en" />
+    </page>
+    <page name="external" ext="/elsewhere" title="" />
+    <page name="redirect" redirect="/section/child/" />
+</domain>

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<domain-fragment xmlns="http://schema.slothsoft.net/farah/sitemap" version="2.0">
+    <page name="child" ref="/payload" status-active="" status-public="">
+        <file name="file.xml" ref="/payload" />
+        <include-pages ref="/nested" />
+    </page>
+    <page name="sibling" ref="/payload" />
+</domain-fragment>

@@ -15,6 +15,7 @@ use Slothsoft\Farah\Module\Asset\UseInstructionCollection;
 use Slothsoft\Farah\Module\Result\Result;
 use Slothsoft\Farah\Module\Result\ResultContainer;
 use Slothsoft\Farah\Module\Result\ResultInterface;
+use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\ProxyStreamBuilder;
 
 /**
  * Runtime executable for an asset and a normalized argument set.
@@ -97,6 +98,9 @@ final class Executable implements ExecutableInterface {
     private function createResult(FarahUrlStreamIdentifier $type): ResultInterface {
         try {
             $strategies = $this->strategies->resultBuilder->buildResultStrategies($this, $type);
+            if ($strategies->streamBuilder instanceof ProxyStreamBuilder) {
+                return $strategies->streamBuilder->getResult();
+            }
             return new Result($this, $type, $strategies);
         } catch (HttpDownloadAssetException $e) {
             $strategies = $e->getStrategies()->resultBuilder->buildResultStrategies($this, $type);
@@ -121,6 +125,10 @@ final class Executable implements ExecutableInterface {
     }
     
     public function createRealUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
+        if ($fragment === self::RESULT_IS_DEFAULT || $fragment === self::resultIsDefault()) {
+            // The default result of a proxy uses the stream selected by its reference.
+            $fragment = null;
+        }
         return $this->ownerAsset->createRealUrl($this->args, $fragment);
     }
 }

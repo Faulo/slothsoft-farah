@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE domain [<!ENTITY greeting "Hello &amp; goodbye">]>
+<domain xmlns="http://schema.slothsoft.net/farah/sitemap"
+        xmlns:sfs="http://schema.slothsoft.net/farah/sitemap"
+        xmlns:sfr="urn:metadata" xmlns:ns1="urn:occupied"
+        xmlns:sfm="urn:impostor" xmlns:p="http://schema.slothsoft.net/farah/module"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:tail="urn:tail" tail:label="tail"
+        name="example.test" title="&greeting;" version="2.0" xml:lang="de" xml:space="preserve" arbitrary="discard"
+        sfr:label="metadata" ns1:label="occupied"
+        xsi:schemaLocation="urn:metadata metadata.xsd http://schema.slothsoft.net/farah/sitemap config.xsd urn:tail tail.xsd">
+    <page name="A&amp;&quot;&lt;é&#13;&#10;&#9;" title="" ref="/asset?a=1&amp;b=&quot;quoted&quot;" sfs:label="configuration">
+        <p:param name="text" value="tab&#9;line&#10;return&#13;&amp;&quot;&lt;" scope="local" type="string" arbitrary="discard" sfr:label="discard" />
+        <sfm:param name="impostor" value="discard" />
+        <file name="file.xml" />
+    </page>
+    <page name="empty" ext="" />
+    <page name="external" ext="/special?x=1&amp;y=2" redirect="/elsewhere" />
+    <unknown><page name="discard" /></unknown>
+    <plain xmlns="" uri="/plain/">
+        <sfs:page name="inside" />
+    </plain>
+    <metadata xmlns="urn:metadata" sfr:label="foreign">
+        <sfs:page name="nested" />
+        &greeting;<![CDATA[<content> & text]]><!-- kept --><?metadata value?>
+    </metadata>
+</domain>

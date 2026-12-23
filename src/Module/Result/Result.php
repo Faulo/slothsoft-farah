@@ -9,6 +9,7 @@ use Slothsoft\Core\IO\Writable\Decorators\DOMWriterMemoryCache;
 use Slothsoft\Core\IO\Writable\Decorators\FileWriterMemoryCache;
 use Slothsoft\Core\IO\Writable\Decorators\StreamWriterMemoryCache;
 use Slothsoft\Core\IO\Writable\Decorators\StringWriterMemoryCache;
+use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\FileWriterInterface;
 use Slothsoft\Core\IO\Writable\StreamWriterInterface;
@@ -101,7 +102,16 @@ final class Result implements ResultInterface {
     
     public function lookupDOMWriter(): DOMWriterInterface {
         if ($this->domWriter === null) {
-            $this->domWriter = $this->strategies->streamBuilder->buildDOMWriter($this);
+            $writer = $this->strategies->streamBuilder->buildDOMWriter($this);
+            $url = (string) $this->createRealUrl();
+            $this->domWriter = new DOMWriterFromDocumentDelegate(static function () use ($writer, $url) {
+                $document = $writer->toDocument();
+                if ($document->documentElement !== null && $document->documentURI !== $url) {
+                    $document = clone $document;
+                    $document->documentURI = $url;
+                }
+                return $document;
+            });
             if ($this->lookupIsBufferable()) {
                 $this->domWriter = new DOMWriterMemoryCache($this->domWriter);
             }

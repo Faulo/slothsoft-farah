@@ -3,9 +3,10 @@ const list = [];
 export const NS = {};
 
 export function define(name, prefix, uri) {
-    list.push({ name, prefix, uri });
+    list.push({name, prefix, uri});
     NS[name] = uri;
 }
+
 export function byName(name) {
     for (let i = 0; i < list.length; i++) {
         if (list[i].name == name) {
@@ -14,6 +15,7 @@ export function byName(name) {
     }
     throw new Error(`Namespace name "${name}" is not known to this implementation.`);
 }
+
 export function byPrefix(prefix) {
     for (let i = 0; i < list.length; i++) {
         if (list[i].prefix == prefix) {
@@ -22,6 +24,7 @@ export function byPrefix(prefix) {
     }
     throw new Error(`Namespace prefix "${prefix}" is not known to this implementation.`);
 }
+
 export function byUri(uri) {
     for (let i = 0; i < list.length; i++) {
         if (list[i].uri == uri) {
@@ -30,9 +33,11 @@ export function byUri(uri) {
     }
     throw new Error(`Namespace URI "${uri}" is not known to this implementation.`);
 }
+
 export function resolve(prefix) {
     return byPrefix(prefix).uri;
 }
+
 export function prefix(uri) {
     return byUri(uri).prefix;
 }
@@ -55,6 +60,7 @@ define("CRON_INSTRUCTIONS", "sci", "http://schema.slothsoft.net/cron/instruction
 define("FARAH_MODULE", "sfm", "http://schema.slothsoft.net/farah/module");
 define("FARAH_DICTIONARY", "sfd", "http://schema.slothsoft.net/farah/dictionary");
 define("FARAH_SITEMAP", "sfs", "http://schema.slothsoft.net/farah/sitemap");
+define("FARAH_RUNTIME_SITEMAP", "sfr", "http://schema.slothsoft.net/farah/runtime-sitemap");
 define("SAVEGAME_EDITOR", "sse", "http://schema.slothsoft.net/savegame/editor");
 define("SCHEMA_VERSIONING", "ssv", "http://schema.slothsoft.net/schema/versioning");
 

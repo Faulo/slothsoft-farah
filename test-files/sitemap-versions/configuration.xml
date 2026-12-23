@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<domain xmlns="http://schema.slothsoft.net/farah/sitemap" xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sfd="http://schema.slothsoft.net/farah/dictionary" xsi:schemaLocation="http://schema.slothsoft.net/farah/sitemap https://schema.slothsoft.net/farah/sitemap/2.0.xsd" name="example.test" vendor="test" module="sitemap-versions" ref="/payload" version="2.0" status-active="" status-public="" sfd:languages="en-us de-de">
+    <page name="section" ref="/payload" status-active="" status-public="">
+        <include-pages ref="/included" />
+        <sfm:param name="lang" value="en" />
+    </page>
+    <page name="external" ext="/elsewhere" title="" />
+    <page name="redirect" redirect="/section/child/" />
+</domain>

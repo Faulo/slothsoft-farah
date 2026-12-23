@@ -54,6 +54,14 @@ final class SchemaLocatorTest extends TestCase {
             '<data xmlns="http://schema.slothsoft.net/farah/sitemap" version="0.1"/>',
             'farah://slothsoft@farah/schema/sitemap/0.1'
         ];
+        yield 'sitemap configuration v2' => [
+            '<domain xmlns="http://schema.slothsoft.net/farah/sitemap" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.slothsoft.net/farah/sitemap https://schema.slothsoft.net/farah/sitemap/2.0.xsd" version="2.0"/>',
+            'farah://slothsoft@farah/schema/sitemap/2.0'
+        ];
+        yield 'runtime sitemap v1' => [
+            '<domain xmlns="http://schema.slothsoft.net/farah/runtime-sitemap" version="1.0" title="example.test" uri="/" url="https://example.test/"/>',
+            'farah://slothsoft@farah/schema/runtime-sitemap/1.0'
+        ];
         
         yield 'unknown schema' => [
             '<data xmlns="http://www.w3.org/1999/xhtml" version="5.0"/>',

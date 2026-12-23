@@ -1,0 +1,80 @@
+<?php
+declare(strict_types = 1);
+
+namespace Slothsoft\Farah\API\Module;
+
+use DOMElement;
+use GuzzleHttp\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Kernel;
+use Slothsoft\Farah\Module\Module;
+use Slothsoft\Farah\Sites\Domain;
+
+/** @internal */
+final class SitemapArgumentsTest extends TestCase {
+    /** @throws \Exception */
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testCanonicalInputsControlExecutableIdentityAndDeferredNormalization(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions', false);
+        $legacy = FarahUrl::createFromReference('farah://test@sitemap-versions/legacy');
+        $configuration = $legacy->withPath('/configuration');
+        Kernel::setCurrentSitemap($legacy);
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'http://example.test/'));
+        $url = FarahUrl::createFromReference(Domain::CURRENT_SITEMAP);
+        $first = Module::resolveToExecutable($url);
+        foreach (['/sites', '/current-sitemap/json', '/sitemap-generator/sites'] as $path) {
+            Module::resolveToResult($url->withPath($path));
+        }
+        $explicit = $url->withQueryArguments(FarahUrlArguments::createFromValueList(['sitemap' => $legacy, 'scheme' => 'HTTP', 'unused' => 'value']));
+        $this->assertSame($first, Module::resolveToExecutable($explicit));
+        $this->assertSame(['scheme' => 'http', 'sitemap' => (string) $legacy], $first->createUrl()->getQueryArguments()->getValueList());
+        
+        $httpsUrl = $first->createUrl()->withQueryArguments($first->createUrl()->getQueryArguments()->withArgument('scheme', 'https'));
+        $https = Module::resolveToExecutable($httpsUrl);
+        $this->assertNotSame($first, $https);
+        $this->assertSame('https://example.test/', $https->lookupDefaultResult()->lookupDOMWriter()->toDocument()->documentElement?->getAttribute('url'));
+        $otherSourceUrl = $first->createUrl()->withQueryArguments($first->createUrl()->getQueryArguments()->withArgument('sitemap', $configuration));
+        $otherSource = Module::resolveToExecutable($otherSourceUrl);
+        $this->assertNotSame($first, $otherSource);
+        $otherDocument = $otherSource->lookupDefaultResult()->lookupDOMWriter()->toDocument();
+        $this->assertSame(Domain::NS_RUNTIME, $otherDocument->documentElement?->namespaceURI);
+        $this->assertSame('http', $otherSource->createUrl()->getQueryArguments()->get('scheme'));
+        
+        // Change globals before materializing the first document: its inputs
+        // were already captured during sanitation, not deferred to the writer.
+        Kernel::setCurrentSitemap($configuration);
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'https://example.test/'));
+        $firstDocument = $first->lookupDefaultResult()->lookupDOMWriter()->toDocument();
+        $firstRoot = $firstDocument->documentElement;
+        $this->assertInstanceOf(DOMElement::class, $firstRoot);
+        $this->assertSame('http://example.test/', $firstRoot->getAttribute('url'));
+        $this->assertSame('1.1', $firstRoot->getAttribute('version'));
+        $this->assertSame((string) $first->createUrl(), $firstDocument->documentURI);
+        $this->assertSame($first, Module::resolveToExecutable($first->createUrl()));
+        
+        $second = Module::resolveToExecutable($url);
+        $secondDocument = $second->lookupDefaultResult()->lookupDOMWriter()->toDocument();
+        $secondRoot = $secondDocument->documentElement;
+        $this->assertInstanceOf(DOMElement::class, $secondRoot);
+        $this->assertNotSame($first, $second);
+        $this->assertNotSame($firstDocument, $secondDocument);
+        $this->assertSame('https://example.test/', $secondRoot->getAttribute('url'));
+        $this->assertSame(Domain::NS_RUNTIME, $secondRoot->namespaceURI);
+        $this->assertSame((string) $second->createUrl(), $secondDocument->documentURI);
+        $this->assertSame($secondDocument, Module::resolveToDOMWriter($second->createUrl())->toDocument());
+        
+        $jsonUrl = $second->createUrl()->withFragment('json');
+        $proxyUrl = $second->createUrl()->withPath('/current-sitemap/json');
+        $this->assertSame(Module::resolveToResult($jsonUrl), Module::resolveToResult($proxyUrl));
+        foreach (['/sites', '/sitemap-generator/sites'] as $path) {
+            $this->assertSame($secondDocument, Module::resolveToDOMWriter($url->withPath($path))->toDocument());
+        }
+        $this->assertSame(Module::resolveToResult($jsonUrl), Module::resolveToResult($url->withPath('/current-sitemap/json')));
+        $this->assertContains('/section/child/nested/', json_decode(Module::resolveToResult($jsonUrl)->lookupStringWriter()->toString(), true, 512, JSON_THROW_ON_ERROR));
+    }
+}

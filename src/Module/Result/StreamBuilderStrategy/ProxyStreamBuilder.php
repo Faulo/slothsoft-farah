@@ -24,6 +24,11 @@ final readonly class ProxyStreamBuilder implements StreamBuilderStrategyInterfac
         $this->proxy = $proxy;
     }
     
+    /** Return the existing result forwarded by this transparent proxy. */
+    public function getResult(): ResultInterface {
+        return $this->proxy;
+    }
+    
     public function buildStreamMimeType(ResultInterface $context): string {
         return $this->proxy->lookupMimeType();
     }

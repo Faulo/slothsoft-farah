@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<assets xmlns="http://schema.slothsoft.net/farah/module" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.1">
+<assets xmlns="http://schema.slothsoft.net/farah/module" version="1.1">
     <resource-directory name="js" type="application/javascript" />
     <resource-directory name="js-core" type="application/javascript" />
     <resource-directory name="xsl" type="application/xslt+xml" />
@@ -8,23 +8,24 @@
         <resource-directory name="dictionary" type="application/x-xsd+xml" />
         <resource-directory name="module" type="application/x-xsd+xml" />
         <resource-directory name="sitemap" type="application/x-xsd+xml" />
+        <resource-directory name="runtime-sitemap" type="application/x-xsd+xml" />
         <resource-directory name="xml" type="application/x-xsd+xml" />
     </directory>
 
     <custom-asset name="phpinfo" executable-builder="Slothsoft\Farah\Internal\PhpinfoBuilder" />
 
     <!-- "/sites" is deprecated, use "/current-sitemap" instead -->
-    <use-document name="sites" ref="/current-sitemap" />
+    <use-document name="sites" ref="/current-sitemap" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter" />
 
-    <custom-asset name="current-sitemap" executable-builder="Slothsoft\Farah\Internal\SitemapBuilder">
-        <use-manifest name="json" ref="..#json" />
+    <custom-asset name="current-sitemap" executable-builder="Slothsoft\Farah\Internal\SitemapBuilder" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter">
+        <use-manifest name="json" ref="..#json" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter" />
     </custom-asset>
     <custom-asset name="current-request" executable-builder="Slothsoft\Farah\Internal\RequestBuilder" />
 
     <directory name="sitemap-generator" parameter-filter="Slothsoft\Farah\Internal\SitemapParameterFilter">
         <resource name="template" type="application/xslt+xml" use="template" />
         <resource name="prettify" type="application/xslt+xml" />
-        <use-document ref="/current-sitemap" name="sites" />
+        <use-document ref="/current-sitemap" name="sites" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter" />
     </directory>
 
     <custom-asset name="font-face-generator" executable-builder="Slothsoft\Farah\Internal\FontFaceBuilder" parameter-filter="Slothsoft\Farah\Internal\FontFaceParameterFilter" />

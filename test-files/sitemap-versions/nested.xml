@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<domain-fragment xmlns="http://schema.slothsoft.net/farah/sitemap" version="1.1">
+    <page name="nested" ref="/payload" />
+</domain-fragment>

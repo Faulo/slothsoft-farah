@@ -7,12 +7,10 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use ReflectionClass;
 use Slothsoft\Core\Configuration\ConfigurationField;
-use Slothsoft\Farah\Configuration\AssetConfigurationField;
 use Slothsoft\Farah\Configuration\FarahUrlConfigurationField;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Http\StatusCode;
-use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\RequestStrategy\RequestStrategyInterface;
 use Slothsoft\Farah\ResponseStrategy\ResponseStrategyInterface;
 use Slothsoft\Farah\Tracking\Manager;
@@ -34,19 +32,19 @@ final class Kernel {
         return $instance;
     }
     
-    private static function currentSitemap(): AssetConfigurationField {
+    private static function currentSitemap(): FarahUrlConfigurationField {
         static $field;
         if ($field === null) {
-            $field = new AssetConfigurationField();
+            $field = new FarahUrlConfigurationField();
         }
         return $field;
     }
     
-    public static function setCurrentSitemap(AssetInterface|FarahUrl|string|null $asset): void {
-        self::currentSitemap()->setValue($asset);
+    public static function setCurrentSitemap(FarahUrl|string|null $url): void {
+        self::currentSitemap()->setValue($url);
     }
     
-    public static function getCurrentSitemap(): AssetInterface {
+    public static function getCurrentSitemap(): FarahUrl {
         return self::currentSitemap()->getValue();
     }
     
