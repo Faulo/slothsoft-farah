@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC1] - 2026-12-23
+
 ### Added
 
 - Add sitemap configuration schema 2.0 and runtime sitemap schema 1.0 (`sfr`). Configuration v2 opts into the runtime namespace; older configurations retain their output vocabulary and schema version.
@@ -1451,7 +1453,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC1...HEAD
+[2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0-RC1
 [1.31.0]: https://github.com/Faulo/slothsoft-farah/compare/1.30.3...1.31.0
 [1.30.3]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...1.30.3
 [1.30.2]: https://github.com/Faulo/slothsoft-farah/compare/1.30.1...1.30.2
