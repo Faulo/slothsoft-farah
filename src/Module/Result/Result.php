@@ -102,16 +102,7 @@ final class Result implements ResultInterface {
     
     public function lookupDOMWriter(): DOMWriterInterface {
         if ($this->domWriter === null) {
-            $writer = $this->strategies->streamBuilder->buildDOMWriter($this);
-            $url = (string) $this->createRealUrl();
-            $this->domWriter = new DOMWriterFromDocumentDelegate(static function () use ($writer, $url) {
-                $document = $writer->toDocument();
-                if ($document->documentElement !== null && $document->documentURI !== $url) {
-                    $document = clone $document;
-                    $document->documentURI = $url;
-                }
-                return $document;
-            });
+            $this->domWriter = $this->strategies->streamBuilder->buildDOMWriter($this);
             if ($this->lookupIsBufferable()) {
                 $this->domWriter = new DOMWriterMemoryCache($this->domWriter);
             }
