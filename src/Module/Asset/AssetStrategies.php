@@ -8,6 +8,7 @@ use Slothsoft\Farah\Module\Asset\InstructionStrategy\InstructionStrategyInterfac
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategyInterface;
 use Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\ParameterSupplierStrategyInterface;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface;
 
 /**
  * Strategy bundle used when resolving and executing a Farah asset.
@@ -17,7 +18,14 @@ use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterf
  */
 final readonly class AssetStrategies {
     
-    public function __construct(public ExecutableBuilderStrategyInterface $executableBuilder, public PathResolverStrategyInterface $pathResolver, public ParameterFilterStrategyInterface $parameterFilter, public ParameterSupplierStrategyInterface $parameterSupplier, public InstructionStrategyInterface $instruction) {
+    public function __construct(
+        public ExecutableBuilderStrategyInterface $executableBuilder,
+        public PathResolverStrategyInterface $pathResolver,
+        public ParameterFilterStrategyInterface $parameterFilter,
+        public ParameterSupplierStrategyInterface $parameterSupplier,
+        public InstructionStrategyInterface $instruction,
+        public ReferenceResolverStrategyInterface $referenceResolver
+    ) {
     }
 }
 

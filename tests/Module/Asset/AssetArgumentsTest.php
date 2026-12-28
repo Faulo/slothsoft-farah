@@ -21,6 +21,7 @@ use Slothsoft\Farah\Module\Asset\InstructionStrategy\NullInstruction;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategyInterface;
 use Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\NullParameterSupplier;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\NullPathResolver;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\NullReferenceResolver;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\NullResultBuilder;
@@ -231,7 +232,9 @@ final class AssetArgumentsTest extends TestCase {
             public string $address = '123.123.123.123';
             
             public function apply(mixed $value): string {
-                return is_string($value) ? $value : $this->address;
+                return is_string($value)
+                    ? $value
+                    : $this->address;
             }
             
             public function getDefault(): string {
@@ -372,7 +375,7 @@ final class AssetArgumentsTest extends TestCase {
             $this->createStub(ManifestInterface::class),
             LeanElement::createOneFromArray('asset', []),
             FarahUrlPath::createFromString('/normalized'),
-            new AssetStrategies($builder, new NullPathResolver(), $filter, new NullParameterSupplier(), new NullInstruction())
+            new AssetStrategies($builder, new NullPathResolver(), $filter, new NullParameterSupplier(), new NullInstruction(), new NullReferenceResolver())
         );
     }
 }

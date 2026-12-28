@@ -39,6 +39,7 @@ final class RuntimeSitemapNormalizer {
         'type' => true,
         'executable-builder' => true,
         'path-resolver' => true,
+        'reference-resolver' => true,
         'parameter-filter' => true,
         'parameter-supplier' => true,
         'instruction' => true

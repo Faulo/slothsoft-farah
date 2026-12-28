@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Configure asset references with the optional `reference-resolver` manifest attribute. Stream references can expose another asset's content while keeping the local URL and cache entry.
+
 ### Changed
 
-- Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()` and expose normalization on `ExecutableInterface`. See the README for migration instructions.
+- Add `AssetInterface::resolveReference()` for one-step lookup. Custom assets must implement this method. Explicit stream overrides now apply before following a reference to a transformation template.
+- Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()`. Executables handle reference selection internally.
+- Remove `FromReferenceExecutableBuilder`, `ProxyInstructionBuilder`, `ProxyResultBuilder` and `ProxyStreamBuilder`. Configure references on assets instead. Direct callers of `AssetStrategies` must supply a reference resolver. See the README for migration instructions.
 
 ### Fixed
 

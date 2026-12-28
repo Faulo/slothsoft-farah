@@ -1,0 +1,28 @@
+<?php
+declare(strict_types = 1);
+
+namespace Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy;
+
+use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
+use Slothsoft\Farah\Module\Asset\AssetInterface;
+use Slothsoft\Farah\Module\Manifest\Manifest;
+
+/**
+ * Follows the manifest ref, giving its query arguments precedence.
+ */
+final class FromManifestReferenceResolver implements ReferenceResolverStrategyInterface {
+    
+    public function resolveReference(AssetInterface $context, FarahUrlArguments $args, ?FarahUrlStreamIdentifier $type): ?FarahUrl {
+        $element = $context->getManifestElement();
+        if (! $element->hasAttribute(Manifest::ATTR_REFERENCE)) {
+            return null;
+        }
+        $url = FarahUrl::createFromReference($element->getAttribute(Manifest::ATTR_REFERENCE))
+            ->withAdditionalQueryArguments($args, false);
+        return $type === null
+            ? $url
+            : $url->withStreamIdentifier($type);
+    }
+}

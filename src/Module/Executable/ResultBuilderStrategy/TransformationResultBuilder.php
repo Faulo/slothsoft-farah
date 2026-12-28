@@ -30,15 +30,11 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         return FarahUrlStreamIdentifier::createFromString('xsl-source');
     }
     
-    private static function resultIsXslTemplate(): FarahUrlStreamIdentifier {
-        return FarahUrlStreamIdentifier::createFromString('xsl-template');
-    }
-    
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
         if ($requested === Executable::resultIsHtml()) {
             return $requested;
         }
-        if (($requested === self::resultIsXslSource() || $requested === self::resultIsXslTemplate()) && $context->lookupUseInstructions()->templateUrl !== null) {
+        if ($requested === self::resultIsXslSource() && $context->lookupUseInstructions()->templateUrl !== null) {
             return $requested;
         }
         return Executable::resultIsDefault();
@@ -63,11 +59,6 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
         $isHtml = $type === Executable::resultIsHtml();
         $useInstructions = $context->lookupUseInstructions();
-        
-        if ($useInstructions->templateUrl !== null && $type === self::resultIsXslTemplate()) {
-            $template = Module::resolveToResult($useInstructions->templateUrl->withStreamIdentifier(Executable::resultIsXml()));
-            return ResultStrategies::fromProxy($template);
-        }
         
         $templateUrl = $type === self::resultIsXslSource()
             ? null

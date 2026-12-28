@@ -14,7 +14,6 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\DaemonExecutableBuild
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromFilesystemExecutableBuilder;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromManifestExecutableBuilder;
-use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\FromReferenceExecutableBuilder;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\NullExecutableBuilder;
 use Slothsoft\Farah\Module\Asset\InstructionStrategy\FromManifestInstruction;
 use Slothsoft\Farah\Module\Asset\InstructionStrategy\ImportChildrenInstruction;
@@ -42,6 +41,10 @@ use Slothsoft\Farah\Module\Asset\PathResolverStrategy\FromManifestPathResolver;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\FromSubManifestPathResolver;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\NullPathResolver;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\FromManifestReferenceResolver;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\NullReferenceResolver;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\TransformationReferenceResolver;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use TypeError;
@@ -117,6 +120,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = DenyAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = ImportChildrenInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_PARAM:
                 $executableBuilder = NullExecutableBuilder::class;
@@ -124,62 +128,71 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = DenyAllParameterFilter::class;
                 $parameterSupplier = FromManifestParameterSupplier::class;
                 $instruction = ParameterSupplierInstruction::class;
+                $referenceResolver = NullReferenceResolver::class;
                 break;
             case Manifest::TAG_USE_DOCUMENT:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = UseDocumentInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_USE_MANIFEST:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = UseManifestInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_USE_TEMPLATE:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = UseTemplateInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_LINK_STYLESHEET:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = LinkStylesheetInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_LINK_SCRIPT:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = LinkScriptInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_LINK_MODULE:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = LinkModuleInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_LINK_CONTENT:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = LinkContentInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             case Manifest::TAG_LINK_DICTIONARY:
-                $executableBuilder = FromReferenceExecutableBuilder::class;
+                $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = LinkDictionaryInstruction::class;
+                $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             // "physical" assets
             case Manifest::TAG_RESOURCE:
@@ -188,6 +201,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = FromFilesystemParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = NullReferenceResolver::class;
                 break;
             case Manifest::TAG_DIRECTORY:
                 $executableBuilder = FromManifestExecutableBuilder::class;
@@ -195,6 +209,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = FromManifestParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = TransformationReferenceResolver::class;
                 break;
             case Manifest::TAG_RESOURCE_DIRECTORY:
                 $executableBuilder = FromManifestExecutableBuilder::class;
@@ -202,6 +217,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = FromManifestParameterFilter::class;
                 $parameterSupplier = FromManifestParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = TransformationReferenceResolver::class;
                 break;
             case Manifest::TAG_MANIFEST_DIRECTORY:
                 $executableBuilder = FromManifestExecutableBuilder::class;
@@ -209,6 +225,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = FromManifestParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = TransformationReferenceResolver::class;
                 break;
             // "virtual" assets
             case Manifest::TAG_DAEMON:
@@ -217,6 +234,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = DenyAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = NullInstruction::class;
+                $referenceResolver = NullReferenceResolver::class;
                 break;
             case Manifest::TAG_CUSTOM_ASSET:
                 $executableBuilder = FromManifestExecutableBuilder::class;
@@ -224,6 +242,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = TransformationReferenceResolver::class;
                 break;
             case Manifest::TAG_ASSET_ROOT:
             case Manifest::TAG_FRAGMENT:
@@ -232,6 +251,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = AllowAllParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = TransformationReferenceResolver::class;
                 break;
             case Manifest::TAG_EXTERNAL_RESOURCE: // not implemented?
             case Manifest::TAG_SOURCE: // not implemented?
@@ -243,6 +263,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $parameterFilter = FromManifestParameterFilter::class;
                 $parameterSupplier = NullParameterSupplier::class;
                 $instruction = FromManifestInstruction::class;
+                $referenceResolver = TransformationReferenceResolver::class;
                 break;
         }
         
@@ -268,6 +289,10 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
         
         if (! $element->hasAttribute(Manifest::ATTR_INSTRUCTION)) {
             $element->setAttribute(Manifest::ATTR_INSTRUCTION, $instruction);
+        }
+        
+        if (! $element->hasAttribute(Manifest::ATTR_REFERENCE_RESOLVER)) {
+            $element->setAttribute(Manifest::ATTR_REFERENCE_RESOLVER, $referenceResolver);
         }
         
         foreach ($element->getChildren() as $child) {
@@ -299,12 +324,17 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
             throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_INSTRUCTION, serialize($element)));
         }
         
+        if (! $element->hasAttribute(Manifest::ATTR_REFERENCE_RESOLVER)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_REFERENCE_RESOLVER, serialize($element)));
+        }
+        
         return new AssetStrategies(
             $this->getService($element->getAttribute(Manifest::ATTR_EXECUTABLE_BUILDER), ExecutableBuilderStrategyInterface::class),
             $this->getService($element->getAttribute(Manifest::ATTR_PATH_RESOLVER), PathResolverStrategyInterface::class),
             $this->getService($element->getAttribute(Manifest::ATTR_PARAMETER_FILTER), ParameterFilterStrategyInterface::class),
             $this->getService($element->getAttribute(Manifest::ATTR_PARAMETER_SUPPLIER), ParameterSupplierStrategyInterface::class),
-            $this->getService($element->getAttribute(Manifest::ATTR_INSTRUCTION), InstructionStrategyInterface::class)
+            $this->getService($element->getAttribute(Manifest::ATTR_INSTRUCTION), InstructionStrategyInterface::class),
+            $this->getService($element->getAttribute(Manifest::ATTR_REFERENCE_RESOLVER), ReferenceResolverStrategyInterface::class)
         );
     }
     

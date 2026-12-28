@@ -135,25 +135,21 @@ final class Asset implements AssetInterface {
         return $this->ownerManifest->createUrl($this->getUrlPath(), $args, $fragment);
     }
     
-    private const URL_PREFERS_GLOBAL_PARAMS = false;
+    public function resolveReference(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): ?FarahUrl {
+        if (is_string($args)) {
+            $args = FarahUrlArguments::createFromQuery($args);
+        }
+        if (is_string($fragment)) {
+            $fragment = FarahUrlStreamIdentifier::createFromString($fragment);
+        }
+        return $this->strategies->referenceResolver->resolveReference($this, $args ?? FarahUrlArguments::createEmpty(), $fragment);
+    }
     
     public function createRealUrl(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
-        if (! $this->manifestElement->hasAttribute(Manifest::ATTR_REFERENCE)) {
-            return $this->createUrl($args, $fragment);
-        }
-        
-        $ref = $this->manifestElement->getAttribute(Manifest::ATTR_REFERENCE);
-        $url = FarahUrl::createFromReference($ref);
-        
-        if ($args !== null) {
-            $url = $url->withAdditionalQueryArguments($args instanceof FarahUrlArguments ? $args : FarahUrlArguments::createFromQuery((string) $args), self::URL_PREFERS_GLOBAL_PARAMS);
-        }
-        
-        if ($fragment !== null) {
-            $url = $url->withStreamIdentifier($fragment instanceof FarahUrlStreamIdentifier ? $fragment : FarahUrlStreamIdentifier::createFromString((string) $fragment));
-        }
-        
-        return Module::resolveToResult($url)->createRealUrl();
+        $reference = $this->resolveReference($args, $fragment);
+        return $reference === null
+            ? $this->createUrl($args, $fragment)
+            : Module::resolveToResult($reference)->createRealUrl();
     }
     
     public function getUrlPath(): FarahUrlPath {

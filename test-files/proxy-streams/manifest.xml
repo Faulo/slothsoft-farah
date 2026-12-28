@@ -2,4 +2,14 @@
 <assets xmlns="http://schema.slothsoft.net/farah/module" version="1.1">
     <use-document name="json" ref="farah://slothsoft@farah/current-sitemap#json" />
     <use-document name="chain" ref="/json" />
+    <fragment name="custom" reference-resolver="Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\TestReferenceResolver" />
+    <use-document name="template" ref="farah://slothsoft@farah/example-page#xsl-template" />
+    <use-document name="fixed" ref="farah://slothsoft@farah/xsl/html?includes=embed#xml" />
+    <use-document name="partial" ref="/json" reference-resolver="Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\TestReferenceResolver" />
+    <fragment name="page">
+        <use-template ref="farah://slothsoft@farah/xsl/html" />
+        <link-script ref="farah://slothsoft@farah/js-core/DOM" />
+    </fragment>
+    <use-document name="alias" ref="/page" />
+    <use-document name="nested" ref="/alias" />
 </assets>

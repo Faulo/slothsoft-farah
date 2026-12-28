@@ -41,11 +41,11 @@ These parts are suitable for use in new or maintained Farah code:
     - XML manifest loading and asset construction.
     - Strategy interfaces for tree loading and asset building.
 - `Slothsoft\Farah\Module\Asset`
-    - Asset lookup, path resolution, manifest instructions, parameter filtering, parameter suppliers, and executable builders.
+    - Asset lookup, path and reference resolution, manifest instructions, parameter filtering, parameter suppliers, and executable builders.
     - Built-in instruction strategies for imports, links, templates, documents, manifests, scripts, stylesheets, and dictionaries.
 - `Slothsoft\Farah\Module\Executable`
     - Executable lookup and result building.
-    - Result builders for DOM writers, file writers, streams, chunk writers, transformations, maps, proxies, and CLI delegation.
+    - Result builders for DOM writers, file writers, streams, chunk writers, transformations, maps, and CLI delegation.
 - `Slothsoft\Farah\Module\Result`
     - Result lookup and conversion into DOM, file, stream, string, and chunk writer forms.
 - `Slothsoft\Farah\RequestStrategy` and `Slothsoft\Farah\ResponseStrategy`
@@ -224,6 +224,20 @@ Farah normalizes `/a` and `/a/` to the same asset path, `/a`. A relative child p
 
 An empty or fragment-only reference keeps the base path and query arguments. A query-only reference keeps the base path and replaces the query, so `?` clears it. A reference with a scheme, authority, or non-empty path uses its own query. The stream identifier always comes from the reference.
 
+### Configuring asset references
+
+`AssetInterface::resolveReference($args, $fragment)` returns the immediate target URL or `null` for local content. `createRealUrl()` follows the chain to the canonical target. A manifest `ref` supplies the default stream and takes precedence over caller arguments with the same names. An explicit selector overrides the stream at the first hop. For example, a reference to `/example-page#xsl-template` exposes the stylesheet by default and the rendered page for `#html`.
+
+The default resolver for transformations exposes `#xsl-template` only when the use instructions select a template. Both `<use-template ref="..." />` and `use="template"` on a local resource select the template's XML representation. Other assets without a `ref` use local streams by default.
+
+Set `reference-resolver` on a manifest node to replace its default resolver. For example, a custom resolver can expose a preview alongside locally generated content.
+
+```xml
+<fragment name="article" reference-resolver="Example\ArticleReferenceResolver" />
+```
+
+Implement `Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface`. The resolver receives the asset, query arguments and a nullable stream identifier. Return a Farah URL for the selected target, or `null` to let the local builder handle the stream. A null selector requests the configured default. Resolver instances are shared across assets. Keep them stateless and avoid resolving the same selection recursively.
+
 ### Migrating stream selection to Farah 2.0
 
 Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()`. Return the empty identifier for requests equivalent to the default. Return the canonical named identifier for a distinct representation. For example, a builder with an optional JSON representation can use the following method.
@@ -234,7 +248,11 @@ public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrl
 }
 ```
 
-Normalization must be idempotent and must work before the result is built. Custom executables implement `ExecutableInterface::normalizeStreamIdentifier(FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier` and delegate to their result builder. Use the returned identifier as the cache key and pass it to `buildResultStrategies()`. A builder forwarding another result can return `ResultStrategies::fromProxy($target)` to share its writers and real URL.
+Normalization must be idempotent and must work before the result is built. Farah checks for references before calling the local result builder and caches results by their canonical local selector. Each referenced result retains its local URL and shares the target's writers, metadata and real URL. A default reference also inherits the target executable's use and link instructions. A reference for a single named stream leaves the asset's own instructions intact.
+
+Farah 2.0 removes `FromReferenceExecutableBuilder`, `ProxyInstructionBuilder`, `ProxyResultBuilder` and `ProxyStreamBuilder`. Manifest reference elements such as `<use-document ref="..." />` work without an explicit builder. Remove explicit registrations of the retired builders. Use `reference-resolver` for custom forwarding rules and keep the executable builder responsible for local representations.
+
+Custom assets must implement `AssetInterface::resolveReference(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): ?FarahUrl`. Assets producing only local content can return `null`. When constructing `AssetStrategies` directly, pass a sixth argument implementing `ReferenceResolverStrategyInterface`. Use `NullReferenceResolver` for local content, `FromManifestReferenceResolver` for a manifest `ref`, or `TransformationReferenceResolver` for a transformation exposing `#xsl-template`.
 
 ### Migrating asset parameters to Farah 2.0
 

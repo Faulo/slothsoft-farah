@@ -12,6 +12,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\LinkInstructionCollection;
 use Slothsoft\Farah\Module\Asset\UseInstructionCollection;
+use Slothsoft\Farah\Module\Module;
+use Slothsoft\Farah\Module\Result\ReferencedResult;
 use Slothsoft\Farah\Module\Result\Result;
 use Slothsoft\Farah\Module\Result\ResultContainer;
 use Slothsoft\Farah\Module\Result\ResultInterface;
@@ -62,22 +64,69 @@ final class Executable implements ExecutableInterface {
         return $this->args;
     }
     
+    private ?ExecutableInterface $referencedExecutable = null;
+    
+    private function lookupReferencedExecutable(): ?ExecutableInterface {
+        if ($this->referencedExecutable === null) {
+            $reference = $this->ownerAsset->resolveReference($this->args);
+            if ($reference !== null) {
+                $this->referencedExecutable = Module::resolveToExecutable($reference);
+            }
+        }
+        return $this->referencedExecutable;
+    }
+    
     private ?UseInstructionCollection $useInstructions = null;
     
     public function lookupUseInstructions(): UseInstructionCollection {
-        $this->useInstructions ??= $this->strategies->instructionBuilder->buildUseInstructions($this->ownerAsset, $this->args);
-        return $this->useInstructions;
+        return $this->useInstructions ??= $this->lookupReferencedExecutable()?->lookupUseInstructions()
+            ?? $this->strategies->instructionBuilder->buildUseInstructions($this->ownerAsset, $this->args);
     }
     
     private ?LinkInstructionCollection $linkInstructions = null;
     
     public function lookupLinkInstructions(): LinkInstructionCollection {
-        $this->linkInstructions ??= $this->strategies->instructionBuilder->buildLinkInstructions($this->ownerAsset, $this->args);
-        return $this->linkInstructions;
+        return $this->linkInstructions ??= $this->lookupReferencedExecutable()?->lookupLinkInstructions()
+            ?? $this->strategies->instructionBuilder->buildLinkInstructions($this->ownerAsset, $this->args);
     }
     
-    public function normalizeStreamIdentifier(FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
-        return $this->strategies->resultBuilder->normalizeStreamIdentifier($this, $requested);
+    private function normalizeStreamIdentifier(FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        $reference = $this->resolveReference($requested);
+        if ($reference === null) {
+            return $this->strategies->resultBuilder->normalizeStreamIdentifier($this, $requested);
+        }
+        if ($requested === self::resultIsDefault()) {
+            return $requested;
+        }
+        
+        $default = $this->ownerAsset->resolveReference($this->args);
+        if ($reference === $default) {
+            return self::resultIsDefault();
+        }
+        if ($default?->withStreamIdentifier($requested) !== $reference) {
+            // A stream-specific reference has its own local name.
+            return $requested;
+        }
+        
+        $target = $this->lookupReferencedExecutable();
+        if (! $target instanceof self) {
+            return $requested;
+        }
+        $canonical = $target->normalizeStreamIdentifier($requested);
+        if ($canonical === $target->normalizeStreamIdentifier($default->getStreamIdentifier())) {
+            return self::resultIsDefault();
+        }
+        
+        // Dropping an explicit override would reinstate the reference's named default.
+        return $canonical === self::resultIsDefault()
+            ? $requested
+            : $canonical;
+    }
+    
+    private function resolveReference(FarahUrlStreamIdentifier $type): ?FarahUrl {
+        return $this->ownerAsset->resolveReference($this->args, $type === self::resultIsDefault()
+            ? null
+            : $type);
     }
     
     public function lookupResult(FarahUrlStreamIdentifier|string $type): ResultInterface {
@@ -94,6 +143,10 @@ final class Executable implements ExecutableInterface {
     
     private function createResult(FarahUrlStreamIdentifier $type): ResultInterface {
         try {
+            $reference = $this->resolveReference($type);
+            if ($reference !== null) {
+                return new ReferencedResult($this->createUrl($type), Module::resolveToResult($reference));
+            }
             $strategies = $this->strategies->resultBuilder->buildResultStrategies($this, $type);
             return new Result($this, $type, $strategies);
         } catch (HttpDownloadAssetException $e) {

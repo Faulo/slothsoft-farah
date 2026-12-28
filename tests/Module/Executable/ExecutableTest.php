@@ -176,6 +176,122 @@ final class ExecutableTest extends TestCase {
     }
     
     #[Test]
+    #[RunInSeparateProcess]
+    public function testOnlyDefaultReferencesInheritUseAndLinkInstructions(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $pageUrl = FarahUrl::createFromReference('farah://test@proxy-streams/page');
+        $page = Module::resolveToExecutable($pageUrl);
+        $alias = Module::resolveToExecutable(FarahUrl::createFromReference('farah://test@proxy-streams/nested'));
+        $template = Module::resolveToExecutable(FarahUrl::createFromReference('farah://slothsoft@farah/xsl/html'));
+        
+        $this->assertSame($alias->lookupUseInstructions(), $page->lookupUseInstructions());
+        $this->assertSame($pageUrl, $page->lookupUseInstructions()->rootUrl);
+        $this->assertSame($template->createUrl(), $page->lookupUseInstructions()->templateUrl);
+        $this->assertSame($page->lookupLinkInstructions(), $alias->lookupLinkInstructions());
+        $this->assertCount(1, $alias->lookupLinkInstructions()->scriptUrls);
+        $this->assertNotSame($template->lookupLinkInstructions(), $page->lookupLinkInstructions());
+        $this->assertSame($template->lookupXmlResult()->lookupDOMWriter(), $alias->lookupResult('xsl-template')->lookupDOMWriter());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testReferencedResultSharesTargetMetadataAndWriters(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-page#xsl-template');
+        $result = Module::resolveToResult($url);
+        $target = Module::resolveToResult(FarahUrl::createFromReference('farah://slothsoft@farah/xsl/html'));
+        
+        $this->assertNotSame($target, $result);
+        $this->assertSame($url, $result->createUrl());
+        $this->assertSame($target->createRealUrl(), $result->createRealUrl());
+        $this->assertSame($target->lookupFileWriter(), $result->lookupFileWriter());
+        $this->assertSame($target->lookupStreamWriter(), $result->lookupStreamWriter());
+        $this->assertSame($target->lookupChunkWriter(), $result->lookupChunkWriter());
+        $this->assertSame($target->lookupFileStatistics(), $result->lookupFileStatistics());
+        $this->assertSame($target->lookupFileChangeTime(), $result->lookupFileChangeTime());
+        $this->assertSame($target->lookupFileSize(), $result->lookupFileSize());
+        $this->assertSame($target->lookupFileName(), $result->lookupFileName());
+        $this->assertSame($target->lookupCharset(), $result->lookupCharset());
+        $this->assertSame($target->lookupHash(), $result->lookupHash());
+        $this->assertSame($target->lookupIsBufferable(), $result->lookupIsBufferable());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testCustomStreamReferencePrecedesLocalNormalization(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $url = FarahUrl::createFromReference('farah://test@proxy-streams/custom?includes=ignore#preview');
+        $asset = Module::resolveToAsset($url);
+        $target = FarahUrl::createFromReference('farah://slothsoft@farah/xsl/html?includes=embed');
+        $this->assertNull($asset->resolveReference());
+        $this->assertSame('farah://test@proxy-streams/fixed?includes=ignore', (string) $asset->resolveReference('includes=ignore', 'preview'));
+        $this->assertSame($target, $asset->createRealUrl('includes=ignore', 'preview'));
+        $executable = Module::resolveToExecutable($url);
+        $local = $executable->lookupDefaultResult();
+        $result = Module::resolveToResult($url);
+        $this->assertSame($local, $executable->lookupResult('unknown'));
+        $this->assertNotSame($local, $result);
+        $this->assertSame($result, $executable->lookupResult('preview'));
+        $this->assertSame($url, $result->createUrl());
+        $this->assertSame($target, $result->createRealUrl());
+        $this->assertSame('application/xslt+xml', $result->lookupMimeType());
+        $this->assertSame(Module::resolveToDOMWriter($target), $result->lookupDOMWriter());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testCustomResolverCanForwardAllStreamsWithoutALocalJsonBuilder(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $url = FarahUrl::createFromReference('farah://test@proxy-streams/custom?mode=sitemap');
+        $default = Module::resolveToResult($url);
+        $this->assertSame($default, Module::resolveToResult($url->withFragment('xml')));
+        $json = Module::resolveToResult($url->withFragment('json'));
+        $this->assertNotSame($default, $json);
+        $this->assertSame('application/json', $json->lookupMimeType());
+        $this->assertSame($url->withFragment('json'), $json->createUrl());
+        $this->assertSame('json', $json->createRealUrl()->getFragment());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testReferenceNodeCanKeepAnExplicitStreamLocal(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $url = FarahUrl::createFromReference('farah://test@proxy-streams/partial');
+        $this->assertSame('application/json', Module::resolveToResult($url)->lookupMimeType());
+        $xml = $url->withFragment('xml');
+        $result = Module::resolveToResult($xml);
+        $this->assertSame($xml, $result->createRealUrl());
+        $this->assertSame('null', $result->lookupDOMWriter()->toDocument()->documentElement?->tagName);
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testTemplateReferenceOverrideSelectsThePageBeforeFollowingTheTemplate(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $alias = FarahUrl::createFromReference('farah://test@proxy-streams/template');
+        $page = FarahUrl::createFromReference('farah://slothsoft@farah/example-page');
+        $this->assertSame($page->withFragment('xsl-template'), Module::resolveToAsset($alias)->resolveReference());
+        $this->assertSame('farah://slothsoft@farah/xsl/html', (string) Module::resolveToResult($alias)->createRealUrl());
+        $html = Module::resolveToResult($alias->withFragment('html'));
+        $this->assertSame($page->withFragment('html'), $html->createRealUrl());
+        $this->assertSame('text/html', $html->lookupMimeType());
+        $this->assertSame(Module::resolveToResult($page->withFragment('html'))->lookupStringWriter(), $html->lookupStringWriter());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testTemplateReferenceUsesTheActiveInstruction(): void {
+        $page = FarahUrl::createFromReference('farah://slothsoft@farah/example-page');
+        $asset = Module::resolveToAsset($page);
+        $this->assertNull($asset->resolveReference('load=children', 'xsl-template'));
+        $this->assertNull($asset->resolveReference('load=tree', 'xsl-template'));
+        $generator = FarahUrl::createFromReference('farah://slothsoft@farah/sitemap-generator#xsl-template');
+        $template = FarahUrl::createFromReference('farah://slothsoft@farah/sitemap-generator/template');
+        $this->assertSame($template->withFragment('xml'), Module::resolveToAsset($generator)->resolveReference(null, 'xsl-template'));
+        $this->assertSame($template, Module::resolveToResult($generator)->createRealUrl());
+        $this->assertSame(Module::resolveToDOMWriter($template), Module::resolveToDOMWriter($generator));
+    }
+    
+    #[Test]
     public function testNamedAliasUsesTheNormalizedCacheKeyAndBuilderArgument(): void {
         $canonical = FarahUrlStreamIdentifier::createFromString('json');
         $builder = $this->createMock(ResultBuilderStrategyInterface::class);

@@ -8,14 +8,12 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Internal\SitemapBuilder;
-use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ProxyResultBuilder;
 use Slothsoft\Farah\Module\Module;
 
 /**
  * SitemapRepresentationsTest
  *
  * @see SitemapBuilder
- * @see ProxyResultBuilder
  * @see Module
  *
  * @internal
@@ -53,7 +51,9 @@ final class SitemapRepresentationsTest extends TestCase {
         
         $this->assertSame($mime, $result->lookupMimeType());
         $expected = Module::resolveToExecutable(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap'))->createUrl();
-        $expected = $expected->withFragment(str_contains($canonical, '#json') ? 'json' : '');
+        $expected = $expected->withFragment(str_contains($canonical, '#json')
+            ? 'json'
+            : '');
         $this->assertSame('farah://slothsoft@farah' . $canonical, (string) $result->createRealUrl()->withQuery(''));
         $this->assertSame($expected, $result->createRealUrl());
     }

@@ -67,6 +67,11 @@ interface AssetInterface {
     public function createUrl(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl;
     
     /**
+     * Return the immediate reference for this selection, or null for a local representation.
+     */
+    public function resolveReference(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): ?FarahUrl;
+    
+    /**
      * Build the asset URL with the supplied components and follow manifest references.
      */
     public function createRealUrl(FarahUrlArguments|string|null $args = null, FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl;

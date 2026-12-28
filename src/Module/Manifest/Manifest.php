@@ -134,6 +134,8 @@ final class Manifest implements ManifestInterface {
     
     public const ATTR_EXECUTABLE_BUILDER = 'executable-builder';
     
+    public const ATTR_REFERENCE_RESOLVER = 'reference-resolver';
+    
     public const ATTR_PATH_RESOLVER = 'path-resolver';
     
     public const ATTR_PARAMETER_FILTER = 'parameter-filter';
