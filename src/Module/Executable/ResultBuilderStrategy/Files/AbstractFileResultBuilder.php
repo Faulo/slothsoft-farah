@@ -27,17 +27,17 @@ abstract class AbstractFileResultBuilder implements ResultBuilderStrategyInterfa
     }
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
-        return $requested === Executable::resultIsXml()
-            ? $requested
-            : FarahUrlStreamIdentifier::createEmpty();
+        return match ($requested) {
+            Executable::resultIsXml() => Executable::resultIsXml(),
+            default => FarahUrlStreamIdentifier::createEmpty()
+        };
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        if ($type === Executable::resultIsXml()) {
-            $streamBuilder = new DOMWriterStreamBuilder($this, $this->file->getFilename());
-        } else {
-            $streamBuilder = new FileInfoStreamBuilder($this->file, $this->file->getFilename());
-        }
+        $streamBuilder = match ($type) {
+            Executable::resultIsXml() => new DOMWriterStreamBuilder($this, $this->file->getFilename()),
+            default => new FileInfoStreamBuilder($this->file, $this->file->getFilename())
+        };
         return new ResultStrategies($streamBuilder);
     }
     
