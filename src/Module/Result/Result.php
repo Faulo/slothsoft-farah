@@ -9,7 +9,6 @@ use Slothsoft\Core\IO\Writable\Decorators\DOMWriterMemoryCache;
 use Slothsoft\Core\IO\Writable\Decorators\FileWriterMemoryCache;
 use Slothsoft\Core\IO\Writable\Decorators\StreamWriterMemoryCache;
 use Slothsoft\Core\IO\Writable\Decorators\StringWriterMemoryCache;
-use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\FileWriterInterface;
 use Slothsoft\Core\IO\Writable\StreamWriterInterface;
@@ -73,7 +72,7 @@ final class Result implements ResultInterface {
     public function lookupStringWriter(): StringWriterInterface {
         if ($this->stringWriter === null) {
             $this->stringWriter = $this->strategies->streamBuilder->buildStringWriter($this);
-            if ($this->lookupIsBufferable()) {
+            if (! $this->stringWriter instanceof StringWriterMemoryCache && $this->lookupIsBufferable()) {
                 $this->stringWriter = new StringWriterMemoryCache($this->stringWriter);
             }
         }
@@ -83,7 +82,7 @@ final class Result implements ResultInterface {
     public function lookupStreamWriter(): StreamWriterInterface {
         if ($this->streamWriter === null) {
             $this->streamWriter = $this->strategies->streamBuilder->buildStreamWriter($this);
-            if ($this->lookupIsBufferable()) {
+            if (! $this->streamWriter instanceof StreamWriterMemoryCache && $this->lookupIsBufferable()) {
                 $this->streamWriter = new StreamWriterMemoryCache($this->streamWriter);
             }
         }
@@ -93,7 +92,7 @@ final class Result implements ResultInterface {
     public function lookupFileWriter(): FileWriterInterface {
         if ($this->fileWriter === null) {
             $this->fileWriter = $this->strategies->streamBuilder->buildFileWriter($this);
-            if ($this->lookupIsBufferable()) {
+            if (! $this->fileWriter instanceof FileWriterMemoryCache && $this->lookupIsBufferable()) {
                 $this->fileWriter = new FileWriterMemoryCache($this->fileWriter);
             }
         }
@@ -103,7 +102,7 @@ final class Result implements ResultInterface {
     public function lookupDOMWriter(): DOMWriterInterface {
         if ($this->domWriter === null) {
             $this->domWriter = $this->strategies->streamBuilder->buildDOMWriter($this);
-            if ($this->lookupIsBufferable()) {
+            if (! $this->domWriter instanceof DOMWriterMemoryCache && $this->lookupIsBufferable()) {
                 $this->domWriter = new DOMWriterMemoryCache($this->domWriter);
             }
         }
@@ -113,7 +112,7 @@ final class Result implements ResultInterface {
     public function lookupChunkWriter(): ChunkWriterInterface {
         if ($this->chunkWriter === null) {
             $this->chunkWriter = $this->strategies->streamBuilder->buildChunkWriter($this);
-            if ($this->lookupIsBufferable()) {
+            if (! $this->chunkWriter instanceof ChunkWriterMemoryCache && $this->lookupIsBufferable()) {
                 $this->chunkWriter = new ChunkWriterMemoryCache($this->chunkWriter);
             }
         }

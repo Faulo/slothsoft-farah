@@ -8,6 +8,7 @@ use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
 use Slothsoft\Farah\Exception\EmptyTransformationException;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 
 /**
@@ -19,13 +20,7 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
 final readonly class TransformationDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private DOMWriterInterface $source;
-    
-    private DOMWriterInterface $template;
-    
-    public function __construct(DOMWriterInterface $source, DOMWriterInterface $template) {
-        $this->source = $source;
-        $this->template = $template;
+    public function __construct(private DOMWriterInterface $source, private DOMWriterInterface $template) {
     }
     
     public function toDocument(): DOMDocument {

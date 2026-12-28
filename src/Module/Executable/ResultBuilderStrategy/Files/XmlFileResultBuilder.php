@@ -52,11 +52,11 @@ final class XmlFileResultBuilder extends AbstractFileResultBuilder {
         $writer = $embedIncludes ? new EmbedIncludesDOMWriter($this, $this->url) : $this;
         
         if ($this->mimeType === self::MIME_XHTML and $type === Executable::resultIsHtml()) {
-            $streamBuilder = new HTML5DOMWriterStreamBuilder($writer, $this->file->getFilename());
+            $streamBuilder = new HTML5DOMWriterStreamBuilder($writer, $this->file->getBasename());
         } elseif ($embedIncludes) {
-            $streamBuilder = new DOMWriterStreamBuilder($writer, $this->file->getFilename());
+            $streamBuilder = new DOMWriterStreamBuilder($writer, $this->file->getBasename());
         } else {
-            $streamBuilder = new FileInfoStreamBuilder($this->file, $this->file->getFilename());
+            $streamBuilder = new FileInfoStreamBuilder($this->file, $this->file->getBasename());
         }
         
         return new ResultStrategies($streamBuilder);

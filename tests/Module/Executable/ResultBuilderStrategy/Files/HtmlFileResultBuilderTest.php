@@ -28,19 +28,22 @@ final class HtmlFileResultBuilderTest extends TestCase {
     
     #[Test]
     public function test_buildResultStrategies_serializesHtmlAsXhtmlForXmlStream(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@test-module/page-html#xml');
         $sut = new HtmlFileResultBuilder(
-            FarahUrl::createFromReference('farah://slothsoft@test-module/page-html'),
+            $url,
             new SplFileInfo(__DIR__ . '/../../../../../test-files/test-module/page-html.html')
         );
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
-        $streamBuilder = $sut->buildResultStrategies($context, Executable::resultIsXml())->streamBuilder;
+        $type = Executable::resultIsXml();
+        $streamBuilder = $sut->buildResultStrategies($context, $type)->streamBuilder;
         $body = $streamBuilder->buildStringWriter($result)->toString();
         
         $document = $sut->toDocument();
         $this->assertInstanceOf(\DOMElement::class, $document->documentElement);
         $this->assertSame(DOMHelper::NS_HTML, $document->documentElement->namespaceURI);
         $this->assertSame('application/xhtml+xml', $streamBuilder->buildStreamMimeType($result));
+        $this->assertSame((string) $url->withFragment(''), $streamBuilder->buildDOMWriter($result)->toDocument()->documentURI);
         $this->assertStringStartsWith('<?xml', $body);
         $this->assertStringContainsString('xmlns="http://www.w3.org/1999/xhtml"', $body);
         $this->assertStringContainsString('<br/>', $body);

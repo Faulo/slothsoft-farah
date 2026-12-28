@@ -4,10 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Internal;
 
 use DOMDocument;
-use DOMElement;
 use Slothsoft\Core\Configuration\ConfigurationRequiredException;
 use Slothsoft\Core\DOMHelper;
-use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromElementDelegate;
+use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
@@ -27,7 +26,10 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
 final class RequestBuilder implements ExecutableBuilderStrategyInterface {
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $closure = function (DOMDocument $targetDoc) use ($args): DOMElement {
+        $url = $context->createRealUrl($args);
+        $writer = new DOMWriterFromDocumentDelegate(static function () use ($args, $url): DOMDocument {
+            $targetDoc = new DOMDocument();
+            $targetDoc->documentURI = (string) $url;
             $rootNode = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, Manifest::TAG_REQUEST_INFO);
             $rootNode->setAttribute(Manifest::ATTR_SCHEMAVERSION, '1.1');
             try {
@@ -51,9 +53,9 @@ final class RequestBuilder implements ExecutableBuilderStrategyInterface {
                 }
             }
             
-            return $rootNode;
-        };
-        $writer = new DOMWriterFromElementDelegate($closure);
+            $targetDoc->appendChild($rootNode);
+            return $targetDoc;
+        });
         $resultBuilder = new DOMWriterResultBuilder($writer, 'request');
         return new ExecutableStrategies($resultBuilder);
     }

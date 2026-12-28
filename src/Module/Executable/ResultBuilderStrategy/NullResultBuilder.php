@@ -4,8 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy;
 
 use DOMDocument;
-use DOMElement;
-use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromElementDelegate;
+use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
@@ -27,8 +26,12 @@ final class NullResultBuilder implements ResultBuilderStrategyInterface {
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
         if ($type === Executable::resultIsXml()) {
-            $writer = new DOMWriterFromElementDelegate(function (DOMDocument $targetDoc): DOMElement {
-                return $targetDoc->createElement('null');
+            $url = $context->createRealUrl();
+            $writer = new DOMWriterFromDocumentDelegate(static function () use ($url): DOMDocument {
+                $document = new DOMDocument();
+                $document->documentURI = (string) $url;
+                $document->appendChild($document->createElement('null'));
+                return $document;
             });
             return new ResultStrategies(new DOMWriterStreamBuilder($writer));
         } else {

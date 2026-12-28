@@ -106,11 +106,13 @@ final class FileInfoStreamBuilderTest extends TestCase {
         
         $sut = $this->createSuT($expected, $name);
         $context = $this->createMock(ResultInterface::class);
-        $context->method('createUrl')->willReturn(FarahUrl::createFromReference('farah://test@test'));
+        $url = FarahUrl::createFromReference('farah://test@test?value=sample');
+        $context->method('createRealUrl')->willReturn($url->withFragment('xml'));
         
         $actual = $sut->buildDOMWriter($context)->toDocument();
         
         $this->assertThat($actual, new DOMNodeEqualTo((new DOMHelper())->parse($expected)));
+        $this->assertSame((string) $url, $actual->documentURI);
     }
     
     #[Test]

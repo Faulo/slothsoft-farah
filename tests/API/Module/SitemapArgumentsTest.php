@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\API\Module;
 
 use DOMElement;
+use Exception;
 use GuzzleHttp\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -16,7 +17,7 @@ use Slothsoft\Farah\Sites\Domain;
 
 /** @internal */
 final class SitemapArgumentsTest extends TestCase {
-    /** @throws \Exception */
+    /** @throws Exception */
     #[Test]
     #[RunInSeparateProcess]
     public function testCanonicalInputsControlExecutableIdentityAndDeferredNormalization(): void {
@@ -54,7 +55,7 @@ final class SitemapArgumentsTest extends TestCase {
         $this->assertInstanceOf(DOMElement::class, $firstRoot);
         $this->assertSame('http://example.test/', $firstRoot->getAttribute('url'));
         $this->assertSame('1.1', $firstRoot->getAttribute('version'));
-        $this->assertSame((string) $first->createUrl(), $firstDocument->documentURI);
+        $this->assertSame((string) $first->createRealUrl()->withFragment(''), $firstDocument->documentURI);
         $this->assertSame($first, Module::resolveToExecutable($first->createUrl()));
         
         $second = Module::resolveToExecutable($url);
@@ -65,16 +66,19 @@ final class SitemapArgumentsTest extends TestCase {
         $this->assertNotSame($firstDocument, $secondDocument);
         $this->assertSame('https://example.test/', $secondRoot->getAttribute('url'));
         $this->assertSame(Domain::NS_RUNTIME, $secondRoot->namespaceURI);
-        $this->assertSame((string) $second->createUrl(), $secondDocument->documentURI);
+        $this->assertSame((string) $second->createRealUrl()->withFragment(''), $secondDocument->documentURI);
         $this->assertSame($secondDocument, Module::resolveToDOMWriter($second->createUrl())->toDocument());
         
         $jsonUrl = $second->createUrl()->withFragment('json');
         $proxyUrl = $second->createUrl()->withPath('/current-sitemap/json');
-        $this->assertSame(Module::resolveToResult($jsonUrl), Module::resolveToResult($proxyUrl));
+        $json = Module::resolveToResult($jsonUrl);
+        $proxy = Module::resolveToResult($proxyUrl);
+        $this->assertNotSame($json, $proxy);
+        $this->assertSame($json->lookupStringWriter(), $proxy->lookupStringWriter());
         foreach (['/sites', '/sitemap-generator/sites'] as $path) {
             $this->assertSame($secondDocument, Module::resolveToDOMWriter($url->withPath($path))->toDocument());
         }
-        $this->assertSame(Module::resolveToResult($jsonUrl), Module::resolveToResult($url->withPath('/current-sitemap/json')));
-        $this->assertContains('/section/child/nested/', json_decode(Module::resolveToResult($jsonUrl)->lookupStringWriter()->toString(), true, 512, JSON_THROW_ON_ERROR));
+        $this->assertSame($proxy, Module::resolveToResult($url->withPath('/current-sitemap/json')));
+        $this->assertContains('/section/child/nested/', json_decode($json->lookupStringWriter()->toString(), true, 512, JSON_THROW_ON_ERROR));
     }
 }

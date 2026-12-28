@@ -28,7 +28,8 @@ final class XmlFileResultBuilderTest extends TestCase {
     
     #[Test]
     public function test_buildResultStrategies_serializesXhtmlAsHtml(): void {
-        $sut = $this->createXhtmlBuilder('farah://slothsoft@test-module/page-xhtml');
+        $url = 'farah://slothsoft@test-module/page-xhtml';
+        $sut = $this->createXhtmlBuilder($url . '#html');
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
         $type = Executable::resultIsHtml();
@@ -38,6 +39,7 @@ final class XmlFileResultBuilderTest extends TestCase {
         $this->assertTrue($sut->isDifferentFromDefault($type));
         $this->assertInstanceOf(HTML5DOMWriterStreamBuilder::class, $streamBuilder);
         $this->assertSame('text/html', $streamBuilder->buildStreamMimeType($result));
+        $this->assertSame($url, $streamBuilder->buildDOMWriter($result)->toDocument()->documentURI);
         $this->assertStringStartsWith('<!DOCTYPE html>', $body);
         $this->assertStringNotContainsString('<?xml', $body);
         $this->assertStringContainsString('<br>', $body);
@@ -46,14 +48,17 @@ final class XmlFileResultBuilderTest extends TestCase {
     
     #[Test]
     public function test_buildResultStrategies_serializesEmbeddedXhtmlAsHtml(): void {
-        $sut = $this->createXhtmlBuilder('farah://slothsoft@test-module/page-xhtml?includes=embed');
+        $url = 'farah://slothsoft@test-module/page-xhtml?includes=embed';
+        $sut = $this->createXhtmlBuilder($url . '#html');
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
-        $streamBuilder = $sut->buildResultStrategies($context, Executable::resultIsHtml())->streamBuilder;
+        $type = Executable::resultIsHtml();
+        $streamBuilder = $sut->buildResultStrategies($context, $type)->streamBuilder;
         $body = $streamBuilder->buildStringWriter($result)->toString();
         
         $this->assertInstanceOf(HTML5DOMWriterStreamBuilder::class, $streamBuilder);
         $this->assertSame('text/html', $streamBuilder->buildStreamMimeType($result));
+        $this->assertSame($url, $streamBuilder->buildDOMWriter($result)->toDocument()->documentURI);
         $this->assertStringStartsWith('<!DOCTYPE html>', $body);
         $this->assertStringNotContainsString('<?xml', $body);
     }

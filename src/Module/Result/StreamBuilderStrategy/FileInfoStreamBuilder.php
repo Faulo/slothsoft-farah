@@ -87,7 +87,7 @@ final readonly class FileInfoStreamBuilder implements StreamBuilderStrategyInter
     }
     
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface {
-        return new DOMWriterFromFileWriter($this, (string) $context->createUrl());
+        return new DOMWriterFromFileWriter($this, (string) $context->createRealUrl());
     }
     
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface {

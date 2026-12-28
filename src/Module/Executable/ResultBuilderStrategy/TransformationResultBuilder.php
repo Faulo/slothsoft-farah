@@ -17,6 +17,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuilder;
+use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\ProxyStreamBuilder;
 
 /**
  * Result builder strategy for transformation executable results.
@@ -58,39 +59,43 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         $isHtml = $type === Executable::resultIsHtml();
         $useInstructions = $context->lookupUseInstructions();
         
-        if ($useInstructions->templateUrl and $type === self::resultIsXslTemplate()) {
-            $writer = Module::resolveToDOMWriter($useInstructions->templateUrl->withStreamIdentifier(Executable::resultIsXml()));
-        } else {
-            $writer = new AssetFragmentDOMWriter($useInstructions->rootUrl);
-            
-            foreach ($useInstructions->dataWriters as $data) {
-                $writer->appendChild($data);
-            }
-            
-            if ($useInstructions->templateUrl and $type !== self::resultIsXslSource()) {
-                $template = Module::resolveToDOMWriter($useInstructions->templateUrl->withStreamIdentifier(Executable::resultIsXml()));
-                $writer = new TransformationDOMWriter($writer, $template);
-                if ($this->translateResult) {
-                    if (self::$translateDictionaryAlpha) {
-                        // translate data-dict attributes
-                        $writer = new TranslationDOMWriter($writer, Dictionary::getInstance(), $useInstructions->rootUrl);
-                    }
-                    
-                    if (self::$translateDictionary) {
-                        // translate sfd:dict attributes
-                        $linkInstructions = $context->lookupLinkInstructions();
-                        $writer = new TranslationDOMWriter2($writer, Dictionary::getInstance(), $linkInstructions->dictionaryUrls);
-                    }
+        if ($useInstructions->templateUrl !== null && $type === self::resultIsXslTemplate()) {
+            $template = Module::resolveToResult($useInstructions->templateUrl->withStreamIdentifier(Executable::resultIsXml()));
+            return new ResultStrategies(new ProxyStreamBuilder($template));
+        }
+        
+        $url = $context->createRealUrl($type)->withFragment('');
+        $templateUrl = $type === self::resultIsXslSource()
+            ? null
+            : $useInstructions->templateUrl;
+        $writer = new AssetFragmentDOMWriter($useInstructions->rootUrl);
+        
+        foreach ($useInstructions->dataWriters as $data) {
+            $writer->appendChild($data);
+        }
+        
+        if ($templateUrl !== null) {
+            $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(Executable::resultIsXml()));
+            $writer = new TransformationDOMWriter($writer, $template, $url);
+            if ($this->translateResult) {
+                if (self::$translateDictionaryAlpha) {
+                    // translate data-dict attributes
+                    $writer = new TranslationDOMWriter($writer, Dictionary::getInstance(), $useInstructions->rootUrl);
                 }
-            }
-            
-            if ($this->decorateResult) {
-                $linkInstructions = $context->lookupLinkInstructions();
-                // add all <link> and <script> elements
-                $writer = new DecoratedDOMWriter($writer, $linkInstructions->stylesheetUrls, $linkInstructions->scriptUrls, $linkInstructions->moduleUrls, $linkInstructions->contentUrls);
+                
+                if (self::$translateDictionary) {
+                    // translate sfd:dict attributes
+                    $linkInstructions = $context->lookupLinkInstructions();
+                    $writer = new TranslationDOMWriter2($writer, Dictionary::getInstance(), $linkInstructions->dictionaryUrls);
+                }
             }
         }
         
+        if ($this->decorateResult) {
+            $linkInstructions = $context->lookupLinkInstructions();
+            // add all <link> and <script> elements
+            $writer = new DecoratedDOMWriter($writer, $linkInstructions->stylesheetUrls, $linkInstructions->scriptUrls, $linkInstructions->moduleUrls, $linkInstructions->contentUrls);
+        }
         if ($this->cacheResult) {
             $writer = new DOMWriterMemoryCache($writer);
         }

@@ -67,11 +67,11 @@ final class SitemapRepresentationsTest extends TestCase {
     
     #[Test]
     #[DataProvider('xmlReferences')]
-    public function testDocumentUriIdentifiesCanonicalRepresentation(string $reference): void {
+    public function testDocumentUriUsesTheTargetAssetLocation(string $reference): void {
         $document = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://slothsoft@farah' . $reference))->toDocument();
         
         $this->assertNotNull($document->documentElement, $reference . ' must expose a populated DOM document.');
-        $canonical = Module::resolveToResult(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap'))->createRealUrl();
+        $canonical = Module::resolveToExecutable(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap'))->createRealUrl()->withFragment('');
         $this->assertSame((string) $canonical, $document->documentURI, $reference);
     }
     
@@ -98,19 +98,25 @@ final class SitemapRepresentationsTest extends TestCase {
     }
     
     /** @return iterable<string, array{string}> */
-    public static function jsonReferences(): iterable {
+    public static function jsonAliases(): iterable {
         foreach (self::JSON_REFERENCES as $reference) {
-            yield $reference => [$reference];
+            if ($reference !== '/current-sitemap#json') {
+                yield $reference => [$reference];
+            }
         }
     }
     
     #[Test]
-    #[DataProvider('jsonReferences')]
-    public function testJsonReferencesShareTheSameResult(string $reference): void {
+    #[DataProvider('jsonAliases')]
+    public function testJsonAliasesShareWritersWithTheTarget(string $reference): void {
         $expected = Module::resolveToResult(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap#json'));
         $actual = Module::resolveToResult(FarahUrl::createFromReference('farah://slothsoft@farah' . $reference));
         
-        $this->assertSame($expected, $actual, $reference);
+        $this->assertNotSame($expected, $actual, $reference);
+        $this->assertSame($expected->lookupStringWriter(), $actual->lookupStringWriter(), $reference);
+        $this->assertSame($expected->lookupStreamWriter(), $actual->lookupStreamWriter(), $reference);
+        $this->assertSame($expected->lookupChunkWriter(), $actual->lookupChunkWriter(), $reference);
+        $this->assertSame($expected->lookupFileWriter(), $actual->lookupFileWriter(), $reference);
     }
     
     #[Test]

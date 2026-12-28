@@ -71,7 +71,7 @@ final readonly class StringWriterStreamBuilder implements StreamBuilderStrategyI
     }
     
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface {
-        return $this->writer instanceof DOMWriterInterface ? $this->writer : new DOMWriterFromStringWriter($this->writer);
+        return $this->writer instanceof DOMWriterInterface ? $this->writer : new DOMWriterFromStringWriter($this->writer, (string) $context->createRealUrl());
     }
     
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface {

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\DOMWriter;
 
 use DOMDocument;
+use Ds\Vector;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
@@ -15,20 +16,17 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  * @author Daniel Schulz
  * @since 2018-06-28
  */
-final class AssetFragmentDOMWriter implements DOMWriterInterface {
+final readonly class AssetFragmentDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private FarahUrl $url;
+    private Vector $children;
     
-    /** @var list<DOMWriterInterface> */
-    private array $children = [];
-    
-    public function __construct(FarahUrl $url) {
-        $this->url = $url;
+    public function __construct(private FarahUrl $url) {
+        $this->children = new Vector();
     }
     
     public function appendChild(DOMWriterInterface $child): void {
-        $this->children[] = $child;
+        $this->children->push($child);
     }
     
     public function toDocument(): DOMDocument {

@@ -65,15 +65,21 @@ final readonly class ChunkWriterStreamBuilder implements StreamBuilderStrategyIn
     }
     
     public function buildStreamWriter(ResultInterface $context): StreamWriterInterface {
-        return $this->writer instanceof StreamWriterInterface ? $this->writer : new StreamWriterFromChunkWriter($this->writer, $this->isBufferable);
+        return $this->writer instanceof StreamWriterInterface
+            ? $this->writer
+            : new StreamWriterFromChunkWriter($this->writer, $this->isBufferable);
     }
     
     public function buildFileWriter(ResultInterface $context): FileWriterInterface {
-        return $this->writer instanceof FileWriterInterface ? $this->writer : new FileWriterFromStringWriter($this->buildStringWriter($context));
+        return $this->writer instanceof FileWriterInterface
+            ? $this->writer
+            : new FileWriterFromStringWriter($this->buildStringWriter($context));
     }
     
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface {
-        return $this->writer instanceof DOMWriterInterface ? $this->writer : new DOMWriterFromStringWriter($this->buildStringWriter($context));
+        return $this->writer instanceof DOMWriterInterface
+            ? $this->writer
+            : new DOMWriterFromStringWriter($this->buildStringWriter($context));
     }
     
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface {
@@ -81,6 +87,8 @@ final readonly class ChunkWriterStreamBuilder implements StreamBuilderStrategyIn
     }
     
     public function buildStringWriter(ResultInterface $context): StringWriterInterface {
-        return $this->writer instanceof StringWriterInterface ? $this->writer : new StringWriterFromChunkWriter($this->writer);
+        return $this->writer instanceof StringWriterInterface
+            ? $this->writer
+            : new StringWriterFromChunkWriter($this->writer);
     }
 }

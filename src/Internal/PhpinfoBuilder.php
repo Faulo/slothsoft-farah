@@ -9,6 +9,7 @@ use Masterminds\HTML5;
 use Slothsoft\Core\IO\Writable\Delegates\ChunkWriterFromChunksDelegate;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\Exception\MalformedDocumentException;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
@@ -42,18 +43,23 @@ final class PhpinfoBuilder implements ExecutableBuilderStrategyInterface {
                     yield htmlentities(self::getContent(), ENT_XML1 | ENT_DISALLOWED, 'UTF-8');
                     yield '</pre>';
                 }), 'phpinfo.xhtml'),
-            default => new DOMWriterResultBuilder(
-                new DOMWriterFromDocumentDelegate(function (): DOMDocument {
-                    $document = (new HTML5())->loadHTML(self::getContent());
-                    $root = $document->documentElement ?? throw new MalformedDocumentException('phpinfo');
-                    foreach ([...$root->attributes] as $attr) {
-                        $root->removeAttributeNode($attr);
-                    }
-                    return $document;
-                }), 'phpinfo'),
+            default => new DOMWriterResultBuilder(self::createDocumentWriter($context->createRealUrl($args)), 'phpinfo'),
         };
         
         return new ExecutableStrategies($resultBuilder);
     }
+    
+    private static function createDocumentWriter(FarahUrl $url): DOMWriterFromDocumentDelegate {
+        return new DOMWriterFromDocumentDelegate(static function () use ($url): DOMDocument {
+            $document = (new HTML5())->loadHTML(self::getContent());
+            $document->documentURI = (string) $url;
+            $root = $document->documentElement ?? throw new MalformedDocumentException('phpinfo');
+            foreach (iterator_to_array($root->attributes, false) as $attr) {
+                $root->removeAttributeNode($attr);
+            }
+            return $document;
+        });
+    }
+    
 }
 

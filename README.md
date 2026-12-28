@@ -214,7 +214,9 @@ The normalizer reads source elements in one traversal, emits escaped XML with de
 
 Use `FarahUrl::getQueryArguments()` to read the parsed `FarahUrlArguments` object; `getQuery()` returns its query string. The former `getArguments()` accessor remains available as a deprecated alias.
 
-A proxy's default result uses the stream selected by its manifest reference. For example, `/current-sitemap/json` selects `/current-sitemap#json`, returns JSON, and retains `#json` in `createRealUrl()`. An explicit stream on the proxy overrides that selection. Equivalent proxy references reuse the target's cached result instance. Stream identifiers come from the object pool and are compared by identity; pass URL strings across process boundaries rather than serializing pooled URL objects.
+A proxy's default result uses the stream selected by its manifest reference. For example, `/current-sitemap/json` selects `/current-sitemap#json`, returns JSON, and retains `#json` in `createRealUrl()`. An explicit stream on the proxy overrides that selection. The proxy has its own result and shares the target's writers. The `#xsl-template` stream of a transformation similarly proxies the template's XML result. Stream identifiers come from the object pool and are compared by identity; pass URL strings across process boundaries rather than serializing pooled URL objects.
+
+Farah's document producers use the resolved asset URL with its canonical arguments as the DOM document URI. The URI omits the stream identifier, so HTML and XML serializations can share the same document location. A supplied DOM writer retains the URI chosen by its producer.
 
 Farah normalizes `/a` and `/a/` to the same asset path, `/a`. A relative child path appends to the entire base path, so `child` resolves to `/a/child` from either form. RFC 3986 merges relative paths with the base path up to its last slash. [RFC 3986 path merging](https://www.rfc-editor.org/rfc/rfc3986.html#section-5.2.3)
 

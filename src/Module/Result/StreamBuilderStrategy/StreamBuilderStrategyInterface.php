@@ -39,6 +39,7 @@ interface StreamBuilderStrategyInterface {
     
     /**
      * Build a writer that exposes the result as a DOM document.
+     * Writers parsing Farah assets use the resolved URL without its stream identifier as the document URI.
      */
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface;
     

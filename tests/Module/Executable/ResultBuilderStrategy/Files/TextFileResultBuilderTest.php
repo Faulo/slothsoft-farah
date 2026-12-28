@@ -9,6 +9,9 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\Module\Executable\ExecutableInterface;
+use Slothsoft\Farah\Module\Result\ResultInterface;
 use SplFileInfo;
 
 /**
@@ -37,9 +40,15 @@ final class TextFileResultBuilderTest extends TestCase {
         $file = temp_file(__METHOD__);
         file_put_contents($file, $contents);
         try {
-            $builder = new TextFileResultBuilder(FarahUrl::createFromReference('farah://test@test'), new SplFileInfo($file));
-            $element = $builder->toElement(new DOMDocument());
-            $this->assertSame($contents, $element->textContent);
+            $url = FarahUrl::createFromReference('farah://test@test?value=sample#xml');
+            $type = Executable::resultIsXml();
+            $builder = new TextFileResultBuilder($url, new SplFileInfo($file));
+            $context = $this->createMock(ExecutableInterface::class);
+            $streamBuilder = $builder->buildResultStrategies($context, $type)->streamBuilder;
+            $document = $streamBuilder->buildDOMWriter($this->createMock(ResultInterface::class))->toDocument();
+            
+            $this->assertSame($contents, $document->documentElement?->textContent);
+            $this->assertSame((string) $url->withFragment(''), $document->documentURI);
         } finally {
             unlink($file);
         }

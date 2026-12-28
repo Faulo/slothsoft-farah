@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Executable;
 
+use JsonException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,12 +39,12 @@ final class ExecutableTest extends TestCase {
         $this->assertTrue(class_exists(Executable::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\Executable'!");
     }
     
-    /** @throws \JsonException */
+    /** @throws JsonException */
     #[Test]
     #[TestWith([false])]
     #[TestWith([true])]
     #[RunInSeparateProcess]
-    public function testProxyStreamsPreserveTargetIdentityAndLookupOrder(bool $isReversed): void {
+    public function testProxyStreamsShareTargetWritersInEitherLookupOrder(bool $isReversed): void {
         Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
         $base = FarahUrl::createFromReference('farah://slothsoft@farah/');
         $cases = [
@@ -67,14 +68,21 @@ final class ExecutableTest extends TestCase {
                 $real = Module::resolveToResult($realUrl);
                 
                 $this->assertSame($mime, $result->lookupMimeType(), $reference);
-                $this->assertSame($real, $result, $reference);
+                if ($url->withFragment('') === $realUrl->withFragment('')) {
+                    $this->assertSame($real, $result, $reference);
+                } else {
+                    $this->assertNotSame(Module::resolveToAsset($realUrl), Module::resolveToAsset($url), $reference);
+                    $this->assertNotSame(Module::resolveToExecutable($realUrl), Module::resolveToExecutable($url), $reference);
+                    $this->assertNotSame($real, $result, $reference);
+                    $this->assertSame($url, $result->createUrl()->withQuery(''), $reference);
+                }
                 $this->assertSame((string) $realUrl, (string) $result->createRealUrl()->withQuery(''), $reference);
                 $this->assertSame($result, Module::resolveToResult($url));
-                $this->assertSame($real->lookupStringWriter()->toString(), $result->lookupStringWriter()->toString());
+                $this->assertSame($real->lookupStringWriter(), $result->lookupStringWriter(), $reference);
                 if ($mime === 'application/json') {
                     $this->assertIsArray(json_decode($result->lookupStringWriter()->toString(), true, 512, JSON_THROW_ON_ERROR));
                 } else {
-                    $this->assertSame($real->lookupDOMWriter()->toDocument(), $result->lookupDOMWriter()->toDocument());
+                    $this->assertSame($real->lookupDOMWriter(), $result->lookupDOMWriter(), $reference);
                 }
             }
         }
@@ -90,6 +98,42 @@ final class ExecutableTest extends TestCase {
         
         $this->assertSame('text/html', $result->lookupMimeType());
         $this->assertSame($reference, (string) $result->createRealUrl());
+        $this->assertSame((string) $url->withFragment(''), $result->lookupDOMWriter()->toDocument()->documentURI);
+    }
+    
+    #[Test]
+    #[TestWith([''])]
+    #[TestWith(['?includes=embed'])]
+    #[RunInSeparateProcess]
+    public function testXslTemplateStreamProxiesTheTemplateInUse(string $query): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-page' . $query . '#xsl-template');
+        $templateUrl = FarahUrl::createFromReference('farah://slothsoft@farah/xsl/html' . $query);
+        $template = Module::resolveToResult($templateUrl->withFragment('xml'));
+        $result = Module::resolveToResult($url);
+        
+        if ($query !== '') {
+            $this->assertNotSame(Module::resolveToResult($templateUrl), $template);
+            $this->assertSame($templateUrl->withFragment('xml'), $result->createRealUrl());
+        }
+        $this->assertNotSame($template, $result);
+        $this->assertSame($url, $result->createUrl());
+        $this->assertSame($template->createRealUrl(), $result->createRealUrl());
+        $this->assertSame($template->lookupDOMWriter(), $result->lookupDOMWriter());
+        $this->assertSame($template->lookupStringWriter(), $result->lookupStringWriter());
+        $this->assertSame('application/xslt+xml', $result->lookupMimeType());
+        $this->assertSame((string) $templateUrl, $result->lookupDOMWriter()->toDocument()->documentURI);
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testXslSourceKeepsTheAssetUrlInItsMetadata(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-page');
+        $source = Module::resolveToResult($url->withFragment('xsl-source'));
+        $document = $source->lookupDOMWriter()->toDocument();
+        
+        $this->assertSame($url->withFragment('xsl-source'), $source->createRealUrl());
+        $this->assertSame((string) $url, $document->documentURI);
+        $this->assertSame((string) $url, $document->documentElement?->getAttribute('url'));
     }
     
     #[Test]

@@ -18,10 +18,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  */
 final readonly class ProxyStreamBuilder implements StreamBuilderStrategyInterface {
     
-    private ResultInterface $proxy;
-    
-    public function __construct(ResultInterface $proxy) {
-        $this->proxy = $proxy;
+    public function __construct(private ResultInterface $proxy) {
     }
     
     public function buildStreamMimeType(ResultInterface $context): string {

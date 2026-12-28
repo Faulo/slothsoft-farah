@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep proxy results distinct while sharing the target's cached writers. Expose the selected template's canonical URL and writers through `#xsl-template`.
+- Use the resolved asset URL without its stream identifier as the base URI for Farah-built DOM documents.
+
 ## [2.0.0-RC1] - 2026-12-23
 
 ### Added

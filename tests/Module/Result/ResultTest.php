@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
-use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInterface;
@@ -61,23 +60,19 @@ final class ResultTest extends TestCase {
     }
     
     #[Test]
-    public function testDocumentUriBelongsToResultWithoutChangingSharedSource(): void {
+    public function testPreservesDocumentAndUriFromBuilder(): void {
         $source = new DOMDocument();
         $source->loadXML('<source/>');
         $source->documentURI = 'file:///shared.xml';
         $builder = $this->createMock(StreamBuilderStrategyInterface::class);
         $builder->method('buildDOMWriter')->willReturn(new DOMWriterFromDocumentDelegate(static fn() => $source));
         $builder->method('buildStreamIsBufferable')->willReturn(true);
-        foreach (['first', 'second'] as $name) {
-            $url = FarahUrl::createFromReference('farah://slothsoft@farah/' . $name . '?value=1#xml');
-            $owner = $this->createMock(ExecutableInterface::class);
-            $owner->method('createRealUrl')->willReturn($url);
-            $result = new Result($owner, $url->getStreamIdentifier(), new ResultStrategies($builder));
-            $document = $result->lookupDOMWriter()->toDocument();
-            $this->assertSame((string) $url, $document->documentURI);
-            $this->assertNotSame($source, $document);
-            $this->assertSame($document, $result->lookupDOMWriter()->toDocument());
-        }
-        $this->assertSame('file:///shared.xml', $source->documentURI);
+        $owner = $this->createMock(ExecutableInterface::class);
+        $owner->expects($this->never())->method('createRealUrl');
+        $result = new Result($owner, FarahUrlStreamIdentifier::createEmpty(), new ResultStrategies($builder));
+        
+        $document = $result->lookupDOMWriter()->toDocument();
+        $this->assertSame($source, $document);
+        $this->assertSame('file:///shared.xml', $document->documentURI);
     }
 }

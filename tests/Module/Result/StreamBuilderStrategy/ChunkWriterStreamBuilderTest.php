@@ -11,6 +11,7 @@ use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\IO\Writable\ChunkWriterInterface;
 use Slothsoft\Core\IO\Writable\Delegates\ChunkWriterFromChunksDelegate;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 
@@ -90,10 +91,13 @@ final class ChunkWriterStreamBuilderTest extends TestCase {
         
         $sut = $this->createSuT($expected, $name);
         $context = $this->createMock(ResultInterface::class);
+        $url = FarahUrl::createFromReference('farah://test@test?value=sample');
+        $context->method('createRealUrl')->willReturn($url->withFragment('xml'));
         
         $actual = $sut->buildDOMWriter($context)->toDocument();
         
         $this->assertThat($actual, new DOMNodeEqualTo((new DOMHelper())->parse($expected)));
+        $this->assertSame((string) $url, $actual->documentURI);
     }
     
     #[Test]

@@ -76,7 +76,9 @@ final class FileWriterStreamBuilder implements FileWriterInterface, StreamBuilde
     }
     
     public function buildStreamWriter(ResultInterface $context): StreamWriterInterface {
-        return $this->writer instanceof StreamWriterInterface ? $this->writer : new StreamWriterFromFileWriter($this->writer);
+        return $this->writer instanceof StreamWriterInterface
+            ? $this->writer
+            : new StreamWriterFromFileWriter($this->writer);
     }
     
     public function buildFileWriter(ResultInterface $context): FileWriterInterface {
@@ -84,14 +86,20 @@ final class FileWriterStreamBuilder implements FileWriterInterface, StreamBuilde
     }
     
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface {
-        return $this->writer instanceof DOMWriterInterface ? $this->writer : new DOMWriterFromFileWriter($this->writer, (string) $context->createUrl());
+        return $this->writer instanceof DOMWriterInterface
+            ? $this->writer
+            : new DOMWriterFromFileWriter($this->writer, (string) $context->createRealUrl()->withFragment(''));
     }
     
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface {
-        return $this->writer instanceof ChunkWriterInterface ? $this->writer : new ChunkWriterFromFileWriter($this->writer);
+        return $this->writer instanceof ChunkWriterInterface
+            ? $this->writer
+            : new ChunkWriterFromFileWriter($this->writer);
     }
     
     public function buildStringWriter(ResultInterface $context): StringWriterInterface {
-        return $this->writer instanceof StringWriterInterface ? $this->writer : new StringWriterFromFileWriter($this->writer);
+        return $this->writer instanceof StringWriterInterface
+            ? $this->writer
+            : new StringWriterFromFileWriter($this->writer);
     }
 }
