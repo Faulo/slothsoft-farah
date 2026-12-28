@@ -17,10 +17,6 @@ def report(def body) {
 def runComposerTest(def version, def variant) {
 	unstable {
         exec "composer update --no-interaction --no-progress --prefer-${variant}"
-        if (!isUnix()) {
-            // Windows containers can mirror the path repository. A new gitlink alone leaves Composer's package reference unchanged.
-            exec "composer reinstall slothsoft/farah-testing --no-interaction --no-progress"
-        }
 
         exec "php vendor/bin/phpunit --log-junit .reports/${version}-${variant}.xml"
 	}
