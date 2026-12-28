@@ -71,7 +71,7 @@ final class SitemapRepresentationsTest extends TestCase {
         $document = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://slothsoft@farah' . $reference))->toDocument();
         
         $this->assertNotNull($document->documentElement, $reference . ' must expose a populated DOM document.');
-        $canonical = Module::resolveToExecutable(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap'))->createRealUrl()->withFragment('');
+        $canonical = Module::resolveToExecutable(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap'))->createRealUrl();
         $this->assertSame((string) $canonical, $document->documentURI, $reference);
     }
     

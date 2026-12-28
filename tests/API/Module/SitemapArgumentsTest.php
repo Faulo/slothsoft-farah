@@ -55,7 +55,7 @@ final class SitemapArgumentsTest extends TestCase {
         $this->assertInstanceOf(DOMElement::class, $firstRoot);
         $this->assertSame('http://example.test/', $firstRoot->getAttribute('url'));
         $this->assertSame('1.1', $firstRoot->getAttribute('version'));
-        $this->assertSame((string) $first->createRealUrl()->withFragment(''), $firstDocument->documentURI);
+        $this->assertSame((string) $first->createRealUrl(), $firstDocument->documentURI);
         $this->assertSame($first, Module::resolveToExecutable($first->createUrl()));
         
         $second = Module::resolveToExecutable($url);
@@ -66,7 +66,7 @@ final class SitemapArgumentsTest extends TestCase {
         $this->assertNotSame($firstDocument, $secondDocument);
         $this->assertSame('https://example.test/', $secondRoot->getAttribute('url'));
         $this->assertSame(Domain::NS_RUNTIME, $secondRoot->namespaceURI);
-        $this->assertSame((string) $second->createRealUrl()->withFragment(''), $secondDocument->documentURI);
+        $this->assertSame((string) $second->createRealUrl(), $secondDocument->documentURI);
         $this->assertSame($secondDocument, Module::resolveToDOMWriter($second->createUrl())->toDocument());
         
         $jsonUrl = $second->createUrl()->withFragment('json');

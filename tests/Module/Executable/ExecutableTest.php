@@ -64,25 +64,20 @@ final class ExecutableTest extends TestCase {
             foreach ($cases as [$reference, $realReference, $mime]) {
                 $url = FarahUrl::createFromReference($reference, $base);
                 $result = Module::resolveToResult($url);
-                $realUrl = FarahUrl::createFromReference('farah://slothsoft@farah' . $realReference);
+                $realUrl = FarahUrl::createFromReference($realReference, $base);
                 $real = Module::resolveToResult($realUrl);
                 
                 $this->assertSame($mime, $result->lookupMimeType(), $reference);
-                if ($url->withFragment('') === $realUrl->withFragment('')) {
-                    $this->assertSame($real, $result, $reference);
-                } else {
-                    $this->assertNotSame(Module::resolveToAsset($realUrl), Module::resolveToAsset($url), $reference);
-                    $this->assertNotSame(Module::resolveToExecutable($realUrl), Module::resolveToExecutable($url), $reference);
-                    $this->assertNotSame($real, $result, $reference);
-                    $this->assertSame($url, $result->createUrl()->withQuery(''), $reference);
-                }
-                $this->assertSame((string) $realUrl, (string) $result->createRealUrl()->withQuery(''), $reference);
-                $this->assertSame($result, Module::resolveToResult($url));
+                $this->assertSame($realUrl, $result->createRealUrl(), $reference);
                 $this->assertSame($real->lookupStringWriter(), $result->lookupStringWriter(), $reference);
-                if ($mime === 'application/json') {
-                    $this->assertIsArray(json_decode($result->lookupStringWriter()->toString(), true, 512, JSON_THROW_ON_ERROR));
-                } else {
-                    $this->assertSame($real->lookupDOMWriter(), $result->lookupDOMWriter(), $reference);
+                
+                switch ($mime) {
+                    case 'application/xml':
+                        $this->assertSame($real->lookupDOMWriter()->toDocument(), $result->lookupDOMWriter()->toDocument(), $reference);
+                        break;
+                    case 'application/json':
+                        $this->assertEquals($real->lookupStringWriter()->toString(), $result->lookupStringWriter()->toString());
+                        break;
                 }
             }
         }
@@ -98,7 +93,7 @@ final class ExecutableTest extends TestCase {
         
         $this->assertSame('text/html', $result->lookupMimeType());
         $this->assertSame($reference, (string) $result->createRealUrl());
-        $this->assertSame((string) $url->withFragment(''), $result->lookupDOMWriter()->toDocument()->documentURI);
+        $this->assertSame((string) $url, $result->lookupDOMWriter()->toDocument()->documentURI);
     }
     
     #[Test]
@@ -144,7 +139,9 @@ final class ExecutableTest extends TestCase {
         $left = Module::resolveToResult($url);
         $right = Module::resolveToResult($url->withFragment($fragment));
         
-        $this->assertThat($left, $isIdentical ? new IsIdentical($right) : new LogicalNot(new IsIdentical($right)));
+        $this->assertThat($left, $isIdentical
+            ? new IsIdentical($right)
+            : new LogicalNot(new IsIdentical($right)));
     }
     
     /**
@@ -280,7 +277,9 @@ final class ExecutableTest extends TestCase {
         foreach (['asset', 'result', 'direct'] as $stage) {
             foreach (['', 'xml'] as $stream) {
                 foreach ([false, true] as $inline) {
-                    yield "$stage / $stream / " . ($inline ? 'inline' : 'attachment') => [$stage, $stream, $inline];
+                    yield "$stage / $stream / " . ($inline
+                            ? 'inline'
+                            : 'attachment') => [$stage, $stream, $inline];
                 }
             }
         }

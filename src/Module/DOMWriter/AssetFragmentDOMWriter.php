@@ -9,6 +9,7 @@ use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Module\Asset\AssetInterface;
 
 /**
  * DOM writer that serializes Farah asset fragment metadata.
@@ -19,6 +20,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 final readonly class AssetFragmentDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
+    /** @var Vector<DOMWriterInterface> */
     private Vector $children;
     
     public function __construct(private FarahUrl $url) {

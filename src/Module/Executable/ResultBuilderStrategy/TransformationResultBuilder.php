@@ -64,7 +64,6 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
             return new ResultStrategies(new ProxyStreamBuilder($template));
         }
         
-        $url = $context->createRealUrl($type)->withFragment('');
         $templateUrl = $type === self::resultIsXslSource()
             ? null
             : $useInstructions->templateUrl;
@@ -76,7 +75,7 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         
         if ($templateUrl !== null) {
             $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(Executable::resultIsXml()));
-            $writer = new TransformationDOMWriter($writer, $template, $url);
+            $writer = new TransformationDOMWriter($writer, $template);
             if ($this->translateResult) {
                 if (self::$translateDictionaryAlpha) {
                     // translate data-dict attributes

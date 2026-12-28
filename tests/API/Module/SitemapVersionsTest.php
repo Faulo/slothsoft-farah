@@ -71,7 +71,7 @@ final class SitemapVersionsTest extends TestCase {
         $this->assertSame($output, Module::resolveToDOMWriter($url->withQuery('unused=value'))->toDocument());
         $this->assertSame($namespace, $root->namespaceURI);
         $this->assertSame($outputVersion, $root->getAttribute('version'));
-        $this->assertSame((string) $result->createRealUrl()->withFragment(''), $output->documentURI);
+        $this->assertSame((string) $result->createRealUrl(), $output->documentURI);
         $this->assertSame((string) $sourceUrl, $result->createRealUrl()->getQueryArguments()->get('sitemap'));
         $this->assertSame('https', $result->createRealUrl()->getQueryArguments()->get('scheme'));
         $this->assertSame('example.test', $root->getAttribute('title'));

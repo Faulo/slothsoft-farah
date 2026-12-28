@@ -88,7 +88,7 @@ final class FileWriterStreamBuilder implements FileWriterInterface, StreamBuilde
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface {
         return $this->writer instanceof DOMWriterInterface
             ? $this->writer
-            : new DOMWriterFromFileWriter($this->writer, (string) $context->createRealUrl()->withFragment(''));
+            : new DOMWriterFromFileWriter($this->writer, (string) $context->createRealUrl());
     }
     
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface {
