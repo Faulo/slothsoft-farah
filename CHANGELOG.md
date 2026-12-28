@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Rebuild cached manifests and sub-manifests when the normalized asset format changes, even if the XML files are unchanged.
 - Share cached results for equivalent selectors, including XML files with embedded includes and proxies with a named default. Preserve explicit overrides that change a proxy's representation.
 - Keep proxy results distinct while sharing the target's cached writers. Expose the selected template's canonical URL and writers through `#xsl-template`.
 - Use the canonical real URL as the document URI for default XML representations, including transformed documents and XML parsed from chunks.

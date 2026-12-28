@@ -49,6 +49,7 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
         
         $tmpFile = $manifest->createCacheFile('manifest.tmp', $directory, FarahUrlArguments::createFromValueList([
             'loader' => hash_file('sha256', __FILE__),
+            'format' => Manifest::CACHE_VERSION,
             'path' => $xmlFile->getRealPath()
         ]));
         

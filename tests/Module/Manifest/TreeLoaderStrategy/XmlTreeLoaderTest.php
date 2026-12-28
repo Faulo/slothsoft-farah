@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use SplFileInfo;
 
@@ -55,6 +56,7 @@ final class XmlTreeLoaderTest extends TestCase {
                 $this->assertNull($path);
                 $this->assertSame(realpath($this->manifestPath), $arguments->get('path'));
                 $this->assertSame(hash_file('sha256', $loaderFile), $arguments->get('loader'));
+                $this->assertSame(Manifest::CACHE_VERSION, $arguments->get('format'));
                 return $this->cacheFile ?? new SplFileInfo($this->cachePath);
             }
         );

@@ -24,6 +24,9 @@ use SplFileInfo;
  */
 final class Manifest implements ManifestInterface {
     
+    /** Bump when normalized elements from an older cache cannot be used. */
+    public const CACHE_VERSION = '2';
+    
     // asset tags
     public const TAG_FRAGMENT = 'fragment';
     

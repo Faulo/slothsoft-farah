@@ -8,6 +8,7 @@ use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\FileNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use Throwable;
 
@@ -28,6 +29,7 @@ final class XmlTreeLoader implements TreeLoaderStrategyInterface {
         
         $tmpFile = $context->createCacheFile('manifest.tmp', null, FarahUrlArguments::createFromValueList([
             'loader' => hash_file('sha256', __FILE__),
+            'format' => Manifest::CACHE_VERSION,
             'path' => $xmlFile->getRealPath()
         ]));
         

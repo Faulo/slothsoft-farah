@@ -69,6 +69,7 @@ final class FromSubManifestPathResolverTest extends TestCase {
                 $this->assertSame(self::DIRECTORY, $path);
                 $this->assertSame(realpath($this->manifestPath), $arguments->get('path'));
                 $this->assertSame(hash_file('sha256', $loaderFile), $arguments->get('loader'));
+                $this->assertSame(Manifest::CACHE_VERSION, $arguments->get('format'));
                 return $this->cacheFile ?? new SplFileInfo($this->cachePath);
             }
         );
