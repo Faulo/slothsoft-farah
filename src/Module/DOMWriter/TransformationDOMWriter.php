@@ -20,7 +20,7 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
 final readonly class TransformationDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    public function __construct(private DOMWriterInterface $source, private DOMWriterInterface $template) {
+    public function __construct(private DOMWriterInterface $source, private DOMWriterInterface $template, private ?FarahUrl $url = null) {
     }
     
     public function toDocument(): DOMDocument {
@@ -32,6 +32,9 @@ final readonly class TransformationDOMWriter implements DOMWriterInterface {
             throw new EmptyTransformationException($this->source->toDocument()->documentElement?->getAttribute(Manifest::ATTR_ID) ?? '', $this->template->toDocument()->documentURI);
         }
         
+        if ($this->url !== null) {
+            $resultDoc->documentURI = (string) $this->url;
+        }
         return $resultDoc;
     }
 }

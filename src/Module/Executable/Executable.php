@@ -76,18 +76,16 @@ final class Executable implements ExecutableInterface {
         return $this->linkInstructions;
     }
     
+    public function normalizeStreamIdentifier(FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return $this->strategies->resultBuilder->normalizeStreamIdentifier($this, $requested);
+    }
+    
     public function lookupResult(FarahUrlStreamIdentifier|string $type): ResultInterface {
         if (is_string($type)) {
             $type = FarahUrlStreamIdentifier::createFromString($type);
         }
         
-        return $this->lookupResultTyped($type);
-    }
-    
-    private function lookupResultTyped(FarahUrlStreamIdentifier $type): ResultInterface {
-        if ($type !== self::resultIsDefault() and ! $this->strategies->resultBuilder->isDifferentFromDefault($type)) {
-            $type = self::resultIsDefault();
-        }
+        $type = $this->normalizeStreamIdentifier($type);
         if (! $this->results->has($type)) {
             $this->results->put($type, $this->createResult($type));
         }

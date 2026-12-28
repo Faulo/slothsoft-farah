@@ -28,8 +28,10 @@ final readonly class DOMWriterResultBuilder implements ResultBuilderStrategyInte
         $this->fileName = $fileName;
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return $type === Executable::resultIsHtml();
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return $requested === Executable::resultIsHtml()
+            ? $requested
+            : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {

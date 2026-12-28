@@ -92,7 +92,7 @@ final class ChunkWriterStreamBuilderTest extends TestCase {
         $sut = $this->createSuT($expected, $name);
         $context = $this->createMock(ResultInterface::class);
         $url = FarahUrl::createFromReference('farah://test@test?value=sample');
-        $context->method('createRealUrl')->willReturn($url->withFragment('xml'));
+        $context->method('createRealUrl')->willReturn($url);
         
         $actual = $sut->buildDOMWriter($context)->toDocument();
         

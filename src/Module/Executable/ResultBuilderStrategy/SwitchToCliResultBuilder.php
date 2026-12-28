@@ -29,8 +29,8 @@ final readonly class SwitchToCliResultBuilder implements ResultBuilderStrategyIn
         $this->fileName = $fileName;
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return false;
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {

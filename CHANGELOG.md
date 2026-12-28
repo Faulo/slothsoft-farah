@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()` and expose normalization on `ExecutableInterface`. See the README for migration instructions.
+
 ### Fixed
 
+- Share cached results for equivalent selectors, including XML files with embedded includes and proxies with a named default. Preserve explicit overrides that change a proxy's representation.
 - Keep proxy results distinct while sharing the target's cached writers. Expose the selected template's canonical URL and writers through `#xsl-template`.
-- Use the resolved asset URL without its stream identifier as the base URI for Farah-built DOM documents.
+- Use the canonical real URL as the document URI for default XML representations, including transformed documents and XML parsed from chunks.
 
 ## [2.0.0-RC1] - 2026-12-23
 

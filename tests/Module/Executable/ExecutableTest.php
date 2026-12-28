@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Executable;
 
-use JsonException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -12,6 +11,7 @@ use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\Constraint\LogicalNot;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Slothsoft\Core\MimeTypeDictionary;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
 use Slothsoft\Farah\Exception\HttpDownloadException;
 use Slothsoft\Farah\Exception\HttpDownloadExecutableException;
@@ -39,7 +39,6 @@ final class ExecutableTest extends TestCase {
         $this->assertTrue(class_exists(Executable::class), "Failed to load class 'Slothsoft\Farah\Module\Executable\Executable'!");
     }
     
-    /** @throws JsonException */
     #[Test]
     #[TestWith([false])]
     #[TestWith([true])]
@@ -68,7 +67,7 @@ final class ExecutableTest extends TestCase {
                 $real = Module::resolveToResult($realUrl);
                 
                 $this->assertSame($mime, $result->lookupMimeType(), $reference);
-                $this->assertSame($realUrl, $result->createRealUrl(), $reference);
+                $this->assertSame($real->createUrl(), $result->createRealUrl(), $reference);
                 $this->assertSame($real->lookupStringWriter(), $result->lookupStringWriter(), $reference);
                 
                 switch ($mime) {
@@ -93,7 +92,7 @@ final class ExecutableTest extends TestCase {
         
         $this->assertSame('text/html', $result->lookupMimeType());
         $this->assertSame($reference, (string) $result->createRealUrl());
-        $this->assertSame((string) $url, $result->lookupDOMWriter()->toDocument()->documentURI);
+        $this->assertNotSame(Module::resolveToResult($url->withFragment('')), $result);
     }
     
     #[Test]
@@ -103,16 +102,13 @@ final class ExecutableTest extends TestCase {
     public function testXslTemplateStreamProxiesTheTemplateInUse(string $query): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-page' . $query . '#xsl-template');
         $templateUrl = FarahUrl::createFromReference('farah://slothsoft@farah/xsl/html' . $query);
-        $template = Module::resolveToResult($templateUrl->withFragment('xml'));
+        $template = Module::resolveToResult($templateUrl);
         $result = Module::resolveToResult($url);
         
-        if ($query !== '') {
-            $this->assertNotSame(Module::resolveToResult($templateUrl), $template);
-            $this->assertSame($templateUrl->withFragment('xml'), $result->createRealUrl());
-        }
+        $this->assertSame($template, Module::resolveToResult($templateUrl->withFragment('xml')));
         $this->assertNotSame($template, $result);
         $this->assertSame($url, $result->createUrl());
-        $this->assertSame($template->createRealUrl(), $result->createRealUrl());
+        $this->assertSame($templateUrl, $result->createRealUrl());
         $this->assertSame($template->lookupDOMWriter(), $result->lookupDOMWriter());
         $this->assertSame($template->lookupStringWriter(), $result->lookupStringWriter());
         $this->assertSame('application/xslt+xml', $result->lookupMimeType());
@@ -127,8 +123,73 @@ final class ExecutableTest extends TestCase {
         $document = $source->lookupDOMWriter()->toDocument();
         
         $this->assertSame($url->withFragment('xsl-source'), $source->createRealUrl());
-        $this->assertSame((string) $url, $document->documentURI);
         $this->assertSame((string) $url, $document->documentElement?->getAttribute('url'));
+    }
+    
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    #[RunInSeparateProcess]
+    public function testEquivalentStreamsShareCanonicalResultsInEitherOrder(bool $explicitFirst): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $base = FarahUrl::createFromReference('farah://slothsoft@farah/');
+        foreach ([
+                     ['/xsl/html?includes=embed', 'xml'],
+                     ['/xsl/html?includes=embed', 'unknown'],
+                     ['/sites', 'xml'],
+                     ['/current-sitemap/json', 'json'],
+                     ['farah://test@proxy-streams/chain', 'json'],
+                     ['/api', 'xsl-source'],
+                     ['/api', 'xsl-template']
+                 ] as [$path, $selector]) {
+            $url = FarahUrl::createFromReference($path, $base);
+            $explicit = $url->withFragment($selector);
+            $first = Module::resolveToResult($explicitFirst
+                ? $explicit
+                : $url);
+            $second = Module::resolveToResult($explicitFirst
+                ? $url
+                : $explicit);
+            $this->assertSame($first, $second, (string) $explicit);
+            $this->assertSame(Module::resolveToExecutable($url)->createUrl(), $first->createUrl());
+            $this->assertSame($first, Module::resolveToResult($first->createUrl()));
+            if (MimeTypeDictionary::isXml($first->lookupMimeType())) {
+                $document = $first->lookupDOMWriter()->toDocument();
+                $this->assertSame($document, $second->lookupDOMWriter()->toDocument());
+                $this->assertSame((string) $first->createRealUrl(), $document->documentURI);
+            }
+        }
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testProxyOverridesKeepAnExplicitSelectorWhenTargetDefaultsToXml(): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap/json');
+        $default = Module::resolveToResult($url);
+        $xml = Module::resolveToResult($url->withFragment('xml'));
+        $this->assertNotSame($default, $xml);
+        $this->assertSame('application/json', $default->lookupMimeType());
+        $this->assertSame('application/xml', $xml->lookupMimeType());
+        $this->assertSame('xml', $xml->createUrl()->getFragment());
+        $this->assertSame('', $xml->createRealUrl()->getFragment());
+        $this->assertSame($xml, Module::resolveToResult($xml->createUrl()));
+    }
+    
+    #[Test]
+    public function testNamedAliasUsesTheNormalizedCacheKeyAndBuilderArgument(): void {
+        $canonical = FarahUrlStreamIdentifier::createFromString('json');
+        $builder = $this->createMock(ResultBuilderStrategyInterface::class);
+        $builder->method('normalizeStreamIdentifier')->willReturnCallback(
+            static fn(ExecutableInterface $context, FarahUrlStreamIdentifier $requested) => (string) $requested === 'data'
+                ? $canonical
+                : $requested
+        );
+        $executable = new Executable($this->createStub(AssetInterface::class), FarahUrlArguments::createFromValueList([]), new ExecutableStrategies($builder));
+        $builder->expects($this->once())->method('buildResultStrategies')
+            ->with($this->identicalTo($executable), $this->identicalTo($canonical))
+            ->willReturn(new ResultStrategies($this->createStub(StreamBuilderStrategyInterface::class)));
+        
+        $this->assertSame($executable->lookupResult('data'), $executable->lookupResult('json'));
     }
     
     #[Test]
@@ -238,7 +299,7 @@ final class ExecutableTest extends TestCase {
         $resultStrategies = new ResultStrategies($streamBuilder);
         $replacement = $this->createMock(ResultBuilderStrategyInterface::class);
         $original = $this->createMock(ResultBuilderStrategyInterface::class);
-        $original->method('isDifferentFromDefault')->willReturn(true);
+        $original->method('normalizeStreamIdentifier')->willReturnArgument(1);
         $executable = new Executable($this->createMock(AssetInterface::class), FarahUrlArguments::createFromValueList([]), new ExecutableStrategies($original));
         $directResult = $this->createMock(ResultInterface::class);
         $directResult->method('lookupFileName')->willReturn('selected-file.bin');
@@ -290,6 +351,7 @@ final class ExecutableTest extends TestCase {
     public function testUnrelatedFailuresAreNotConvertedToDownloadResponses(): void {
         $failure = new RuntimeException('Unable to build the result.');
         $builder = $this->createMock(ResultBuilderStrategyInterface::class);
+        $builder->method('normalizeStreamIdentifier')->willReturnArgument(1);
         $builder->method('buildResultStrategies')->willThrowException($failure);
         $executable = new Executable($this->createMock(AssetInterface::class), FarahUrlArguments::createFromValueList([]), new ExecutableStrategies($builder));
         try {

@@ -29,8 +29,8 @@ final readonly class ChunkWriterResultBuilder implements ResultBuilderStrategyIn
         $this->isBufferable = $isBufferable;
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return false;
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {

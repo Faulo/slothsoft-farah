@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module;
 
+use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\Delegates\StringWriterFromStringDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
@@ -21,14 +22,15 @@ class PrintQueryExecutableBuilder implements ExecutableBuilderStrategyInterface,
         return new ExecutableStrategies($this);
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return false;
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
         $delegate = function () use ($context): string {
             $args = htmlentities((string) $context->getUrlArguments());
-            return "<print-query xmlns='http://schema.slothsoft.net/farah/module' args='$args'/>";
+            $namespace = DOMHelper::NS_FARAH_MODULE;
+            return "<print-query xmlns='$namespace' args='$args'/>";
         };
         $writer = new StringWriterFromStringDelegate($delegate);
         $streamBuilder = new StringWriterStreamBuilder($writer, 'print', 'xml');

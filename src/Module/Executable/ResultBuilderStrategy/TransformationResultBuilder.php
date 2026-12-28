@@ -17,7 +17,6 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuilder;
-use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\ProxyStreamBuilder;
 
 /**
  * Result builder strategy for transformation executable results.
@@ -35,8 +34,14 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         return FarahUrlStreamIdentifier::createFromString('xsl-template');
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return $type === Executable::resultIsHtml() or $type === self::resultIsXslSource() or $type === self::resultIsXslTemplate();
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        if ($requested === Executable::resultIsHtml()) {
+            return $requested;
+        }
+        if (($requested === self::resultIsXslSource() || $requested === self::resultIsXslTemplate()) && $context->lookupUseInstructions()->templateUrl !== null) {
+            return $requested;
+        }
+        return Executable::resultIsDefault();
     }
     
     private bool $translateResult;
@@ -61,7 +66,7 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         
         if ($useInstructions->templateUrl !== null && $type === self::resultIsXslTemplate()) {
             $template = Module::resolveToResult($useInstructions->templateUrl->withStreamIdentifier(Executable::resultIsXml()));
-            return new ResultStrategies(new ProxyStreamBuilder($template));
+            return ResultStrategies::fromProxy($template);
         }
         
         $templateUrl = $type === self::resultIsXslSource()
@@ -75,7 +80,7 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         
         if ($templateUrl !== null) {
             $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(Executable::resultIsXml()));
-            $writer = new TransformationDOMWriter($writer, $template);
+            $writer = new TransformationDOMWriter($writer, $template, $useInstructions->rootUrl);
             if ($this->translateResult) {
                 if (self::$translateDictionaryAlpha) {
                     // translate data-dict attributes

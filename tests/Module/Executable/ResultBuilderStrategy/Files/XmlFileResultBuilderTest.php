@@ -29,14 +29,14 @@ final class XmlFileResultBuilderTest extends TestCase {
     #[Test]
     public function test_buildResultStrategies_serializesXhtmlAsHtml(): void {
         $url = 'farah://slothsoft@test-module/page-xhtml';
-        $sut = $this->createXhtmlBuilder($url . '#html');
+        $sut = $this->createXhtmlBuilder($url);
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
         $type = Executable::resultIsHtml();
         $streamBuilder = $sut->buildResultStrategies($context, $type)->streamBuilder;
         $body = $streamBuilder->buildStringWriter($result)->toString();
         
-        $this->assertTrue($sut->isDifferentFromDefault($type));
+        $this->assertSame($type, $sut->normalizeStreamIdentifier($context, $type));
         $this->assertInstanceOf(HTML5DOMWriterStreamBuilder::class, $streamBuilder);
         $this->assertSame('text/html', $streamBuilder->buildStreamMimeType($result));
         $this->assertSame($url, $streamBuilder->buildDOMWriter($result)->toDocument()->documentURI);
@@ -49,7 +49,7 @@ final class XmlFileResultBuilderTest extends TestCase {
     #[Test]
     public function test_buildResultStrategies_serializesEmbeddedXhtmlAsHtml(): void {
         $url = 'farah://slothsoft@test-module/page-xhtml?includes=embed';
-        $sut = $this->createXhtmlBuilder($url . '#html');
+        $sut = $this->createXhtmlBuilder($url);
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
         $type = Executable::resultIsHtml();
@@ -64,14 +64,15 @@ final class XmlFileResultBuilderTest extends TestCase {
     }
     
     #[Test]
-    public function test_isDifferentFromDefault_doesNotApplyHtmlToGenericXml(): void {
+    public function testHtmlFallsBackToDefaultForGenericXml(): void {
         $sut = new XmlFileResultBuilder(
             FarahUrl::createFromReference('farah://slothsoft@test-module/data'),
             new SplFileInfo(__DIR__ . '/../../../../../test-files/test-module/data.xml'),
             'application/xml'
         );
         
-        $this->assertFalse($sut->isDifferentFromDefault(Executable::resultIsHtml()));
+        $context = $this->createMock(ExecutableInterface::class);
+        $this->assertSame(Executable::resultIsDefault(), $sut->normalizeStreamIdentifier($context, Executable::resultIsHtml()));
     }
     
     private function createXhtmlBuilder(string $url): XmlFileResultBuilder {

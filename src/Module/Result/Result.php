@@ -66,7 +66,7 @@ final class Result implements ResultInterface {
     }
     
     public function createRealUrl(): FarahUrl {
-        return $this->ownerExecutable->createRealUrl($this->type);
+        return $this->strategies->proxyTarget?->createRealUrl() ?? $this->ownerExecutable->createRealUrl($this->type);
     }
     
     public function lookupStringWriter(): StringWriterInterface {

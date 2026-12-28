@@ -40,7 +40,7 @@ final class DOMWriterResultBuilderTest extends TestCase {
         $context->expects($this->never())->method('createRealUrl');
         $result = $this->createMock(ResultInterface::class);
         
-        $this->assertTrue($sut->isDifferentFromDefault($htmlType));
+        $this->assertSame($htmlType, $sut->normalizeStreamIdentifier($context, $htmlType));
         $default = $sut->buildResultStrategies($context, $defaultType)->streamBuilder;
         $html = $sut->buildResultStrategies($context, $htmlType)->streamBuilder;
         $this->assertSame('file:///source.xhtml', $document->documentURI);

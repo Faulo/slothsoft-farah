@@ -47,8 +47,8 @@ final class Base64FileResultBuilderTest extends TestCase {
             $streamBuilder = $builder->buildResultStrategies($context, $type)->streamBuilder;
             $document = $streamBuilder->buildDOMWriter($this->createMock(ResultInterface::class))->toDocument();
             
-            $this->assertSame(base64_encode($contents), $document->documentElement?->textContent);
-            $this->assertSame((string) $url, $document->documentURI);
+            $this->assertSame('base64', $document->documentElement?->tagName);
+            $this->assertSame(base64_encode($contents), $document->documentElement->textContent);
         } finally {
             unlink($file);
         }

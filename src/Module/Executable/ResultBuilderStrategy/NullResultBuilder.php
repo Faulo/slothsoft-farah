@@ -20,8 +20,10 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\NullStreamBuilder;
  */
 final class NullResultBuilder implements ResultBuilderStrategyInterface {
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return $type === Executable::resultIsXml();
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return $requested === Executable::resultIsXml()
+            ? $requested
+            : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {

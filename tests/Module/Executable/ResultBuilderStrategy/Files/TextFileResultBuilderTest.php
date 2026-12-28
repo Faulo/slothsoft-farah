@@ -47,8 +47,8 @@ final class TextFileResultBuilderTest extends TestCase {
             $streamBuilder = $builder->buildResultStrategies($context, $type)->streamBuilder;
             $document = $streamBuilder->buildDOMWriter($this->createMock(ResultInterface::class))->toDocument();
             
-            $this->assertSame($contents, $document->documentElement?->textContent);
-            $this->assertSame((string) $url, $document->documentURI);
+            $this->assertSame('text', $document->documentElement?->tagName);
+            $this->assertSame($contents, $document->documentElement->textContent);
         } finally {
             unlink($file);
         }

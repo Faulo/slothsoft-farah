@@ -3,8 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files;
 
-use DOMDocument;
-use DOMException;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\FileWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -28,8 +26,10 @@ abstract class AbstractFileResultBuilder implements ResultBuilderStrategyInterfa
     public function __construct(protected readonly FarahUrl $url, protected readonly SplFileInfo $file) {
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return $type === Executable::resultIsXml();
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return $requested === Executable::resultIsXml()
+            ? $requested
+            : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {

@@ -47,8 +47,8 @@ final class DownloadArchiveBuilder implements ExecutableBuilderStrategyInterface
         return new ExecutableStrategies(new self($typedArgs));
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return false;
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return FarahUrlStreamIdentifier::createEmpty();
     }
     
     /** @throws Exception */

@@ -31,6 +31,11 @@ interface ExecutableInterface {
     public function createRealUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl;
     
     /**
+     * Return the canonical local identifier without building the result.
+     */
+    public function normalizeStreamIdentifier(FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier;
+    
+    /**
      * Resolve the requested stream, reusing the default result when the builder treats them as equivalent.
      */
     public function lookupResult(FarahUrlStreamIdentifier|string $type): ResultInterface;

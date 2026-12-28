@@ -13,9 +13,10 @@ use Slothsoft\Farah\Module\Result\ResultStrategies;
 interface ResultBuilderStrategyInterface {
     
     /**
-     * Report whether this stream requires a result distinct from the default stream.
+     * Return the canonical cache key for this stream without rendering it.
+     * Prefer the empty identifier for the default representation. Normalization must be idempotent.
      */
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool;
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier;
     
     /**
      * Build the strategy bundle for the executable and stream identifier.

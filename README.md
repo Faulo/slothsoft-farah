@@ -216,11 +216,25 @@ Use `FarahUrl::getQueryArguments()` to read the parsed `FarahUrlArguments` objec
 
 A proxy's default result uses the stream selected by its manifest reference. For example, `/current-sitemap/json` selects `/current-sitemap#json`, returns JSON, and retains `#json` in `createRealUrl()`. An explicit stream on the proxy overrides that selection. The proxy has its own result and shares the target's writers. The `#xsl-template` stream of a transformation similarly proxies the template's XML result. Stream identifiers come from the object pool and are compared by identity; pass URL strings across process boundaries rather than serializing pooled URL objects.
 
-Farah's document producers use the resolved asset URL with its canonical arguments as the DOM document URI. The URI omits the stream identifier, so HTML and XML serializations can share the same document location. A supplied DOM writer retains the URI chosen by its producer.
+Farah normalizes stream identifiers before looking up a cached result. Equivalent selectors on one executable share the same result and writers. For example, `/xsl/html?includes=embed` and `/xsl/html?includes=embed#xml` return the same DOM document. Its `documentURI` is `farah://slothsoft@farah/xsl/html?includes=embed`. A default XML document must carry its canonical real URL, including sanitized arguments. Named representations such as `#xsl-source` have no such requirement. A supplied DOM writer retains the URI chosen by its producer.
+
+On a result, `createUrl()` identifies the canonical local selection and `createRealUrl()` follows the selected target. Both `/current-sitemap/json` and `/current-sitemap/json#json` select the proxy's default. The local URL for `/current-sitemap/json#xml` must retain `#xml` because dropping it would select JSON. The real URL identifies the XML default of `/current-sitemap` with its normalized arguments.
 
 Farah normalizes `/a` and `/a/` to the same asset path, `/a`. A relative child path appends to the entire base path, so `child` resolves to `/a/child` from either form. RFC 3986 merges relative paths with the base path up to its last slash. [RFC 3986 path merging](https://www.rfc-editor.org/rfc/rfc3986.html#section-5.2.3)
 
 An empty or fragment-only reference keeps the base path and query arguments. A query-only reference keeps the base path and replaces the query, so `?` clears it. A reference with a scheme, authority, or non-empty path uses its own query. The stream identifier always comes from the reference.
+
+### Migrating stream selection to Farah 2.0
+
+Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()`. Return the empty identifier for requests equivalent to the default. Return the canonical named identifier for a distinct representation. For example, a builder with an optional JSON representation can use the following method.
+
+```php
+public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+    return (string) $requested === 'json' ? $requested : FarahUrlStreamIdentifier::createEmpty();
+}
+```
+
+Normalization must be idempotent and must work before the result is built. Custom executables implement `ExecutableInterface::normalizeStreamIdentifier(FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier` and delegate to their result builder. Use the returned identifier as the cache key and pass it to `buildResultStrategies()`. A builder forwarding another result can return `ResultStrategies::fromProxy($target)` to share its writers and real URL.
 
 ### Migrating asset parameters to Farah 2.0
 

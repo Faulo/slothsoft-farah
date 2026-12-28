@@ -7,7 +7,6 @@ use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
-use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\ProxyStreamBuilder;
 
 /**
  * Result builder strategy for proxy executable results.
@@ -26,13 +25,26 @@ final readonly class ProxyResultBuilder implements ResultBuilderStrategyInterfac
         $this->defaultType = $defaultType ?? Executable::resultIsDefault();
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return true;
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        if ($requested === Executable::resultIsDefault()) {
+            return $requested;
+        }
+        $target = $this->proxy->normalizeStreamIdentifier($requested);
+        if ($target === $this->proxy->normalizeStreamIdentifier($this->defaultType)) {
+            return Executable::resultIsDefault();
+        }
+        
+        // An empty local selector would reinstate the proxy's configured stream.
+        return $target === Executable::resultIsDefault()
+            ? $requested
+            : $target;
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        $streamBuilder = new ProxyStreamBuilder($this->proxy->lookupResult($type === Executable::resultIsDefault() ? $this->defaultType : $type));
-        return new ResultStrategies($streamBuilder);
+        $target = $this->proxy->lookupResult($type === Executable::resultIsDefault()
+            ? $this->defaultType
+            : $type);
+        return ResultStrategies::fromProxy($target);
     }
 }
 

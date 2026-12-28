@@ -31,8 +31,10 @@ final class MapResultBuilder implements ResultBuilderStrategyInterface {
         $this->streams->put($type, $proxy);
     }
     
-    public function isDifferentFromDefault(FarahUrlStreamIdentifier $type): bool {
-        return $this->streams->hasKey($type);
+    public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
+        return $this->streams->hasKey($requested)
+            ? $requested
+            : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
