@@ -20,8 +20,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\AssetBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\DefaultAssetBuilder;
-use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Slothsoft\Farah\Module\Manifest\ManifestStrategies;
 use Slothsoft\Farah\Module\Manifest\TreeLoaderStrategy\TreeLoaderStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\TreeLoaderStrategy\XmlTreeLoader;
@@ -335,67 +335,67 @@ final class ModuleTest extends TestCase {
     public static function importAttributeProvider(): iterable {
         yield 'module name' => [
             '/',
-            Manifest::ATTR_NAME,
+            ManifestVocabulary::ATTR_NAME,
             'test'
         ];
         
         yield 'module assetpath' => [
             '/',
-            Manifest::ATTR_ASSETPATH,
+            ManifestVocabulary::ATTR_ASSETPATH,
             ''
         ];
         
         yield 'fragment assetpath' => [
             '/import',
-            Manifest::ATTR_ASSETPATH,
+            ManifestVocabulary::ATTR_ASSETPATH,
             '/import'
         ];
         
         yield 'use-manifest ref' => [
             '/result-use-manifest/fragment',
-            Manifest::ATTR_REFERENCE,
+            ManifestVocabulary::ATTR_REFERENCE,
             'farah://slothsoft@test/import/fragment'
         ];
         
         yield 'use-document ref' => [
             '/result-use-document/fragment',
-            Manifest::ATTR_REFERENCE,
+            ManifestVocabulary::ATTR_REFERENCE,
             'farah://slothsoft@test/import/fragment'
         ];
         
         yield 'use-manifest url not renamed' => [
             '/result-use-manifest-renamed/renamed',
-            Manifest::ATTR_REFERENCE,
+            ManifestVocabulary::ATTR_REFERENCE,
             'farah://slothsoft@test/import/fragment'
         ];
         
         yield 'use-manifest name renamed' => [
             '/result-use-manifest-renamed/renamed',
-            Manifest::ATTR_NAME,
+            ManifestVocabulary::ATTR_NAME,
             'renamed'
         ];
         
         yield 'use-document url not renamed' => [
             '/result-use-document-renamed/renamed',
-            Manifest::ATTR_REFERENCE,
+            ManifestVocabulary::ATTR_REFERENCE,
             'farah://slothsoft@test/import/fragment'
         ];
         
         yield 'use-document name renamed' => [
             '/result-use-document-renamed/renamed',
-            Manifest::ATTR_NAME,
+            ManifestVocabulary::ATTR_NAME,
             'renamed'
         ];
         
         yield 'use-document name nested' => [
             '/result-use-document-nested/nested',
-            Manifest::ATTR_NAME,
+            ManifestVocabulary::ATTR_NAME,
             'nested'
         ];
         
         yield 'use-document url nested' => [
             '/result-use-document-nested/nested',
-            Manifest::ATTR_REFERENCE,
+            ManifestVocabulary::ATTR_REFERENCE,
             'farah://slothsoft@test/result-use-document-renamed/renamed'
         ];
     }

@@ -9,7 +9,7 @@ use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\AssetPathNotFoundException;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ManifestElementBuilder;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use SplFileInfo;
 
 /**
@@ -17,6 +17,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class FromFilesystemPathResolver implements PathResolverStrategyInterface {
     
@@ -25,9 +26,9 @@ final class FromFilesystemPathResolver implements PathResolverStrategyInterface 
      */
     public function loadChildren(AssetInterface $context): iterable {
         $element = $context->getManifestElement();
-        $desiredMime = $element->getAttribute(Manifest::ATTR_TYPE, '*/*');
+        $desiredMime = $element->getAttribute(ManifestVocabulary::ATTR_TYPE, '*/*');
         $desiredExtension = MimeTypeDictionary::guessExtension($desiredMime);
-        $path = $element->getAttribute(Manifest::ATTR_REALPATH);
+        $path = $element->getAttribute(ManifestVocabulary::ATTR_REALPATH);
         
         $files = FileSystem::scanDir($path, FileSystem::SCANDIR_FILEINFO);
         /** @var SplFileInfo $file */
@@ -52,9 +53,9 @@ final class FromFilesystemPathResolver implements PathResolverStrategyInterface 
     
     public function resolvePath(AssetInterface $context, string $name): LeanElement {
         $element = $context->getManifestElement();
-        $type = $element->getAttribute(Manifest::ATTR_TYPE, '*/*');
+        $type = $element->getAttribute(ManifestVocabulary::ATTR_TYPE, '*/*');
         $extension = MimeTypeDictionary::guessExtension($type);
-        $directory = $element->getAttribute(Manifest::ATTR_REALPATH);
+        $directory = $element->getAttribute(ManifestVocabulary::ATTR_REALPATH);
         
         $path = $name;
         

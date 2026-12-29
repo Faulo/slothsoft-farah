@@ -15,6 +15,7 @@ use Slothsoft\Farah\Exception\NamespaceNotSupportedException;
  *
  * @author Daniel Schulz
  * @since 2018-03-01
+ * @internal
  */
 final readonly class DecoratorFactory {
     

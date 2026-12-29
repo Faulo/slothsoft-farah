@@ -7,7 +7,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Follows the manifest ref, giving its query arguments precedence.
@@ -16,10 +16,10 @@ final class FromManifestReferenceResolver implements ReferenceResolverStrategyIn
     
     public function resolveReference(AssetInterface $context, FarahUrlArguments $args, ?FarahUrlStreamIdentifier $type): ?FarahUrl {
         $element = $context->getManifestElement();
-        if (! $element->hasAttribute(Manifest::ATTR_REFERENCE)) {
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_REFERENCE)) {
             return null;
         }
-        $url = FarahUrl::createFromReference($element->getAttribute(Manifest::ATTR_REFERENCE))
+        $url = FarahUrl::createFromReference($element->getAttribute(ManifestVocabulary::ATTR_REFERENCE))
             ->withAdditionalQueryArguments($args, false);
         return $type === null
             ? $url

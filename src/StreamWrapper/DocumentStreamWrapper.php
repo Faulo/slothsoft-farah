@@ -12,6 +12,7 @@ use Slothsoft\Core\StreamWrapper\ResourceStreamWrapper;
  *
  * @author Daniel Schulz
  * @since 2018-04-17
+ * @internal
  */
 final class DocumentStreamWrapper extends ResourceStreamWrapper {
     

@@ -15,6 +15,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuilder;
 use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Executable builder for exposing the current Farah request as XML.
@@ -31,24 +32,24 @@ final class RequestBuilder implements ExecutableBuilderStrategyInterface {
             $targetDoc = new DOMDocument();
             $targetDoc->documentURI = (string) $url;
             $rootNode = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, Manifest::TAG_REQUEST_INFO);
-            $rootNode->setAttribute(Manifest::ATTR_SCHEMAVERSION, '1.1');
+            $rootNode->setAttribute(ManifestVocabulary::ATTR_SCHEMAVERSION, '1.1');
             try {
                 $request = Kernel::getCurrentRequest();
-                $rootNode->setAttribute(Manifest::ATTR_HREF, (string) $request->getUri());
+                $rootNode->setAttribute(ManifestVocabulary::ATTR_HREF, (string) $request->getUri());
             } catch (ConfigurationRequiredException) {
             }
             
             try {
                 $pageUrl = Kernel::getCurrentPage();
-                $rootNode->setAttribute(Manifest::ATTR_URL, (string) $pageUrl);
+                $rootNode->setAttribute(ManifestVocabulary::ATTR_URL, (string) $pageUrl);
             } catch (ConfigurationRequiredException) {
             }
             
             foreach ($args as $name => $value) {
                 if (is_string($value)) {
                     $childNode = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, 'param');
-                    $childNode->setAttribute(Manifest::ATTR_PARAM_KEY, $name);
-                    $childNode->setAttribute(Manifest::ATTR_PARAM_VAL, $value);
+                    $childNode->setAttribute(ManifestVocabulary::ATTR_PARAM_KEY, $name);
+                    $childNode->setAttribute(ManifestVocabulary::ATTR_PARAM_VAL, $value);
                     $rootNode->appendChild($childNode);
                 }
             }

@@ -11,7 +11,7 @@ use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\AssetPathNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\TestUtils;
 
@@ -41,9 +41,9 @@ final class FromFilesystemPathResolverTest extends TestCase {
     #[Test]
     #[DataProvider('loadChildrenProvider')]
     public function test_loadChildren(?string $mimeType, array $expected): void {
-        $root = LeanElement::createOneFromArray(Manifest::TAG_RESOURCE_DIRECTORY, [
-            Manifest::ATTR_TYPE => $mimeType,
-            Manifest::ATTR_REALPATH => realpath(self::DIRECTORY)
+        $root = LeanElement::createOneFromArray(ManifestVocabulary::TAG_RESOURCE_DIRECTORY, [
+            ManifestVocabulary::ATTR_TYPE => $mimeType,
+            ManifestVocabulary::ATTR_REALPATH => realpath(self::DIRECTORY)
         ]);
         $context = $this->createStub(AssetInterface::class);
         $context->method('getManifestElement')->willReturn($root);

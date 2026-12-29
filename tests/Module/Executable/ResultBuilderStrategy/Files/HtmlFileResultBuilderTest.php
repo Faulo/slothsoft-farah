@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 use SplFileInfo;
@@ -35,7 +35,7 @@ final class HtmlFileResultBuilderTest extends TestCase {
         );
         $context = $this->createMock(ExecutableInterface::class);
         $result = $this->createMock(ResultInterface::class);
-        $type = Executable::resultIsXml();
+        $type = FarahUrlStreamIdentifier::createXml();
         $streamBuilder = $sut->buildResultStrategies($context, $type)->streamBuilder;
         $body = $streamBuilder->buildStringWriter($result)->toString();
         

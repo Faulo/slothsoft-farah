@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assets xmlns="http://schema.slothsoft.net/farah/module" version="1.1">
+    <external-resource name="data" src="https://example.invalid/data" type="text/plain">
+        <source name="origin" href="https://example.invalid/origin" />
+        <options name="format" output="table" />
+    </external-resource>
+</assets>

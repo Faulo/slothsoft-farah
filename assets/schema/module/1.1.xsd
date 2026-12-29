@@ -1,13 +1,13 @@
 <?xml version="1.0"?>
 <xsd:schema targetNamespace="http://schema.slothsoft.net/farah/module" xmlns="http://schema.slothsoft.net/farah/module" xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:ssv="http://schema.slothsoft.net/schema/versioning" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-    elementFormDefault="qualified" attributeFormDefault="unqualified">
+            elementFormDefault="qualified" attributeFormDefault="unqualified">
 
     <xsd:annotation>
         <xsd:appinfo>
             <ssv:info version="1.0">
                 <ssv:name>Farah Module Manifest</ssv:name>
                 <ssv:version>1.1</ssv:version>
-                <ssv:revision>R20261228</ssv:revision>
+                <ssv:revision>R20261229</ssv:revision>
                 <ssv:prefix>sfm</ssv:prefix>
                 <ssv:namespace>http://schema.slothsoft.net/farah/module</ssv:namespace>
                 <ssv:author email="daniel.lio.schulz@gmail.com">Daniel Schulz</ssv:author>
@@ -16,6 +16,9 @@ This namespace defines elements to identify assets in a Farah module.
 				]]></ssv:description>
                 <ssv:changelog><![CDATA[
 *** Version 1.1 ***
+    R20261229
+        - removed the unused <closure> element and runtime-assets group
+
     R20261228
         - added optional reference-resolver attribute to module-node
 
@@ -81,7 +84,6 @@ This namespace defines elements to identify assets in a Farah module.
             <xsd:element ref="custom-asset" />
             <xsd:element ref="daemon" />
             <xsd:element ref="external-resource" />
-            <xsd:group ref="runtime-assets" />
         </xsd:choice>
     </xsd:group>
 
@@ -91,12 +93,6 @@ This namespace defines elements to identify assets in a Farah module.
             <xsd:element ref="resource" />
             <xsd:element ref="resource-directory" />
             <xsd:element ref="manifest-directory" />
-        </xsd:choice>
-    </xsd:group>
-
-    <xsd:group name="runtime-assets">
-        <xsd:choice>
-            <xsd:element ref="closure" />
         </xsd:choice>
     </xsd:group>
 
@@ -128,7 +124,6 @@ This namespace defines elements to identify assets in a Farah module.
             <xsd:element ref="options" />
         </xsd:choice>
     </xsd:group>
-
 
 
     <!-- root element -->
@@ -216,16 +211,6 @@ This namespace defines elements to identify assets in a Farah module.
             </xsd:complexContent>
         </xsd:complexType>
     </xsd:element>
-
-    <xsd:element name="closure">
-        <xsd:complexType>
-            <xsd:complexContent>
-                <xsd:extension base="virtual-asset" />
-            </xsd:complexContent>
-        </xsd:complexType>
-    </xsd:element>
-
-
 
     <!-- physical assets -->
     <xsd:element name="resource">
@@ -511,7 +496,6 @@ This namespace defines elements to identify assets in a Farah module.
             </xsd:extension>
         </xsd:complexContent>
     </xsd:complexType>
-
 
 
     <!-- attribute types -->

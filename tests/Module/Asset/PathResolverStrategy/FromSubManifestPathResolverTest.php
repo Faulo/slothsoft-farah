@@ -13,6 +13,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use SplFileInfo;
 
 /**
@@ -50,11 +51,11 @@ final class FromSubManifestPathResolverTest extends TestCase {
         $this->cachePath = temp_file(__CLASS__);
         
         $element = LeanElement::createOneFromArray('manifest-directory', [
-            Manifest::ATTR_ID => 'probe@sub-manifest',
-            Manifest::ATTR_NAME => self::DIRECTORY,
-            Manifest::ATTR_ASSETPATH => self::DIRECTORY,
-            Manifest::ATTR_PATH => self::DIRECTORY,
-            Manifest::ATTR_REALPATH => $manifestDirectory
+            ManifestVocabulary::ATTR_ID => 'probe@sub-manifest',
+            ManifestVocabulary::ATTR_NAME => self::DIRECTORY,
+            ManifestVocabulary::ATTR_ASSETPATH => self::DIRECTORY,
+            ManifestVocabulary::ATTR_PATH => self::DIRECTORY,
+            ManifestVocabulary::ATTR_REALPATH => $manifestDirectory
         ]);
         $loaderFile = (new ReflectionClass(FromSubManifestPathResolver::class))->getFileName();
         $this->assertIsString($loaderFile);
@@ -156,7 +157,7 @@ final class FromSubManifestPathResolverTest extends TestCase {
         $this->assertSame(['recovered'], iterator_to_array($resolver->loadChildren($this->context)));
         $child = $resolver->resolvePath($this->context, 'recovered');
         $this->assertSame('fragment', $child->getTag());
-        $this->assertSame('recovered', $child->getAttribute(Manifest::ATTR_NAME));
+        $this->assertSame('recovered', $child->getAttribute(ManifestVocabulary::ATTR_NAME));
         $this->assertCacheTimestamp($timestamp);
         $this->writeManifest('not-cached', $timestamp);
         $this->assertSame(['recovered'], iterator_to_array((new FromSubManifestPathResolver())->loadChildren($this->context)));

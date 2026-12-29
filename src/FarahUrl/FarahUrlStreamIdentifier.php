@@ -17,6 +17,14 @@ final readonly class FarahUrlStreamIdentifier implements Hashable {
         return self::create('');
     }
     
+    public static function createXml(): FarahUrlStreamIdentifier {
+        return self::create('xml');
+    }
+    
+    public static function createHtml(): FarahUrlStreamIdentifier {
+        return self::create('html');
+    }
+    
     public static function createFromString(string $fragment): FarahUrlStreamIdentifier {
         return self::create($fragment);
     }

@@ -6,7 +6,6 @@ namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy;
 use DOMDocument;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
@@ -21,13 +20,13 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\NullStreamBuilder;
 final class NullResultBuilder implements ResultBuilderStrategyInterface {
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
-        return $requested === Executable::resultIsXml()
+        return $requested === FarahUrlStreamIdentifier::createXml()
             ? $requested
             : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        if ($type === Executable::resultIsXml()) {
+        if ($type === FarahUrlStreamIdentifier::createXml()) {
             $url = $context->createRealUrl();
             $writer = new DOMWriterFromDocumentDelegate(static function () use ($url): DOMDocument {
                 $document = new DOMDocument();

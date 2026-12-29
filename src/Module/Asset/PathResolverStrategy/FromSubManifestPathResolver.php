@@ -12,6 +12,7 @@ use Slothsoft\Farah\Exception\FileNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Throwable;
 
 /**
@@ -19,6 +20,7 @@ use Throwable;
  *
  * @author Daniel Schulz
  * @since 2025-09-22
+ * @internal
  */
 final class FromSubManifestPathResolver implements PathResolverStrategyInterface {
     /** @var Map<AssetInterface, array<string, LeanElement>> */
@@ -38,7 +40,7 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
         
         $manifest = $context->getManifest();
         $element = $context->getManifestElement();
-        $directory = $element->getAttribute(Manifest::ATTR_PATH);
+        $directory = $element->getAttribute(ManifestVocabulary::ATTR_PATH);
         
         $xmlFile = $manifest->createManifestFile($directory . DIRECTORY_SEPARATOR . 'manifest.xml');
         
@@ -65,7 +67,7 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
                     if ($subManifest instanceof LeanElement && $subManifest->getTag()) {
                         $children = [];
                         foreach ($subManifest->getChildren() as $child) {
-                            $name = $child->getAttribute(Manifest::ATTR_NAME);
+                            $name = $child->getAttribute(ManifestVocabulary::ATTR_NAME);
                             $children[$name] = $child;
                         }
                         $this->assets->put($context, $children);
@@ -80,11 +82,11 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
         $subManifest = LeanElement::createTreeFromDOMDocument($dom->loadDocument($xmlFile->getRealPath()));
         
         foreach ([
-                     Manifest::ATTR_ID,
-                     Manifest::ATTR_NAME,
-                     Manifest::ATTR_ASSETPATH,
-                     Manifest::ATTR_PATH,
-                     Manifest::ATTR_REALPATH
+                     ManifestVocabulary::ATTR_ID,
+                     ManifestVocabulary::ATTR_NAME,
+                     ManifestVocabulary::ATTR_ASSETPATH,
+                     ManifestVocabulary::ATTR_PATH,
+                     ManifestVocabulary::ATTR_REALPATH
                  ] as $attr) {
             $subManifest->setAttribute($attr, $element->getAttribute($attr));
         }
@@ -92,7 +94,7 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
         $children = [];
         foreach ($subManifest->getChildren() as $child) {
             $manifest->normalizeManifestElement($child, $subManifest);
-            $name = $child->getAttribute(Manifest::ATTR_NAME);
+            $name = $child->getAttribute(ManifestVocabulary::ATTR_NAME);
             $children[$name] = $child;
         }
         

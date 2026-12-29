@@ -7,14 +7,13 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
-use Slothsoft\Farah\Module\Executable\Executable;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 final class TestReferenceResolver implements ReferenceResolverStrategyInterface {
     
     public function resolveReference(AssetInterface $context, FarahUrlArguments $args, ?FarahUrlStreamIdentifier $type): ?FarahUrl {
-        if ($context->getManifestElement()->hasAttribute(Manifest::ATTR_REFERENCE)) {
-            return $type === Executable::resultIsXml()
+        if ($context->getManifestElement()->hasAttribute(ManifestVocabulary::ATTR_REFERENCE)) {
+            return $type === FarahUrlStreamIdentifier::createXml()
                 ? null
                 : (new FromManifestReferenceResolver())->resolveReference($context, $args, $type);
         }

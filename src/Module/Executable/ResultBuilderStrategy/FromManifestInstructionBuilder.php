@@ -8,7 +8,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\LinkInstructionCollection;
 use Slothsoft\Farah\Module\Asset\UseInstructionCollection;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Instruction builder that creates link and use collections from manifest metadata.
@@ -22,16 +22,16 @@ final class FromManifestInstructionBuilder implements InstructionBuilderStrategy
         $instructions = new UseInstructionCollection($context->createUrl($args));
         /** @var AssetInterface $asset */
         foreach ($context->getAssetChildren() as $asset) {
-            $name = $asset->getManifestElement()->getAttribute(Manifest::ATTR_NAME);
-            switch ($args->get(Manifest::PARAM_LOAD, '')) {
-                case Manifest::PARAM_LOAD_TREE:
+            $name = $asset->getManifestElement()->getAttribute(ManifestVocabulary::ATTR_NAME);
+            switch ($args->get(ManifestVocabulary::PARAM_LOAD, '')) {
+                case ManifestVocabulary::PARAM_LOAD_TREE:
                     if ($asset->isUseManifestInstruction() or $asset->isUseDocumentInstruction() or $asset->isUseTemplateInstruction()) {
                         $instructions->addDocumentData($asset->createRealUrl($args), $name);
                     }
                     break;
-                case Manifest::PARAM_LOAD_CHILDREN:
+                case ManifestVocabulary::PARAM_LOAD_CHILDREN:
                     if ($asset->isUseManifestInstruction() or $asset->isUseDocumentInstruction() or $asset->isUseTemplateInstruction()) {
-                        $instructions->addDocumentData($asset->createRealUrl($args->withoutArgument(Manifest::PARAM_LOAD)), $name);
+                        $instructions->addDocumentData($asset->createRealUrl($args->withoutArgument(ManifestVocabulary::PARAM_LOAD)), $name);
                     }
                     break;
                 default:

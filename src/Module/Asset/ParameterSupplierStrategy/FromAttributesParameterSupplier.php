@@ -10,6 +10,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  *
  * @author Daniel Schulz
  * @since 2018-05-29
+ * @internal
  */
 final class FromAttributesParameterSupplier implements ParameterSupplierStrategyInterface {
     

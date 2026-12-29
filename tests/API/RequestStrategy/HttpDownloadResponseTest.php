@@ -13,6 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Farah\Exception\HttpDownloadExecutableException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Module\Result\Result;
@@ -42,7 +43,7 @@ final class HttpDownloadResponseTest extends TestCase {
         $document = new DOMDocument();
         $document->loadXML('<domain xmlns="http://schema.slothsoft.net/farah/sitemap" name="localhost" vendor="test" module="http-downloads" ref="/page" uri="/" version="1.1" />');
         $request = (new ServerRequest($method, 'http://localhost/'))->withQueryParams($parameters);
-        return (new LookupPageStrategy(new Domain($document), Executable::resultIsHtml()))->process($request);
+        return (new LookupPageStrategy(new Domain($document), FarahUrlStreamIdentifier::createHtml()))->process($request);
     }
     
     #[Test]
@@ -70,7 +71,7 @@ final class HttpDownloadResponseTest extends TestCase {
         $listing = $builder->buildExecutableStrategies($asset, $args, new DownloadArchiveArguments('asset', ''));
         $this->assertNotSame($download->resultBuilder, $listing->resultBuilder);
         
-        $type = Executable::resultIsDefault();
+        $type = FarahUrlStreamIdentifier::createEmpty();
         $context = new Executable($asset, $args, $listing);
         $result = new Result($context, $type, $listing->resultBuilder->buildResultStrategies($context, $type));
         $this->assertStringContainsString('archive.bin', $result->lookupStringWriter()->toString());
@@ -86,11 +87,15 @@ final class HttpDownloadResponseTest extends TestCase {
         $response = $this->request(['stage' => $stage, 'action' => $action], $method);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('application/octet-stream; charset=UTF-8', $response->getHeaderLine('Content-Type'));
-        $disposition = $action === 'show' ? 'inline' : 'attachment';
+        $disposition = $action === 'show'
+            ? 'inline'
+            : 'attachment';
         $this->assertSame("$disposition; filename=\"archive.bin\"; filename*=UTF-8''archive.bin", $response->getHeaderLine('Content-Disposition'));
         $payload = "\0\xffarchive\n";
         $this->assertSame((string) strlen($payload), $response->getHeaderLine('Content-Length'));
-        $this->assertSame($method === 'HEAD' ? '' : $payload, (string) $response->getBody());
+        $this->assertSame($method === 'HEAD'
+            ? ''
+            : $payload, (string) $response->getBody());
         if ($stage === 'direct' && $method === 'GET') {
             $this->assertNotNull(DownloadArchiveBuilder::$selectedResult);
             $this->assertSame(DownloadArchiveBuilder::$selectedResult->lookupStreamWriter()->toStream(), $response->getBody());

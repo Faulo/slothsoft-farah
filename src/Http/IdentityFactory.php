@@ -11,6 +11,7 @@ use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
  *
  * @author Daniel Schulz
  * @since 2018-05-07
+ * @internal
  */
 final class IdentityFactory implements FilteredStreamWriterInterface {
     

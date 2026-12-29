@@ -17,6 +17,7 @@ use Slothsoft\Farah\Module\Module;
  *
  * @author Daniel Schulz
  * @since 2018-03-01
+ * @internal
  */
 final class SvgDecorator implements LinkDecoratorInterface {
     

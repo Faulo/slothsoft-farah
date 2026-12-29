@@ -8,6 +8,7 @@ namespace Slothsoft\Farah\Module\Asset\PathResolverStrategy;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class FromManifestPathResolver implements PathResolverStrategyInterface {
     use LoadChildrenFromManifestTrait;

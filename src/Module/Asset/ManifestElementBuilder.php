@@ -4,7 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Asset;
 
 use Slothsoft\Core\XML\LeanElement;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Builder for normalized manifest element metadata used by asset resolution.
@@ -17,18 +17,18 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
 final class ManifestElementBuilder {
     
     public static function createResource(string $name, string $path, string $type): LeanElement {
-        return LeanElement::createOneFromArray(Manifest::TAG_RESOURCE, [
-            Manifest::ATTR_NAME => $name,
-            Manifest::ATTR_PATH => $path,
-            Manifest::ATTR_TYPE => $type
+        return LeanElement::createOneFromArray(ManifestVocabulary::TAG_RESOURCE, [
+            ManifestVocabulary::ATTR_NAME => $name,
+            ManifestVocabulary::ATTR_PATH => $path,
+            ManifestVocabulary::ATTR_TYPE => $type
         ]);
     }
     
     public static function createResourceDirectory(string $name, string $path, string $type): LeanElement {
-        return LeanElement::createOneFromArray(Manifest::TAG_RESOURCE_DIRECTORY, [
-            Manifest::ATTR_NAME => $name,
-            Manifest::ATTR_PATH => $path,
-            Manifest::ATTR_TYPE => $type
+        return LeanElement::createOneFromArray(ManifestVocabulary::TAG_RESOURCE_DIRECTORY, [
+            ManifestVocabulary::ATTR_NAME => $name,
+            ManifestVocabulary::ATTR_PATH => $path,
+            ManifestVocabulary::ATTR_TYPE => $type
         ]);
     }
 }

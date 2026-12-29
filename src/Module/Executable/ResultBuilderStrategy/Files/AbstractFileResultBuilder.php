@@ -7,7 +7,6 @@ use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\FileWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
@@ -20,6 +19,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 abstract class AbstractFileResultBuilder implements ResultBuilderStrategyInterface, FileWriterInterface, DOMWriterInterface {
     
@@ -28,14 +28,14 @@ abstract class AbstractFileResultBuilder implements ResultBuilderStrategyInterfa
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
         return match ($requested) {
-            Executable::resultIsXml() => Executable::resultIsXml(),
+            FarahUrlStreamIdentifier::createXml() => FarahUrlStreamIdentifier::createXml(),
             default => FarahUrlStreamIdentifier::createEmpty()
         };
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
         $streamBuilder = match ($type) {
-            Executable::resultIsXml() => new DOMWriterStreamBuilder($this, $this->file->getFilename()),
+            FarahUrlStreamIdentifier::createXml() => new DOMWriterStreamBuilder($this, $this->file->getFilename()),
             default => new FileInfoStreamBuilder($this->file, $this->file->getFilename())
         };
         return new ResultStrategies($streamBuilder);

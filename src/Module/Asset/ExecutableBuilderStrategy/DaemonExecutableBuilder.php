@@ -16,6 +16,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\NullResultBuilder;
  *
  * @author Daniel Schulz
  * @since 2021-01-01
+ * @internal
  */
 final class DaemonExecutableBuilder implements ExecutableBuilderStrategyInterface {
     

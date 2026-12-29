@@ -14,6 +14,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-06-25
+ * @internal
  */
 final readonly class FileInfoDOMWriter implements DOMWriterInterface {
     use DOMWriterDocumentFromElementTrait;

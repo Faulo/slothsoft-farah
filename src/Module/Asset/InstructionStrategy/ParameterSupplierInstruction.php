@@ -10,6 +10,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  *
  * @author Daniel Schulz
  * @since 2018-06-23
+ * @internal
  */
 final class ParameterSupplierInstruction extends NullInstruction {
     

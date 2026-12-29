@@ -7,7 +7,7 @@ use DOMDocument;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
-use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 
@@ -34,8 +34,8 @@ final class DOMWriterResultBuilderTest extends TestCase {
             return $document;
         });
         $sut = new DOMWriterResultBuilder($writer, 'page');
-        $defaultType = Executable::resultIsDefault();
-        $htmlType = Executable::resultIsHtml();
+        $defaultType = FarahUrlStreamIdentifier::createEmpty();
+        $htmlType = FarahUrlStreamIdentifier::createHtml();
         $context = $this->createMock(ExecutableInterface::class);
         $context->expects($this->never())->method('createRealUrl');
         $result = $this->createMock(ResultInterface::class);

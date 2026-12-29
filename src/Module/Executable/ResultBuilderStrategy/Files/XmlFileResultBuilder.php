@@ -9,9 +9,8 @@ use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\DOMWriter\EmbedIncludesDOMWriter;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileInfoStreamBuilder;
@@ -23,6 +22,7 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class XmlFileResultBuilder extends AbstractFileResultBuilder {
     use DOMWriterElementFromDocumentTrait;
@@ -43,18 +43,18 @@ final class XmlFileResultBuilder extends AbstractFileResultBuilder {
     }
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
-        return $this->mimeType === self::MIME_XHTML && $requested === Executable::resultIsHtml()
+        return $this->mimeType === self::MIME_XHTML && $requested === FarahUrlStreamIdentifier::createHtml()
             ? $requested
-            : Executable::resultIsDefault();
+            : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        $embedIncludes = $this->url->getQueryArguments()->get(Manifest::PARAM_INCLUDES) === Manifest::PARAM_INCLUDES_EMBED;
+        $embedIncludes = $this->url->getQueryArguments()->get(ManifestVocabulary::PARAM_INCLUDES) === ManifestVocabulary::PARAM_INCLUDES_EMBED;
         $writer = $embedIncludes
             ? new EmbedIncludesDOMWriter($this, $this->url)
             : $this;
         
-        if ($this->mimeType === self::MIME_XHTML and $type === Executable::resultIsHtml()) {
+        if ($this->mimeType === self::MIME_XHTML and $type === FarahUrlStreamIdentifier::createHtml()) {
             $streamBuilder = new HTML5DOMWriterStreamBuilder($writer, $this->file->getBasename());
         } elseif ($embedIncludes) {
             $streamBuilder = new DOMWriterStreamBuilder($writer, $this->file->getBasename());

@@ -18,6 +18,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestInterface;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class FromManifestExecutableBuilder implements ExecutableBuilderStrategyInterface {
     

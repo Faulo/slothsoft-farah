@@ -7,7 +7,6 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
-use Slothsoft\Farah\Module\Executable\Executable;
 
 /**
  * Exposes the XML representation of the active transformation template.
@@ -19,6 +18,6 @@ final class TransformationReferenceResolver implements ReferenceResolverStrategy
             return null;
         }
         $instructions = $context->lookupExecutable($args)->lookupUseInstructions();
-        return $instructions->templateUrl?->withStreamIdentifier(Executable::resultIsXml());
+        return $instructions->templateUrl?->withStreamIdentifier(FarahUrlStreamIdentifier::createXml());
     }
 }

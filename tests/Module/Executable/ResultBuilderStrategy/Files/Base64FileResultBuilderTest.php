@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 use SplFileInfo;
@@ -41,7 +41,7 @@ final class Base64FileResultBuilderTest extends TestCase {
         file_put_contents($file, $contents);
         try {
             $url = FarahUrl::createFromReference('farah://test@test?value=sample#xml');
-            $type = Executable::resultIsXml();
+            $type = FarahUrlStreamIdentifier::createXml();
             $builder = new Base64FileResultBuilder($url, new SplFileInfo($file));
             $context = $this->createMock(ExecutableInterface::class);
             $streamBuilder = $builder->buildResultStrategies($context, $type)->streamBuilder;

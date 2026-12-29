@@ -27,24 +27,6 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  */
 final class Executable implements ExecutableInterface {
     
-    const RESULT_IS_DEFAULT = '';
-    
-    public static function resultIsDefault(): FarahUrlStreamIdentifier {
-        return FarahUrlStreamIdentifier::createFromString(self::RESULT_IS_DEFAULT);
-    }
-    
-    const RESULT_IS_XML = 'xml';
-    
-    public static function resultIsXml(): FarahUrlStreamIdentifier {
-        return FarahUrlStreamIdentifier::createFromString(self::RESULT_IS_XML);
-    }
-    
-    const RESULT_IS_HTML = 'html';
-    
-    public static function resultIsHtml(): FarahUrlStreamIdentifier {
-        return FarahUrlStreamIdentifier::createFromString(self::RESULT_IS_HTML);
-    }
-    
     private AssetInterface $ownerAsset;
     
     private FarahUrlArguments $args;
@@ -95,13 +77,13 @@ final class Executable implements ExecutableInterface {
         if ($reference === null) {
             return $this->strategies->resultBuilder->normalizeStreamIdentifier($this, $requested);
         }
-        if ($requested === self::resultIsDefault()) {
+        if ($requested === FarahUrlStreamIdentifier::createEmpty()) {
             return $requested;
         }
         
         $default = $this->ownerAsset->resolveReference($this->args);
         if ($reference === $default) {
-            return self::resultIsDefault();
+            return FarahUrlStreamIdentifier::createEmpty();
         }
         if ($default?->withStreamIdentifier($requested) !== $reference) {
             // A stream-specific reference has its own local name.
@@ -114,17 +96,17 @@ final class Executable implements ExecutableInterface {
         }
         $canonical = $target->normalizeStreamIdentifier($requested);
         if ($canonical === $target->normalizeStreamIdentifier($default->getStreamIdentifier())) {
-            return self::resultIsDefault();
+            return FarahUrlStreamIdentifier::createEmpty();
         }
         
         // Dropping an explicit override would reinstate the reference's named default.
-        return $canonical === self::resultIsDefault()
+        return $canonical === FarahUrlStreamIdentifier::createEmpty()
             ? $requested
             : $canonical;
     }
     
     private function resolveReference(FarahUrlStreamIdentifier $type): ?FarahUrl {
-        return $this->ownerAsset->resolveReference($this->args, $type === self::resultIsDefault()
+        return $this->ownerAsset->resolveReference($this->args, $type === FarahUrlStreamIdentifier::createEmpty()
             ? null
             : $type);
     }
@@ -160,11 +142,11 @@ final class Executable implements ExecutableInterface {
     }
     
     public function lookupDefaultResult(): ResultInterface {
-        return $this->lookupResult(self::resultIsDefault());
+        return $this->lookupResult(FarahUrlStreamIdentifier::createEmpty());
     }
     
     public function lookupXmlResult(): ResultInterface {
-        return $this->lookupResult(self::resultIsXml());
+        return $this->lookupResult(FarahUrlStreamIdentifier::createXml());
     }
     
     public function createUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
@@ -172,7 +154,7 @@ final class Executable implements ExecutableInterface {
     }
     
     public function createRealUrl(FarahUrlStreamIdentifier|string|null $fragment = null): FarahUrl {
-        if ($fragment === self::RESULT_IS_DEFAULT || $fragment === self::resultIsDefault()) {
+        if ($fragment === '' || $fragment === FarahUrlStreamIdentifier::createEmpty()) {
             // The default result of a proxy uses the stream selected by its reference.
             $fragment = null;
         }

@@ -45,8 +45,8 @@ use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\FromManifestReference
 use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\NullReferenceResolver;
 use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface;
 use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\TransformationReferenceResolver;
-use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use TypeError;
 use UnexpectedValueException;
 
@@ -65,21 +65,21 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
     }
     
     public function normalizeElement(LeanElement $element, ?LeanElement $parent = null): void {
-        if ($element->hasAttribute(Manifest::ATTR_REFERENCE)) {
+        if ($element->hasAttribute(ManifestVocabulary::ATTR_REFERENCE)) {
             if (! $parent) {
                 throw new InvalidArgumentException("References on root are not allowed.");
             }
             
-            $url = FarahUrl::createFromComponents($this->module, $parent->getAttribute(Manifest::ATTR_ASSETPATH) . FarahUrlPath::SEPARATOR . '_');
-            $url = FarahUrl::createFromReference($element->getAttribute(Manifest::ATTR_REFERENCE), $url);
-            $element->setAttribute(Manifest::ATTR_REFERENCE, (string) $url);
+            $url = FarahUrl::createFromComponents($this->module, $parent->getAttribute(ManifestVocabulary::ATTR_ASSETPATH) . FarahUrlPath::SEPARATOR . '_');
+            $url = FarahUrl::createFromReference($element->getAttribute(ManifestVocabulary::ATTR_REFERENCE), $url);
+            $element->setAttribute(ManifestVocabulary::ATTR_REFERENCE, (string) $url);
         }
         
         $tag = $element->getTag();
         
-        if (! $element->hasAttribute(Manifest::ATTR_NAME)) {
-            if ($element->hasAttribute(Manifest::ATTR_REFERENCE)) {
-                $url = FarahUrl::createFromReference($element->getAttribute(Manifest::ATTR_REFERENCE));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_NAME)) {
+            if ($element->hasAttribute(ManifestVocabulary::ATTR_REFERENCE)) {
+                $url = FarahUrl::createFromReference($element->getAttribute(ManifestVocabulary::ATTR_REFERENCE));
                 $name = basename($url->getPath());
                 if ($name === '') {
                     $name = $url->getHost();
@@ -89,32 +89,32 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $name = uniqid("$tag-");
             }
             
-            $element->setAttribute(Manifest::ATTR_NAME, $name);
+            $element->setAttribute(ManifestVocabulary::ATTR_NAME, $name);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PATH)) {
-            $path = $element->getAttribute(Manifest::ATTR_NAME);
-            if ($tag === Manifest::TAG_RESOURCE and $element->hasAttribute(Manifest::ATTR_TYPE)) {
-                $extension = MimeTypeDictionary::guessExtension($element->getAttribute(Manifest::ATTR_TYPE));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PATH)) {
+            $path = $element->getAttribute(ManifestVocabulary::ATTR_NAME);
+            if ($tag === ManifestVocabulary::TAG_RESOURCE and $element->hasAttribute(ManifestVocabulary::ATTR_TYPE)) {
+                $extension = MimeTypeDictionary::guessExtension($element->getAttribute(ManifestVocabulary::ATTR_TYPE));
                 if ($extension !== '') {
                     $path .= ".$extension";
                 }
             }
-            $element->setAttribute(Manifest::ATTR_PATH, $path);
+            $element->setAttribute(ManifestVocabulary::ATTR_PATH, $path);
         }
         
         if ($parent) {
-            if (! $element->hasAttribute(Manifest::ATTR_ASSETPATH)) {
-                $element->setAttribute(Manifest::ATTR_ASSETPATH, $parent->getAttribute(Manifest::ATTR_ASSETPATH) . FarahUrlPath::SEPARATOR . $element->getAttribute(Manifest::ATTR_NAME));
+            if (! $element->hasAttribute(ManifestVocabulary::ATTR_ASSETPATH)) {
+                $element->setAttribute(ManifestVocabulary::ATTR_ASSETPATH, $parent->getAttribute(ManifestVocabulary::ATTR_ASSETPATH) . FarahUrlPath::SEPARATOR . $element->getAttribute(ManifestVocabulary::ATTR_NAME));
             }
-            if (! $element->hasAttribute(Manifest::ATTR_REALPATH)) {
-                $element->setAttribute(Manifest::ATTR_REALPATH, $parent->getAttribute(Manifest::ATTR_REALPATH) . DIRECTORY_SEPARATOR . $element->getAttribute(Manifest::ATTR_PATH));
+            if (! $element->hasAttribute(ManifestVocabulary::ATTR_REALPATH)) {
+                $element->setAttribute(ManifestVocabulary::ATTR_REALPATH, $parent->getAttribute(ManifestVocabulary::ATTR_REALPATH) . DIRECTORY_SEPARATOR . $element->getAttribute(ManifestVocabulary::ATTR_PATH));
             }
         }
         
         switch ($tag) {
             // "meta" assets
-            case Manifest::TAG_IMPORT:
+            case ManifestVocabulary::TAG_IMPORT:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = DenyAllParameterFilter::class;
@@ -122,7 +122,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = ImportChildrenInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_PARAM:
+            case ManifestVocabulary::TAG_PARAM:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = DenyAllParameterFilter::class;
@@ -130,7 +130,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = ParameterSupplierInstruction::class;
                 $referenceResolver = NullReferenceResolver::class;
                 break;
-            case Manifest::TAG_USE_DOCUMENT:
+            case ManifestVocabulary::TAG_USE_DOCUMENT:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -138,7 +138,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = UseDocumentInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_USE_MANIFEST:
+            case ManifestVocabulary::TAG_USE_MANIFEST:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -146,7 +146,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = UseManifestInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_USE_TEMPLATE:
+            case ManifestVocabulary::TAG_USE_TEMPLATE:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -154,7 +154,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = UseTemplateInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_LINK_STYLESHEET:
+            case ManifestVocabulary::TAG_LINK_STYLESHEET:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -162,7 +162,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = LinkStylesheetInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_LINK_SCRIPT:
+            case ManifestVocabulary::TAG_LINK_SCRIPT:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -170,7 +170,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = LinkScriptInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_LINK_MODULE:
+            case ManifestVocabulary::TAG_LINK_MODULE:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -178,7 +178,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = LinkModuleInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_LINK_CONTENT:
+            case ManifestVocabulary::TAG_LINK_CONTENT:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -186,7 +186,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = LinkContentInstruction::class;
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
-            case Manifest::TAG_LINK_DICTIONARY:
+            case ManifestVocabulary::TAG_LINK_DICTIONARY:
                 $executableBuilder = NullExecutableBuilder::class;
                 $pathResolver = NullPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -195,7 +195,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $referenceResolver = FromManifestReferenceResolver::class;
                 break;
             // "physical" assets
-            case Manifest::TAG_RESOURCE:
+            case ManifestVocabulary::TAG_RESOURCE:
                 $executableBuilder = FromFilesystemExecutableBuilder::class;
                 $pathResolver = FromManifestPathResolver::class;
                 $parameterFilter = FromFilesystemParameterFilter::class;
@@ -203,15 +203,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = FromManifestInstruction::class;
                 $referenceResolver = NullReferenceResolver::class;
                 break;
-            case Manifest::TAG_DIRECTORY:
-                $executableBuilder = FromManifestExecutableBuilder::class;
-                $pathResolver = FromManifestPathResolver::class;
-                $parameterFilter = FromManifestParameterFilter::class;
-                $parameterSupplier = NullParameterSupplier::class;
-                $instruction = FromManifestInstruction::class;
-                $referenceResolver = TransformationReferenceResolver::class;
-                break;
-            case Manifest::TAG_RESOURCE_DIRECTORY:
+            case ManifestVocabulary::TAG_RESOURCE_DIRECTORY:
                 $executableBuilder = FromManifestExecutableBuilder::class;
                 $pathResolver = FromFilesystemPathResolver::class;
                 $parameterFilter = FromManifestParameterFilter::class;
@@ -219,7 +211,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = FromManifestInstruction::class;
                 $referenceResolver = TransformationReferenceResolver::class;
                 break;
-            case Manifest::TAG_MANIFEST_DIRECTORY:
+            case ManifestVocabulary::TAG_MANIFEST_DIRECTORY:
                 $executableBuilder = FromManifestExecutableBuilder::class;
                 $pathResolver = FromSubManifestPathResolver::class;
                 $parameterFilter = FromManifestParameterFilter::class;
@@ -228,7 +220,7 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $referenceResolver = TransformationReferenceResolver::class;
                 break;
             // "virtual" assets
-            case Manifest::TAG_DAEMON:
+            case ManifestVocabulary::TAG_DAEMON:
                 $executableBuilder = DaemonExecutableBuilder::class;
                 $pathResolver = FromManifestPathResolver::class;
                 $parameterFilter = DenyAllParameterFilter::class;
@@ -236,7 +228,9 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = NullInstruction::class;
                 $referenceResolver = NullReferenceResolver::class;
                 break;
-            case Manifest::TAG_CUSTOM_ASSET:
+            case ManifestVocabulary::TAG_CUSTOM_ASSET:
+            case ManifestVocabulary::TAG_ASSET_ROOT:
+            case ManifestVocabulary::TAG_FRAGMENT:
                 $executableBuilder = FromManifestExecutableBuilder::class;
                 $pathResolver = FromManifestPathResolver::class;
                 $parameterFilter = AllowAllParameterFilter::class;
@@ -244,19 +238,12 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 $instruction = FromManifestInstruction::class;
                 $referenceResolver = TransformationReferenceResolver::class;
                 break;
-            case Manifest::TAG_ASSET_ROOT:
-            case Manifest::TAG_FRAGMENT:
-                $executableBuilder = FromManifestExecutableBuilder::class;
-                $pathResolver = FromManifestPathResolver::class;
-                $parameterFilter = AllowAllParameterFilter::class;
-                $parameterSupplier = NullParameterSupplier::class;
-                $instruction = FromManifestInstruction::class;
-                $referenceResolver = TransformationReferenceResolver::class;
-                break;
-            case Manifest::TAG_EXTERNAL_RESOURCE: // not implemented?
-            case Manifest::TAG_SOURCE: // not implemented?
-            case Manifest::TAG_OPTIONS: // not implemented?
-            case Manifest::TAG_CLOSURE: // not implemented?
+            // Legacy resource declarations use the standard manifest strategies.
+            // Neither src nor nested metadata triggers a download or conversion.
+            case ManifestVocabulary::TAG_EXTERNAL_RESOURCE:
+            case ManifestVocabulary::TAG_SOURCE:
+            case ManifestVocabulary::TAG_OPTIONS:
+            case ManifestVocabulary::TAG_DIRECTORY:
             default:
                 $executableBuilder = FromManifestExecutableBuilder::class;
                 $pathResolver = FromManifestPathResolver::class;
@@ -267,32 +254,32 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
                 break;
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_USE)) {
-            $element->setAttribute(Manifest::ATTR_USE, Manifest::ATTR_USE_MANIFEST);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_USE)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_USE, ManifestVocabulary::ATTR_USE_MANIFEST);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_EXECUTABLE_BUILDER)) {
-            $element->setAttribute(Manifest::ATTR_EXECUTABLE_BUILDER, $executableBuilder);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER, $executableBuilder);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PATH_RESOLVER)) {
-            $element->setAttribute(Manifest::ATTR_PATH_RESOLVER, $pathResolver);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PATH_RESOLVER)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_PATH_RESOLVER, $pathResolver);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PARAMETER_FILTER)) {
-            $element->setAttribute(Manifest::ATTR_PARAMETER_FILTER, $parameterFilter);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PARAMETER_FILTER)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_PARAMETER_FILTER, $parameterFilter);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PARAMETER_SUPPLIER)) {
-            $element->setAttribute(Manifest::ATTR_PARAMETER_SUPPLIER, $parameterSupplier);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER, $parameterSupplier);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_INSTRUCTION)) {
-            $element->setAttribute(Manifest::ATTR_INSTRUCTION, $instruction);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_INSTRUCTION)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_INSTRUCTION, $instruction);
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_REFERENCE_RESOLVER)) {
-            $element->setAttribute(Manifest::ATTR_REFERENCE_RESOLVER, $referenceResolver);
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_REFERENCE_RESOLVER)) {
+            $element->setAttribute(ManifestVocabulary::ATTR_REFERENCE_RESOLVER, $referenceResolver);
         }
         
         foreach ($element->getChildren() as $child) {
@@ -304,37 +291,37 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
     private static array $services = [];
     
     public function buildAssetStrategies(ManifestInterface $ownerManifest, LeanElement $element): AssetStrategies {
-        if (! $element->hasAttribute(Manifest::ATTR_EXECUTABLE_BUILDER)) {
-            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_EXECUTABLE_BUILDER, serialize($element)));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_EXECUTABLE_BUILDER, serialize($element)));
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PATH_RESOLVER)) {
-            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_PATH_RESOLVER, serialize($element)));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PATH_RESOLVER)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_PATH_RESOLVER, serialize($element)));
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PARAMETER_FILTER)) {
-            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_PARAMETER_FILTER, serialize($element)));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PARAMETER_FILTER)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_PARAMETER_FILTER, serialize($element)));
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_PARAMETER_SUPPLIER)) {
-            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_PARAMETER_SUPPLIER, serialize($element)));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_PARAMETER_SUPPLIER, serialize($element)));
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_INSTRUCTION)) {
-            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_INSTRUCTION, serialize($element)));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_INSTRUCTION)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_INSTRUCTION, serialize($element)));
         }
         
-        if (! $element->hasAttribute(Manifest::ATTR_REFERENCE_RESOLVER)) {
-            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', Manifest::ATTR_REFERENCE_RESOLVER, serialize($element)));
+        if (! $element->hasAttribute(ManifestVocabulary::ATTR_REFERENCE_RESOLVER)) {
+            throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_REFERENCE_RESOLVER, serialize($element)));
         }
         
         return new AssetStrategies(
-            $this->getService($element->getAttribute(Manifest::ATTR_EXECUTABLE_BUILDER), ExecutableBuilderStrategyInterface::class),
-            $this->getService($element->getAttribute(Manifest::ATTR_PATH_RESOLVER), PathResolverStrategyInterface::class),
-            $this->getService($element->getAttribute(Manifest::ATTR_PARAMETER_FILTER), ParameterFilterStrategyInterface::class),
-            $this->getService($element->getAttribute(Manifest::ATTR_PARAMETER_SUPPLIER), ParameterSupplierStrategyInterface::class),
-            $this->getService($element->getAttribute(Manifest::ATTR_INSTRUCTION), InstructionStrategyInterface::class),
-            $this->getService($element->getAttribute(Manifest::ATTR_REFERENCE_RESOLVER), ReferenceResolverStrategyInterface::class)
+            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER), ExecutableBuilderStrategyInterface::class),
+            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_PATH_RESOLVER), PathResolverStrategyInterface::class),
+            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_PARAMETER_FILTER), ParameterFilterStrategyInterface::class),
+            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER), ParameterSupplierStrategyInterface::class),
+            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_INSTRUCTION), InstructionStrategyInterface::class),
+            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_REFERENCE_RESOLVER), ReferenceResolverStrategyInterface::class)
         );
     }
     

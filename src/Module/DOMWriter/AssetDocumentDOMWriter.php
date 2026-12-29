@@ -9,7 +9,7 @@ use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterDocumentFromElementTrait;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Module;
 
 /**
@@ -32,7 +32,7 @@ final readonly class AssetDocumentDOMWriter implements DOMWriterInterface {
     
     public function toElement(DOMDocument $targetDoc): DOMElement {
         $url = (string) $this->url;
-        $childNode = Module::resolveToDOMWriter($this->url->withStreamIdentifier(Executable::resultIsXml()))->toElement($targetDoc);
+        $childNode = Module::resolveToDOMWriter($this->url->withStreamIdentifier(FarahUrlStreamIdentifier::createXml()))->toElement($targetDoc);
         
         $node = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, 'sfm:document-info');
         

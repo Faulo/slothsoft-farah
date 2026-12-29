@@ -14,8 +14,8 @@ use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableContainer;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Slothsoft\Farah\Module\Module;
 use SplFileInfo;
 
@@ -157,7 +157,7 @@ final class Asset implements AssetInterface {
     }
     
     public function getFileInfo(): SplFileInfo {
-        return new SplFileInfo($this->manifestElement->getAttribute(Manifest::ATTR_REALPATH));
+        return new SplFileInfo($this->manifestElement->getAttribute(ManifestVocabulary::ATTR_REALPATH));
     }
     
     public function lookupExecutable(?FarahUrlArguments $args = null): ExecutableInterface {

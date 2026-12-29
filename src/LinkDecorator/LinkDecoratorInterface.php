@@ -10,6 +10,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  * Adds asset references and embedded content to a target DOM document.
  *
  * @author Daniel Schulz
+ * @internal
  */
 interface LinkDecoratorInterface {
     

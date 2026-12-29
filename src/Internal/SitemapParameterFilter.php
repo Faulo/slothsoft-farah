@@ -5,7 +5,7 @@ namespace Slothsoft\Farah\Internal;
 
 use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategyInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Allows the execution parameters used by the sitemap generator.
@@ -17,7 +17,7 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
 final class SitemapParameterFilter implements ParameterFilterStrategyInterface {
     
     public function isAllowedName(string $name): bool {
-        return $name === Manifest::PARAM_LOAD;
+        return $name === ManifestVocabulary::PARAM_LOAD;
     }
     
     public function getValueSanitizers(): iterable {

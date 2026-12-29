@@ -5,7 +5,6 @@ namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy;
 
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
@@ -29,13 +28,13 @@ final readonly class DOMWriterResultBuilder implements ResultBuilderStrategyInte
     }
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
-        return $requested === Executable::resultIsHtml()
+        return $requested === FarahUrlStreamIdentifier::createHtml()
             ? $requested
             : FarahUrlStreamIdentifier::createEmpty();
     }
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        $streamBuilder = $type === Executable::resultIsHtml()
+        $streamBuilder = $type === FarahUrlStreamIdentifier::createHtml()
             ? new HTML5DOMWriterStreamBuilder($this->writer, $this->fileName)
             : new DOMWriterStreamBuilder($this->writer, $this->fileName);
         return new ResultStrategies($streamBuilder);

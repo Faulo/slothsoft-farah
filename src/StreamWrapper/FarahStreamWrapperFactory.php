@@ -20,6 +20,7 @@ use Slothsoft\Farah\Module\Module;
  *
  * @author Daniel Schulz
  * @since 2018-04-17
+ * @internal
  */
 final class FarahStreamWrapperFactory implements StreamWrapperFactoryInterface {
     

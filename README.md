@@ -14,7 +14,9 @@ This is an older slothsoft package with active infrastructure and historical com
 
 ## Compatibility Policy
 
-Semantic versioning is in effect. Public classes are public API, including public constructors, methods, constants, and properties. Public signatures must remain backward-compatible unless an API-breaking change is specifically requested for a major release.
+Farah follows semantic versioning. Classes, interfaces, and traits marked `@internal` in their PHPDoc are implementation details and may change or disappear in any release. This applies to the whole type, including its public members. The generated API reference lists the supported PHP types. Their public signatures and protected extension points remain backward-compatible within a major version.
+
+The same boundary applies to PHP class names in manifests. Use the documented strategy interfaces for custom behavior. Farah can change the internal classes selected by its default asset builder while preserving the manifest elements, attributes, and streams that applications use.
 
 All code in this package must remain syntactically valid on the PHP version declared by `PHP_VERSION` in `.env` and behaviorally compatible with every PHP version covered by CI.
 
@@ -26,7 +28,7 @@ Farah 1.30 removes its historical work scheduler. [Cron tracks the replacement a
 
 ## Current / Supported Areas
 
-These parts are suitable for use in new or maintained Farah code:
+These areas provide supported APIs for new or maintained Farah code. Individual types marked `@internal` are excluded.
 
 - `Slothsoft\Farah\Kernel`
     - Request/response orchestration for Farah page and asset lookups.
@@ -42,27 +44,25 @@ These parts are suitable for use in new or maintained Farah code:
     - Strategy interfaces for tree loading and asset building.
 - `Slothsoft\Farah\Module\Asset`
     - Asset lookup, path and reference resolution, manifest instructions, parameter filtering, parameter suppliers, and executable builders.
-    - Built-in instruction strategies for imports, links, templates, documents, manifests, scripts, stylesheets, and dictionaries.
+    - Manifest instructions for imports, links, templates, documents, manifests, scripts, stylesheets, and dictionaries.
 - `Slothsoft\Farah\Module\Executable`
     - Executable lookup and result building.
-    - Result builders for DOM writers, file writers, streams, chunk writers, transformations, maps, and CLI delegation.
+    - Result builders for DOM writers, file writers, streams, chunk writers, maps, and CLI delegation.
 - `Slothsoft\Farah\Module\Result`
     - Result lookup and conversion into DOM, file, stream, string, and chunk writer forms.
 - `Slothsoft\Farah\RequestStrategy` and `Slothsoft\Farah\ResponseStrategy`
     - Page, asset, and route lookup strategies.
     - Header/body response sending strategies.
 - `Slothsoft\Farah\Http`
-    - Namespaced HTTP helpers for PSR-7 messages, status codes, content coding, transfer coding, and identity encoding.
+    - Namespaced HTTP helpers for PSR-7 messages, status codes, content coding, and transfer coding.
 - `Slothsoft\Farah\LinkDecorator`
     - HTML, SVG, and Farah link decoration for generated DOM output.
-- `Slothsoft\Farah\StreamWrapper`
-    - Stream wrapper factory and wrappers for Farah document and string resources.
+- `farah://` streams
+    - Composer registers the stream wrapper automatically. Open resources by URL through PHP's stream functions.
 - `Slothsoft\Farah\Schema`
     - Schema lookup for bundled Farah XML schemas.
 - `Slothsoft\Farah\Exception`
     - Package-specific exception types and DOM-serializable exception context.
-- `Slothsoft\Farah\Internal`
-    - Built-in executable builders for Farah's bundled module assets, such as sitemap, request, phpinfo, and font-face generation.
 - `Slothsoft\Farah\Dictionary`
     - Dictionary loading and transformation helpers used by older XML/XSLT workflows.
 - `Slothsoft\Farah\Sites`
@@ -161,10 +161,10 @@ FarahUrl -> Manifest -> Asset -> Executable -> Result -> Writer/Response
 Page routing can select HTML5 as the default representation without changing direct or internal asset lookups:
 
 ```php
-use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 
-$requestStrategy = new LookupPageStrategy(null, Executable::resultIsHtml());
+$requestStrategy = new LookupPageStrategy(null, FarahUrlStreamIdentifier::createHtml());
 ```
 
 References with an explicit stream identifier keep that representation. Omitting the second constructor argument preserves the XHTML/XML default.
@@ -178,6 +178,20 @@ farah://slothsoft@farah/sitemap-generator#html
 ```
 
 See `assets/manifest.xml`, `assets/example-domain.xml`, and `test-files/` for canonical examples of manifests, domains, dictionaries, transformations, and path resolution behavior.
+
+### PHP API migration for Farah 2.0
+
+Use `Slothsoft\Farah\Module\Manifest\ManifestVocabulary` for manifest names and values. For example, custom path resolvers can build elements with `ManifestVocabulary::TAG_CUSTOM_ASSET`, `ManifestVocabulary::ATTR_NAME`, and `ManifestVocabulary::ATTR_EXECUTABLE_BUILDER`. The runtime `Manifest` class is internal.
+
+The module 1.1 schema no longer accepts `<closure>`. Use `<custom-asset executable-builder="…" />` for executable PHP logic. Legacy `<external-resource>`, `<source>`, and `<options>` elements retain their metadata. The default builder does not fetch remote content or apply conversion options.
+
+Select streams through `FarahUrlStreamIdentifier`. Each factory returns the same pooled identifier as `createFromString()` with the corresponding fragment.
+
+| Former selector                 | Public factory                            | Fragment |
+|---------------------------------|-------------------------------------------|----------|
+| `Executable::resultIsDefault()` | `FarahUrlStreamIdentifier::createEmpty()` | `''`     |
+| `Executable::resultIsXml()`     | `FarahUrlStreamIdentifier::createXml()`   | `'xml'`  |
+| `Executable::resultIsHtml()`    | `FarahUrlStreamIdentifier::createHtml()`  | `'html'` |
 
 ### Sitemap configuration and runtime data
 
@@ -270,7 +284,7 @@ Register builders and filters through the manifest's `executable-builder` and `p
 
 The bundled font-face generator demonstrates a custom DTO in `src/Internal/FontFaceArguments.php`, `FontFaceParameterFilter.php`, and `FontFaceBuilder.php`. Its filter uses `NullableFarahUrlSanitizer` with the generator URL as the base, then binds the sanitized URL to a readonly `FontFaceArguments` object. The builder asserts that DTO type and reads its `?FarahUrl $assets` property directly. URL parsing happens before cache lookup, so equivalent references share the canonical URL and executable. Missing or invalid references bind to null and produce no result; an empty reference resolves to the generator URL, following the sanitizer's reference rules.
 
-Explicit arguments passed to `Asset::lookupExecutable()` take priority over manifest-supplied parameters. Manifest values fill missing keys before sanitization; an explicitly supplied empty value still overrides the manifest value.
+Explicit arguments passed to `AssetInterface::lookupExecutable()` take priority over manifest-supplied parameters. Manifest values fill missing keys before sanitization; an explicitly supplied empty value still overrides the manifest value.
 
 Read native values from `$typedArgs`. For example, Unity's `MethodExecutable` needs the typed `quit` integer or an explicit cast from the canonical query string. Amber, Chat, and SSE already cast the checked integer parameters and still need the third builder argument.
 
@@ -312,6 +326,8 @@ composer exec farah-page "/path/to/page?arguments#stream-type"
 
 ## Development Notes
 
+Mark new implementation types `@internal` by default. Expose a type deliberately when consumers need to construct, implement, extend, or receive it. Keep internal types out of public and protected signatures. `tests/API/PublicApiTest.php` checks the native type declarations.
+
 Each source class, interface, and trait has one mirrored unit-test file: `src/Kernel.php` maps to `tests/KernelTest.php`. Keep related unit tests in that file and put `testClassExists`, `testInterfaceExists`, or `testTraitExists` first among its tests. A stub containing only that existence test must carry `@todo auto-generated` in its class PHPDoc; remove the marker when adding behavioral tests. Integration tests belong in `tests/API`, which is exempt from the mirror and stub rules.
 
 Every non-generated test class must have a class PHPDoc naming the test class and linking its subject with `@see`, for example `KernelTest` and `@see Kernel`. API tests should reference each subject they exercise together; JavaScript and XSL tests can link their public `farah://` asset URLs.
@@ -334,10 +350,10 @@ vendor/bin/phpunit
 
 The full suite can take up to 600 seconds. Some API tests use browser mocking to validate the bundled JavaScript assets, including the first-run browser driver detection/download step.
 
-Generate API documentation with:
+Generate the public API reference with the same phpDocumentor image as GitHub Pages:
 
 ```bash
-vendor/bin/phpdoc
+docker --context default run --rm --volume "$(pwd):/data" phpdoc/phpdoc:3 --target docs --template default
 ```
 
 ## Installation

@@ -17,6 +17,7 @@ use Slothsoft\Farah\Module\Module;
  *
  * @author Daniel Schulz
  * @since 2025-11-13
+ * @internal
  */
 final class EmbedIncludesDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;

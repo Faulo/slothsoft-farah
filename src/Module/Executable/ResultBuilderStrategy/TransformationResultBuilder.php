@@ -11,7 +11,6 @@ use Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\TransformationDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\TranslationDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\TranslationDOMWriter2;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
@@ -23,6 +22,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuil
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class TransformationResultBuilder implements ResultBuilderStrategyInterface {
     
@@ -31,13 +31,13 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
     }
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
-        if ($requested === Executable::resultIsHtml()) {
+        if ($requested === FarahUrlStreamIdentifier::createHtml()) {
             return $requested;
         }
         if ($requested === self::resultIsXslSource() && $context->lookupUseInstructions()->templateUrl !== null) {
             return $requested;
         }
-        return Executable::resultIsDefault();
+        return FarahUrlStreamIdentifier::createEmpty();
     }
     
     private bool $translateResult;
@@ -57,7 +57,7 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
     public static bool $translateDictionary = true;
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
-        $isHtml = $type === Executable::resultIsHtml();
+        $isHtml = $type === FarahUrlStreamIdentifier::createHtml();
         $useInstructions = $context->lookupUseInstructions();
         
         $templateUrl = $type === self::resultIsXslSource()
@@ -70,7 +70,7 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         }
         
         if ($templateUrl !== null) {
-            $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(Executable::resultIsXml()));
+            $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(FarahUrlStreamIdentifier::createXml()));
             $writer = new TransformationDOMWriter($writer, $template, $useInstructions->rootUrl);
             if ($this->translateResult) {
                 if (self::$translateDictionaryAlpha) {

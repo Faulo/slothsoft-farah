@@ -22,7 +22,6 @@ use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Kernel;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Sites\Domain;
 use Slothsoft\FarahTesting\TestUtils;
@@ -139,7 +138,7 @@ final class LookupPageStrategyTest extends TestCase {
         
         $_SERVER['REQUEST_URI'] = '/';
         
-        $requestStrategy = new LookupPageStrategy($domain, Executable::resultIsHtml());
+        $requestStrategy = new LookupPageStrategy($domain, FarahUrlStreamIdentifier::createHtml());
         $actual = $requestStrategy->createUrl(MessageFactory::createServerRequest());
         
         $this->assertThat($actual, new IsEqual(FarahUrl::createFromReference('farah://slothsoft@schema.slothsoft.net/pages/index#html')));
@@ -158,7 +157,7 @@ final class LookupPageStrategyTest extends TestCase {
         
         $_SERVER['REQUEST_URI'] = '/';
         
-        $requestStrategy = new LookupPageStrategy($domain, Executable::resultIsHtml());
+        $requestStrategy = new LookupPageStrategy($domain, FarahUrlStreamIdentifier::createHtml());
         $actual = $requestStrategy->createUrl(MessageFactory::createServerRequest());
         
         $this->assertThat($actual, new IsEqual(FarahUrl::createFromReference('farah://slothsoft@schema.slothsoft.net/pages/index#xml')));
@@ -185,7 +184,7 @@ XML
         $this->assertSame('application/xhtml+xml', Module::resolveToResult($assetUrl)->lookupMimeType());
         
         $_SERVER['REQUEST_URI'] = '/';
-        $requestStrategy = new LookupPageStrategy($domain, Executable::resultIsHtml());
+        $requestStrategy = new LookupPageStrategy($domain, FarahUrlStreamIdentifier::createHtml());
         $response = $requestStrategy->process(MessageFactory::createServerRequest());
         
         $this->assertSame('text/html; charset=UTF-8', $response->getHeaderLine('content-type'));
@@ -214,7 +213,7 @@ XML
         $body = (string) $response->getBody();
         
         $this->assertSame("$expectedMimeType; charset=UTF-8", $response->getHeaderLine('content-type'));
-        if ($stream === Executable::RESULT_IS_HTML) {
+        if ($stream === 'html') {
             $this->assertStringStartsWith('<!DOCTYPE html>', $body);
             $this->assertStringNotContainsString('<?xml', $body);
             $this->assertStringContainsString('<br>', $body);
@@ -233,22 +232,22 @@ XML
     public static function physicalHtmlPageProvider(): iterable {
         yield '.html + #html' => [
             'page-html',
-            Executable::RESULT_IS_HTML,
+            'html',
             'text/html'
         ];
         yield '.html + #xml' => [
             'page-html',
-            Executable::RESULT_IS_XML,
+            'xml',
             'application/xhtml+xml'
         ];
         yield '.xhtml + #html' => [
             'page-xhtml',
-            Executable::RESULT_IS_HTML,
+            'html',
             'text/html'
         ];
         yield '.xhtml + #xml' => [
             'page-xhtml',
-            Executable::RESULT_IS_XML,
+            'xml',
             'application/xhtml+xml'
         ];
     }
@@ -268,7 +267,7 @@ XML
 <domain xmlns="http://schema.slothsoft.net/farah/sitemap" name="localhost" vendor="slothsoft" module="test-module" ref="/page-xhtml#xml" uri="/" version="1.1" />
 XML
         );
-        $response = (new LookupPageStrategy(new Domain($document), Executable::resultIsHtml()))->process(new ServerRequest('GET', 'http://localhost/'));
+        $response = (new LookupPageStrategy(new Domain($document), FarahUrlStreamIdentifier::createHtml()))->process(new ServerRequest('GET', 'http://localhost/'));
         $body = (string) $response->getBody();
         
         $this->assertSame('application/xhtml+xml; charset=UTF-8', $response->getHeaderLine('content-type'));

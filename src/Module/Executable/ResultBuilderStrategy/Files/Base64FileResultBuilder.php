@@ -13,6 +13,7 @@ use Slothsoft\Core\IO\Writable\Traits\DOMWriterDocumentFromElementTrait;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class Base64FileResultBuilder extends AbstractFileResultBuilder {
     use DOMWriterDocumentFromElementTrait;

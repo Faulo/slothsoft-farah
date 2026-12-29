@@ -15,7 +15,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\HtmlFileResult
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\TextFileResultBuilder;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\Files\XmlFileResultBuilder;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrategyInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use SplFileInfo;
 
 /**
@@ -23,12 +23,13 @@ use SplFileInfo;
  *
  * @author Daniel Schulz
  * @since 2018-05-27
+ * @internal
  */
 final class FromFilesystemExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
-        $path = $context->getManifestElement()->getAttribute(Manifest::ATTR_REALPATH);
-        $type = $context->getManifestElement()->getAttribute(Manifest::ATTR_TYPE, '*/*');
+        $path = $context->getManifestElement()->getAttribute(ManifestVocabulary::ATTR_REALPATH);
+        $type = $context->getManifestElement()->getAttribute(ManifestVocabulary::ATTR_TYPE, '*/*');
         
         $resultBuilder = $this->createResultBuilderForType($context->createUrl($args), FileInfoFactory::createFromPath($path), $type);
         

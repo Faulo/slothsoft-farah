@@ -23,8 +23,10 @@ final class FarahUrlStreamIdentifierTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
-    public function testEmptyFragmentReusesTheEmptyIdentifier(): void {
+    public function testFactoriesReuseThePooledIdentifiers(): void {
         $this->assertSame(FarahUrlStreamIdentifier::createEmpty(), FarahUrlStreamIdentifier::createFromString(''));
+        $this->assertSame(FarahUrlStreamIdentifier::createXml(), FarahUrlStreamIdentifier::createFromString('xml'));
+        $this->assertSame(FarahUrlStreamIdentifier::createHtml(), FarahUrlStreamIdentifier::createFromString('html'));
     }
     
     #[Test]

@@ -8,13 +8,14 @@ use DOMElement;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\Exception\MalformedDocumentException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Link decorator for Farah module XML output.
  *
  * @author Daniel Schulz
  * @since 2018-03-01
+ * @internal
  */
 final class FarahDecorator implements LinkDecoratorInterface {
     
@@ -37,8 +38,8 @@ final class FarahDecorator implements LinkDecoratorInterface {
         foreach ($stylesheets as $url) {
             $href = (string) $url;
             
-            $node = $this->targetDocument->createElementNS($this->namespace, Manifest::TAG_LINK_STYLESHEET);
-            $node->setAttribute(Manifest::ATTR_REFERENCE, $href);
+            $node = $this->targetDocument->createElementNS($this->namespace, ManifestVocabulary::TAG_LINK_STYLESHEET);
+            $node->setAttribute(ManifestVocabulary::ATTR_REFERENCE, $href);
             $this->rootNode->appendChild($node);
         }
     }
@@ -47,8 +48,8 @@ final class FarahDecorator implements LinkDecoratorInterface {
         foreach ($scripts as $url) {
             $href = (string) $url;
             
-            $node = $this->targetDocument->createElementNS($this->namespace, Manifest::TAG_LINK_SCRIPT);
-            $node->setAttribute(Manifest::ATTR_REFERENCE, $href);
+            $node = $this->targetDocument->createElementNS($this->namespace, ManifestVocabulary::TAG_LINK_SCRIPT);
+            $node->setAttribute(ManifestVocabulary::ATTR_REFERENCE, $href);
             $this->rootNode->appendChild($node);
         }
     }
@@ -57,8 +58,8 @@ final class FarahDecorator implements LinkDecoratorInterface {
         foreach ($modules as $url) {
             $href = (string) $url;
             
-            $node = $this->targetDocument->createElementNS($this->namespace, Manifest::TAG_LINK_MODULE);
-            $node->setAttribute(Manifest::ATTR_REFERENCE, $href);
+            $node = $this->targetDocument->createElementNS($this->namespace, ManifestVocabulary::TAG_LINK_MODULE);
+            $node->setAttribute(ManifestVocabulary::ATTR_REFERENCE, $href);
             $this->rootNode->appendChild($node);
         }
     }
@@ -67,8 +68,8 @@ final class FarahDecorator implements LinkDecoratorInterface {
         foreach ($modules as $url) {
             $href = (string) $url;
             
-            $node = $this->targetDocument->createElementNS($this->namespace, Manifest::TAG_LINK_CONTENT);
-            $node->setAttribute(Manifest::ATTR_REFERENCE, $href);
+            $node = $this->targetDocument->createElementNS($this->namespace, ManifestVocabulary::TAG_LINK_CONTENT);
+            $node->setAttribute(ManifestVocabulary::ATTR_REFERENCE, $href);
             $this->rootNode->appendChild($node);
         }
     }
