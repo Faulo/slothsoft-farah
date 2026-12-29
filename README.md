@@ -179,6 +179,12 @@ farah://slothsoft@farah/sitemap-generator#html
 
 See `assets/manifest.xml`, `assets/example-domain.xml`, and `test-files/` for canonical examples of manifests, domains, dictionaries, transformations, and path resolution behavior.
 
+### State and object lifetimes
+
+URLs, bound argument objects, strategy bundles and completed instruction collections are readonly. Custom argument objects should follow the same rule. A readonly reference can still point to a mutable DOM, stream or cache.
+
+Keep shared strategies stateless. Resolve contextual defaults during parameter sanitation and pass the resulting values into an executable's builders. Each runtime object owns its lazy caches. A manifest caches assets, an asset caches executables, an executable caches instructions and results, and a result caches writers and metadata. Use `Module::clearAllCachedAssets()` to discard cached asset lookups. The module registrations and URL pool remain available.
+
 ### PHP API migration for Farah 2.0
 
 Build instructions from complete inputs. The executable and its aliases share the resulting readonly collections. Their public lists preserve first occurrence order and remove duplicates. The contained writers can still cache output.

@@ -16,8 +16,20 @@ use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionType;
 use ReflectionUnionType;
+use Slothsoft\Farah\FarahUrl\FarahUrlPool;
+use Slothsoft\Farah\Internal\SitemapWriter;
+use Slothsoft\Farah\Module\Asset\Asset;
+use Slothsoft\Farah\Module\DOMWriter\EmbedIncludesDOMWriter;
+use Slothsoft\Farah\Module\Executable\Executable;
+use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\TransformationResultBuilder;
+use Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\AssetStrategyRegistry;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
+use Slothsoft\Farah\Module\Module;
+use Slothsoft\Farah\Module\Result\Result;
+use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
+use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\FileWriterStreamBuilder;
+use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 
 /**
  * PublicApiTest
@@ -29,12 +41,11 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  */
 final class PublicApiTest extends TestCase {
     
-    /** @throws ReflectionException */
-    #[Test]
-    #[RunInSeparateProcess]
-    public function testPublicSignaturesDoNotExposeInternalTypes(): void {
-        $internal = [];
-        $public = [];
+    /**
+     * @return iterable<class-string, ReflectionClass<object>>
+     * @throws ReflectionException
+     */
+    private function sourceTypes(): iterable {
         $root = dirname(__DIR__, 2) . '/src/';
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
         foreach ($files as $file) {
@@ -46,7 +57,59 @@ final class PublicApiTest extends TestCase {
             if (! class_exists($name) && ! interface_exists($name) && ! trait_exists($name)) {
                 $this->fail("Cannot load $name from $relative.php");
             }
-            $class = new ReflectionClass($name);
+            yield $name => new ReflectionClass($name);
+        }
+    }
+    
+    /** @throws ReflectionException */
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testResolutionStateHasAnExplicitOwner(): void {
+        $mutable = [
+            FarahUrlPool::class => ['values'],
+            Module::class => ['defaultModule'],
+            AssetStrategyRegistry::class => ['services'],
+            Manifest::class => ['rootElement'],
+            Asset::class => ['assetChildren'],
+            Executable::class => ['referencedExecutable', 'useInstructions', 'linkInstructions'],
+            Result::class => ['stringWriter', 'streamWriter', 'fileWriter', 'domWriter', 'chunkWriter', 'hash', 'mimeType', 'charset', 'isBufferable', 'fileStat', 'fileName'],
+            SitemapWriter::class => ['document'],
+            EmbedIncludesDOMWriter::class => ['document'],
+            DOMWriterStreamBuilder::class => ['document', 'namespace', 'extension'],
+            FileWriterStreamBuilder::class => ['file'],
+            // Translation selection is still configured globally.
+            TransformationResultBuilder::class => ['translateResult', 'decorateResult', 'cacheResult', 'translateDictionaryAlpha', 'translateDictionary']
+        ];
+        foreach ($this->sourceTypes() as $name => $class) {
+            $area = explode('\\', $name)[2];
+            if (! in_array($area, ['FarahUrl', 'Module', 'Internal', 'RequestStrategy', 'ResponseStrategy'], true)) {
+                continue;
+            }
+            foreach ($class->getProperties() as $property) {
+                if ($property->getDeclaringClass()->name !== $name || $property->isReadOnly()) {
+                    continue;
+                }
+                $this->assertContains($property->name, $mutable[$name] ?? [], "$name::$property->name must be readonly");
+            }
+            foreach ($class->getMethods() as $method) {
+                if ($method->getDeclaringClass()->name !== $name || $method->getStaticVariables() === []) {
+                    continue;
+                }
+                $this->assertContains("$name::$method->name", [Module::class . '::getInstance', LookupAssetStrategy::class . '::hrefBase']);
+            }
+            if (($area === 'FarahUrl' && $name !== FarahUrlPool::class) || str_ends_with($name, 'Strategies') || str_ends_with($name, 'InstructionCollection') || str_ends_with($name, 'Arguments')) {
+                $this->assertTrue($class->isReadOnly(), "$name must be readonly");
+            }
+        }
+    }
+    
+    /** @throws ReflectionException */
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testPublicSignaturesDoNotExposeInternalTypes(): void {
+        $internal = [];
+        $public = [];
+        foreach ($this->sourceTypes() as $name => $class) {
             if (str_contains((string) $class->getDocComment(), '@internal')) {
                 $internal[$name] = true;
             } else {
