@@ -7,12 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC2] - 2026-12-29
+
 ### Added
 
+- Use `ManifestVocabulary` for module manifest constants and `FarahUrlStreamIdentifier::createXml()` and `createHtml()` for pooled stream selectors.
 - Configure asset references with the optional `reference-resolver` manifest attribute. Stream references can expose another asset's content while keeping the local URL and cache entry.
 
 ### Changed
 
+- Remove the unused `<closure>` element from the module 1.1 schema. It had no executable implementation.
+- Mark 44 implementation types `@internal`, including built-in manifest strategies, file result builders, link decorators, and stream wrappers. Internal types are excluded from the compatibility guarantee. See the [PHP API migration guide](README.md#php-api-migration-for-farah-20) for replacements for the former `Manifest` constants and `Executable` stream selectors.
 - Add `AssetInterface::resolveReference()` for one-step lookup. Custom assets must implement this method. Explicit stream overrides now apply before following a reference to a transformation template.
 - Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()`. Executables handle reference selection internally.
 - Remove `FromReferenceExecutableBuilder`, `ProxyInstructionBuilder`, `ProxyResultBuilder` and `ProxyStreamBuilder`. Configure references on assets instead. Direct callers of `AssetStrategies` must supply a reference resolver. See the README for migration instructions.
@@ -1470,7 +1475,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC2...HEAD
+[2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC1...2.0.0-RC2
 [2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0-RC1
 [1.31.0]: https://github.com/Faulo/slothsoft-farah/compare/1.30.3...1.31.0
 [1.30.3]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...1.30.3
