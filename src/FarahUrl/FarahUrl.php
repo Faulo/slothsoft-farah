@@ -4,7 +4,6 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\FarahUrl;
 
 use Ds\Hashable;
-use Ds\Map;
 use Psr\Http\Message\UriInterface;
 use Slothsoft\Farah\Exception\IncompleteUrlException;
 use Slothsoft\Farah\Exception\MalformedUrlException;
@@ -16,7 +15,7 @@ use Slothsoft\Farah\Exception\ProtocolNotSupportedException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final class FarahUrl implements UriInterface, Hashable {
+final readonly class FarahUrl implements UriInterface, Hashable {
     
     public const SCHEME_DEFAULT = 'farah';
     
@@ -61,18 +60,11 @@ final class FarahUrl implements UriInterface, Hashable {
             $id .= "#$fragmentId";
         }
         
-        $cache = self::cache();
-        if ($url = $cache->get($id, null)) {
-            return $url;
-        }
-        
-        $url = new FarahUrl($id, $authority, $path, $args, $fragment);
-        $cache->put($id, $url);
-        return $url;
+        return FarahUrlPool::find(self::class, $id) ?? FarahUrlPool::remember(new self($id, $authority, $path, $args, $fragment));
     }
     
     public static function createFromReference(string $ref, ?FarahUrl $contextUrl = null): FarahUrl {
-        if ($url = self::cache()->get($ref, null)) {
+        if ($url = FarahUrlPool::find(self::class, $ref)) {
             return $url;
         }
         
@@ -82,7 +74,9 @@ final class FarahUrl implements UriInterface, Hashable {
         }
         
         $referencePath = $res['path'] ?? '';
-        $inheritedUrl = $referencePath === '' && ! isset($res['scheme']) && ! isset($res['host']) ? $contextUrl : null;
+        $inheritedUrl = $referencePath === '' && ! isset($res['scheme']) && ! isset($res['host'])
+            ? $contextUrl
+            : null;
         
         if ($contextUrl) {
             $contextAuthority = $contextUrl->getAssetAuthority();
@@ -119,17 +113,9 @@ final class FarahUrl implements UriInterface, Hashable {
     }
     
     public static function createFromUri(UriInterface $uri): FarahUrl {
-        return $uri instanceof FarahUrl ? $uri : self::createFromComponents(FarahUrlAuthority::createFromVendorAndModule($uri->getUserInfo(), $uri->getHost()), FarahUrlPath::createFromString($uri->getPath()), FarahUrlArguments::createFromQuery($uri->getQuery()), FarahUrlStreamIdentifier::createFromString($uri->getFragment()));
-    }
-    
-    /** @var Map<string, FarahUrl> */
-    private static Map $cache;
-    
-    /**
-     * @return Map<string, FarahUrl>
-     */
-    private static function cache(): Map {
-        return self::$cache ??= new Map();
+        return $uri instanceof FarahUrl
+            ? $uri
+            : self::createFromComponents(FarahUrlAuthority::createFromVendorAndModule($uri->getUserInfo(), $uri->getHost()), FarahUrlPath::createFromString($uri->getPath()), FarahUrlArguments::createFromQuery($uri->getQuery()), FarahUrlStreamIdentifier::createFromString($uri->getFragment()));
     }
     
     private string $id;
@@ -189,7 +175,9 @@ final class FarahUrl implements UriInterface, Hashable {
     }
     
     public function withAdditionalQueryArguments(FarahUrlArguments $args, bool $overwriteExisting = true): FarahUrl {
-        $args = $overwriteExisting ? FarahUrlArguments::createFromMany($args, $this->args) : FarahUrlArguments::createFromMany($this->args, $args);
+        $args = $overwriteExisting
+            ? FarahUrlArguments::createFromMany($args, $this->args)
+            : FarahUrlArguments::createFromMany($this->args, $args);
         return $this->withQueryArguments($args);
     }
     

@@ -28,6 +28,22 @@ use UnexpectedValueException;
 final class DefaultAssetBuilderTest extends TestCase {
     
     #[Test]
+    #[RunInSeparateProcess]
+    public function testStrategyReuseIsLocalToOneBuilder(): void {
+        $authority = FarahUrlAuthority::createFromHttpAuthority('test@reuse');
+        $builder = new DefaultAssetBuilder($authority);
+        $other = new DefaultAssetBuilder($authority);
+        $manifest = $this->createStub(ManifestInterface::class);
+        $element = LeanElement::createOneFromArray(ManifestVocabulary::TAG_FRAGMENT, [ManifestVocabulary::ATTR_NAME => 'page']);
+        $builder->normalizeElement($element);
+        $first = $builder->buildAssetStrategies($manifest, $element);
+        $second = $builder->buildAssetStrategies($manifest, $element);
+        $separate = $other->buildAssetStrategies($manifest, $element);
+        $this->assertSame($first->referenceResolver, $second->referenceResolver);
+        $this->assertNotSame($first->referenceResolver, $separate->referenceResolver);
+    }
+    
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(DefaultAssetBuilder::class), 'Failed to load class ' . DefaultAssetBuilder::class . '.');
     }

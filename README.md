@@ -250,7 +250,7 @@ Set `reference-resolver` on a manifest node to replace its default resolver. For
 <fragment name="article" reference-resolver="Example\ArticleReferenceResolver" />
 ```
 
-Implement `Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface`. The resolver receives the asset, query arguments and a nullable stream identifier. Return a Farah URL for the selected target, or `null` to let the local builder handle the stream. A null selector requests the configured default. Resolver instances are shared across assets. Keep them stateless and avoid resolving the same selection recursively.
+Implement `Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface`. The resolver receives the asset, query arguments and a nullable stream identifier. Return a Farah URL for the selected target, or `null` to let the local builder handle the stream. A null selector requests the configured default. Each `DefaultAssetBuilder` shares strategy instances across its assets. Separate module registrations using the default builder have separate instances. Keep them stateless and avoid resolving the same selection recursively.
 
 ### Migrating stream selection to Farah 2.0
 

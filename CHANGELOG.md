@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Share manifest strategies within each default asset builder. Separate default module registrations now instantiate independent strategies.
+
 ### Fixed
 
 - Resolve relative URL defaults and implicit page domains against the current site and request on each use.

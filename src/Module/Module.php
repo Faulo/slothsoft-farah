@@ -42,10 +42,12 @@ final class Module {
         return $instance;
     }
     
-    private static FarahUrlAuthority $defaultModule;
+    private FarahUrlAuthority $defaultModule;
     
     public static function getBaseUrl(): FarahUrl {
-        $authority = Kernel::hasCurrentSitemap() ? Kernel::getCurrentSitemap()->getAssetAuthority() : self::getDefaultModule();
+        $authority = Kernel::hasCurrentSitemap()
+            ? Kernel::getCurrentSitemap()->getAssetAuthority()
+            : self::getDefaultModule();
         return FarahUrl::createFromComponents($authority);
     }
     
@@ -53,7 +55,7 @@ final class Module {
      * Returns the fallback authority used when there is no active sitemap.
      */
     public static function getDefaultModule(): FarahUrlAuthority {
-        return self::$defaultModule;
+        return self::getInstance()->defaultModule;
     }
     
     /**
@@ -65,8 +67,9 @@ final class Module {
         if (is_string($authority)) {
             $authority = FarahUrlAuthority::createFromHttpAuthority($authority);
         }
-        self::getInstance()->getManifest($authority);
-        self::$defaultModule = $authority;
+        $module = self::getInstance();
+        $module->getManifest($authority);
+        $module->defaultModule = $authority;
     }
     
     /**
@@ -80,7 +83,7 @@ final class Module {
         $manifest = $module->createManifest($authority, $assetDirectory, $strategies);
         $module->setManifest($authority, $manifest);
         if ($makeDefault) {
-            self::$defaultModule = $authority;
+            $module->defaultModule = $authority;
         }
     }
     
@@ -157,7 +160,7 @@ final class Module {
         return $rootDirectory;
     }
     
-    private ManifestContainer $manifests;
+    private readonly ManifestContainer $manifests;
     
     private function __construct() {
         $this->manifests = new ManifestContainer();
@@ -186,4 +189,3 @@ final class Module {
         }
     }
 }
-

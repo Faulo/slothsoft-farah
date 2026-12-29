@@ -47,7 +47,6 @@ use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStra
 use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\TransformationReferenceResolver;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
-use TypeError;
 use UnexpectedValueException;
 
 /**
@@ -56,12 +55,12 @@ use UnexpectedValueException;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
+final readonly class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
     
-    private FarahUrlAuthority $module;
+    private AssetStrategyRegistry $registry;
     
-    public function __construct(FarahUrlAuthority $module) {
-        $this->module = $module;
+    public function __construct(private FarahUrlAuthority $module) {
+        $this->registry = new AssetStrategyRegistry();
     }
     
     public function normalizeElement(LeanElement $element, ?LeanElement $parent = null): void {
@@ -287,9 +286,6 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
         }
     }
     
-    /** @var array<string, object> */
-    private static array $services = [];
-    
     public function buildAssetStrategies(ManifestInterface $ownerManifest, LeanElement $element): AssetStrategies {
         if (! $element->hasAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER)) {
             throw new UnexpectedValueException(sprintf('Missing "%s" attribute on element: %s', ManifestVocabulary::ATTR_EXECUTABLE_BUILDER, serialize($element)));
@@ -316,25 +312,12 @@ final class DefaultAssetBuilder implements AssetBuilderStrategyInterface {
         }
         
         return new AssetStrategies(
-            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER), ExecutableBuilderStrategyInterface::class),
-            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_PATH_RESOLVER), PathResolverStrategyInterface::class),
-            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_PARAMETER_FILTER), ParameterFilterStrategyInterface::class),
-            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER), ParameterSupplierStrategyInterface::class),
-            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_INSTRUCTION), InstructionStrategyInterface::class),
-            $this->getService($element->getAttribute(ManifestVocabulary::ATTR_REFERENCE_RESOLVER), ReferenceResolverStrategyInterface::class)
+            $this->registry->get($element->getAttribute(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER), ExecutableBuilderStrategyInterface::class),
+            $this->registry->get($element->getAttribute(ManifestVocabulary::ATTR_PATH_RESOLVER), PathResolverStrategyInterface::class),
+            $this->registry->get($element->getAttribute(ManifestVocabulary::ATTR_PARAMETER_FILTER), ParameterFilterStrategyInterface::class),
+            $this->registry->get($element->getAttribute(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER), ParameterSupplierStrategyInterface::class),
+            $this->registry->get($element->getAttribute(ManifestVocabulary::ATTR_INSTRUCTION), InstructionStrategyInterface::class),
+            $this->registry->get($element->getAttribute(ManifestVocabulary::ATTR_REFERENCE_RESOLVER), ReferenceResolverStrategyInterface::class)
         );
-    }
-    
-    /**
-     * @template T of object
-     * @param class-string<T> $expectedType
-     * @return T
-     */
-    private function getService(string $className, string $expectedType): object {
-        $service = self::$services[$className] ??= new $className();
-        if (! $service instanceof $expectedType) {
-            throw new TypeError(sprintf('Asset strategy "%s" must implement %s.', $className, $expectedType));
-        }
-        return $service;
     }
 }

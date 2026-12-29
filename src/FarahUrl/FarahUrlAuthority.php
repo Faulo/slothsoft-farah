@@ -35,11 +35,7 @@ final readonly class FarahUrlAuthority implements Hashable {
     }
     
     private static function create(string $id, string $vendor, string $module): FarahUrlAuthority {
-        static $cache = [];
-        if (! isset($cache[$id])) {
-            $cache[$id] = new FarahUrlAuthority($id, $vendor, $module);
-        }
-        return $cache[$id];
+        return FarahUrlPool::find(self::class, $id) ?? FarahUrlPool::remember(new self($id, $vendor, $module));
     }
     
     private string $id;
@@ -78,4 +74,3 @@ final readonly class FarahUrlAuthority implements Hashable {
         return (string) $this;
     }
 }
-

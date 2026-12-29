@@ -45,12 +45,8 @@ final readonly class FarahUrlPath implements Hashable {
      * @param list<string> $segments
      */
     private static function create(array $segments): self {
-        static $cache = [];
         $id = self::SEPARATOR . implode(self::SEPARATOR, $segments);
-        if (! isset($cache[$id])) {
-            $cache[$id] = new self($id, $segments);
-        }
-        return $cache[$id];
+        return FarahUrlPool::find(self::class, $id) ?? FarahUrlPool::remember(new self($id, $segments));
     }
     
     /**
@@ -133,4 +129,3 @@ final readonly class FarahUrlPath implements Hashable {
         return (string) $this;
     }
 }
-

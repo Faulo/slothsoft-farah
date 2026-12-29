@@ -30,11 +30,7 @@ final readonly class FarahUrlStreamIdentifier implements Hashable {
     }
     
     private static function create(string $id): FarahUrlStreamIdentifier {
-        static $cache = [];
-        if (! isset($cache[$id])) {
-            $cache[$id] = new FarahUrlStreamIdentifier($id);
-        }
-        return $cache[$id];
+        return FarahUrlPool::find(self::class, $id) ?? FarahUrlPool::remember(new self($id));
     }
     
     private string $id;
@@ -55,4 +51,3 @@ final readonly class FarahUrlStreamIdentifier implements Hashable {
         return (string) $this;
     }
 }
-

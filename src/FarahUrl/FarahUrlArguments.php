@@ -89,11 +89,15 @@ final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
             if (is_string($left) && is_string($right)) {
                 return strcmp($left, $right);
             }
-            return is_int($left) ? -1 : 1;
+            return is_int($left)
+                ? -1
+                : 1;
         });
         
         foreach ($valueList as $key => $value) {
-            $valueList[$key] = is_array($value) ? self::sortValues($value) : (string) $value;
+            $valueList[$key] = is_array($value)
+                ? self::sortValues($value)
+                : (string) $value;
         }
         
         return $valueList;
@@ -107,13 +111,19 @@ final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
         $isList = $parent !== '' && array_is_list($valueList);
         foreach ($valueList as $key => $value) {
             // A nested array can emit several fields. Its index keeps those fields together.
-            $name = $isList && ! is_array($value) ? '' : rawurlencode((string) $key);
-            $name = $parent === '' ? $name : sprintf('%s[%s]', $parent, $name);
+            $name = $isList && ! is_array($value)
+                ? ''
+                : rawurlencode((string) $key);
+            $name = $parent === ''
+                ? $name
+                : sprintf('%s[%s]', $parent, $name);
             if (is_array($value)) {
                 yield from self::serializeValues($value, $name);
             } else {
                 $value = rawurlencode((string) $value);
-                yield $value === '' ? $name : "$name=$value";
+                yield $value === ''
+                    ? $name
+                    : "$name=$value";
             }
         }
     }
@@ -122,11 +132,7 @@ final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
      * @param array<string|array<mixed>> $valueList
      */
     private static function create(string $id, array $valueList): FarahUrlArguments {
-        static $cache = [];
-        if (! isset($cache[$id])) {
-            $cache[$id] = new FarahUrlArguments($id, $valueList);
-        }
-        return $cache[$id];
+        return FarahUrlPool::find(self::class, $id) ?? FarahUrlPool::remember(new self($id, $valueList));
     }
     
     private string $id;
@@ -217,4 +223,3 @@ final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
         return $this->id;
     }
 }
-
