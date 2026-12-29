@@ -66,14 +66,15 @@ final class NullableFarahUrlSanitizerTest extends TestCase {
     }
     
     #[Test]
-    public function testUsesTheCurrentSiteAndCachesTheResolvedDefault(): void {
+    public function testUsesTheCurrentSiteForEachDefault(): void {
         $sanitizer = new NullableFarahUrlSanitizer('default-sets');
         $default = FarahUrl::createFromReference('default-sets', Module::getBaseUrl());
         $this->assertSame($default, $sanitizer->getDefault());
         
         Module::registerWithXmlManifestAndDefaultAssets('test@sanitizer', dirname(__DIR__, 5) . '/assets');
         $this->assertSame(FarahUrl::createFromReference('farah://test@sanitizer/custom-sets'), $sanitizer->apply('custom-sets'));
-        $this->assertSame($default, $sanitizer->getDefault());
+        $this->assertSame(FarahUrl::createFromReference('farah://test@sanitizer/default-sets'), $sanitizer->getDefault());
+        $this->assertSame($sanitizer->getDefault(), $sanitizer->apply(null));
     }
     
     #[Test]

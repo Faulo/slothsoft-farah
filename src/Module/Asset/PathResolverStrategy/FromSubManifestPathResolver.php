@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset\PathResolverStrategy;
 
-use Ds\Map;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\FileInfo;
 use Slothsoft\Core\XML\LeanElement;
@@ -14,6 +13,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Throwable;
+use WeakMap;
 
 /**
  * Path resolver strategy that loads child paths from a referenced sub-manifest.
@@ -22,22 +22,24 @@ use Throwable;
  * @since 2025-09-22
  * @internal
  */
-final class FromSubManifestPathResolver implements PathResolverStrategyInterface {
-    /** @var Map<AssetInterface, array<string, LeanElement>> */
-    private Map $assets;
+final readonly class FromSubManifestPathResolver implements PathResolverStrategyInterface {
+    /** @var WeakMap<AssetInterface, array<array-key, LeanElement>> */
+    private WeakMap $assets;
     
     public function __construct() {
-        $this->assets = new Map();
+        $this->assets = new WeakMap();
     }
     
     /**
-     * @return array<string, LeanElement>
+     * @return array<array-key, LeanElement>
      */
     private function loadSubManifest(AssetInterface $context): array {
-        if ($this->assets->hasKey($context)) {
-            return $this->assets->get($context);
-        }
-        
+        $assets = $this->assets;
+        return $assets[$context] ??= $this->readSubManifest($context);
+    }
+    
+    /** @return array<array-key, LeanElement> */
+    private function readSubManifest(AssetInterface $context): array {
         $manifest = $context->getManifest();
         $element = $context->getManifestElement();
         $directory = $element->getAttribute(ManifestVocabulary::ATTR_PATH);
@@ -70,7 +72,6 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
                             $name = $child->getAttribute(ManifestVocabulary::ATTR_NAME);
                             $children[$name] = $child;
                         }
-                        $this->assets->put($context, $children);
                         return $children;
                     }
                 } catch (Throwable) {
@@ -101,7 +102,6 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
         file_put_contents((string) $tmpFile, serialize($subManifest));
         touch((string) $tmpFile, $xmlMTime);
         
-        $this->assets->put($context, $children);
         return $children;
     }
     
@@ -111,7 +111,7 @@ final class FromSubManifestPathResolver implements PathResolverStrategyInterface
     public function loadChildren(AssetInterface $context): iterable {
         $children = $this->loadSubManifest($context);
         
-        return array_keys($children);
+        return array_map('strval', array_keys($children));
     }
     
     public function resolvePath(AssetInterface $context, string $name): LeanElement {

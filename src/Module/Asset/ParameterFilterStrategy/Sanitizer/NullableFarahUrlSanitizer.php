@@ -9,11 +9,9 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 
 /** Parses Farah asset references relative to a base URL and supplies a fallback. */
-final class NullableFarahUrlSanitizer implements SanitizerInterface {
+final readonly class NullableFarahUrlSanitizer implements SanitizerInterface {
     
-    private ?FarahUrl $sanitizedDefault = null;
-    
-    public function __construct(private readonly FarahUrl|string|null $default = null, readonly FarahUrl|null $baseUrl = null) {
+    public function __construct(private FarahUrl|string|null $default = null, public FarahUrl|null $baseUrl = null) {
     }
     
     public function apply(mixed $value): ?FarahUrl {
@@ -21,7 +19,7 @@ final class NullableFarahUrlSanitizer implements SanitizerInterface {
     }
     
     public function getDefault(): ?FarahUrl {
-        return $this->sanitizedDefault ??= $this->applyOrNull($this->default);
+        return $this->applyOrNull($this->default);
     }
     
     private function applyOrNull(mixed $value): ?FarahUrl {

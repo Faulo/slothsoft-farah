@@ -22,7 +22,7 @@ use Slothsoft\Farah\Sites\Domain;
  */
 final class LookupPageStrategy extends RequestStrategyBase {
     
-    private ?Domain $domain;
+    private readonly ?Domain $domain;
     
     private readonly ?FarahUrlStreamIdentifier $defaultStream;
     
@@ -33,7 +33,7 @@ final class LookupPageStrategy extends RequestStrategyBase {
     
     public function createUrl(ServerRequestInterface $request): FarahUrl {
         Kernel::setCurrentRequest($request);
-        $domain = $this->domain ??= Domain::createWithDefaultSitemap();
+        $domain = $this->domain ?? Domain::createWithDefaultSitemap();
         $uri = $request->getUri();
         $body = $request->getParsedBody();
         $params = $request->getQueryParams();
@@ -46,7 +46,7 @@ final class LookupPageStrategy extends RequestStrategyBase {
         
         try {
             $path = urldecode($uri->getPath());
-            $pageNode = $this->lookupPageNode($path);
+            $pageNode = $this->resolvePageNode($domain, $path);
         } catch (PageRedirectionException $e) {
             $url = $e->getTargetPath();
             if (count($args)) {
@@ -73,13 +73,16 @@ final class LookupPageStrategy extends RequestStrategyBase {
     }
     
     public function lookupPageNode(string $path, ?DOMElement $contextNode = null): DOMElement {
+        return $this->resolvePageNode($this->domain ?? Domain::createWithDefaultSitemap(), $path, $contextNode);
+    }
+    
+    private function resolvePageNode(Domain $domain, string $path, ?DOMElement $contextNode = null): DOMElement {
         if ($path === '') {
             $path = '/';
         }
         
         if ($contextNode === null or $path[0] === '/') {
-            $this->domain ??= Domain::createWithDefaultSitemap();
-            $contextNode = $this->domain->getDomainNode();
+            $contextNode = $domain->getDomainNode();
         }
         
         foreach (explode('/', strtolower($path)) as $segment) {
@@ -122,7 +125,7 @@ final class LookupPageStrategy extends RequestStrategyBase {
             if ($host) {
                 throw new PageRedirectionException($redirectPath);
             }
-            $redirectNode = $this->lookupPageNode($redirectPath, $contextNode);
+            $redirectNode = $this->resolvePageNode($domain, $redirectPath, $contextNode);
             throw new PageRedirectionException($redirectNode->getAttribute(Domain::ATTR_URI));
         }
         

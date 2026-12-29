@@ -38,9 +38,21 @@ final class ParamTest extends TestCase {
         Kernel::setCurrentSitemap('farah://slothsoft@test.slothsoft.net/sitemap');
     }
     
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testImplicitDomainFollowsTheCurrentRequestScheme(): void {
+        $lookup = new LookupPageStrategy();
+        $lookup->createUrl(new ServerRequest('GET', 'http://localhost/page'));
+        $lookup->createUrl(new ServerRequest('GET', 'https://localhost/page-with-param'));
+        $document = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap'))->toDocument();
+        $this->assertSame('/page-with-param', (new DOMXPath($document))->evaluate('string(//*[@current]/@uri)'));
+    }
+    
     private static function requestPage(string $path, string $scheme = 'http'): string {
         $_SERVER['REQUEST_URI'] = $path;
-        $_SERVER['HTTPS'] = $scheme === 'https' ? 'on' : 'off';
+        $_SERVER['HTTPS'] = $scheme === 'https'
+            ? 'on'
+            : 'off';
         
         if ($query = parse_url($path, PHP_URL_QUERY)) {
             $args = [];

@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use WeakReference;
 use Slothsoft\Core\StreamWrapper\StreamWrapperFactoryInterface;
 use Slothsoft\Core\StreamWrapper\StreamWrapperRegistrar;
 
@@ -44,7 +45,9 @@ final class ExceptionContextTest extends TestCase {
         if ($throws) {
             $stat->willThrowException(new Exception('Unavailable stylesheet'));
         } else {
-            $stat->willReturn($exists ? ['mode' => 0100444] : false);
+            $stat->willReturn($exists
+                ? ['mode' => 0100444]
+                : false);
         }
         (new ReflectionProperty(StreamWrapperRegistrar::class, 'factories'))->setValue(null, ['farah' => $factory]);
         clearstatcache();
@@ -73,5 +76,21 @@ final class ExceptionContextTest extends TestCase {
         
         $this->assertSame($expected, $actual);
         $this->assertSame(self::class, $actual->getClass());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testContextCanRenderAfterExceptionIsReleased(): void {
+        $error = new Exception('outer', 42, new Exception('inner'));
+        $reference = WeakReference::create($error);
+        $context = ExceptionContext::append($error);
+        unset($error);
+        gc_collect_cycles();
+        $this->assertNull($reference->get());
+        $root = $context->toDocument()->documentElement;
+        $this->assertNotNull($root);
+        $this->assertSame('outer', $root->getAttribute('message'));
+        $this->assertSame('42', $root->getAttribute('code'));
+        $this->assertSame('inner', $root->firstElementChild?->getAttribute('message'));
     }
 }

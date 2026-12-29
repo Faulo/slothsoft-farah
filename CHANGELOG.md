@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Resolve relative URL defaults and implicit page domains against the current site and request on each use.
+- Keep interrupted asset traversals from caching incomplete child lists. Release submanifest assets when clearing the cache and retain error details without keeping exceptions alive.
+
 ## [2.0.0-RC2] - 2026-12-29
 
 ### Added

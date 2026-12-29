@@ -13,7 +13,6 @@ use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 use Throwable;
-use WeakMap;
 
 /**
  * Serializes exception metadata into DOM for Farah error responses.
@@ -23,33 +22,46 @@ use WeakMap;
  */
 final class ExceptionContext implements DOMWriterInterface {
     
-    /** @var WeakMap<Throwable, self>|null */
-    private static ?WeakMap $contexts = null;
-    
     /**
      * @param array<array-key, mixed> $data
      */
     public static function append(Throwable $exception, array $data = []): self {
-        $contexts = self::$contexts ??= new WeakMap();
-        if (isset($contexts[$exception])) {
-            $contexts[$exception]->addData($data);
-        } else {
-            $contexts[$exception] = new ExceptionContext($exception, $data);
-        }
-        return $contexts[$exception];
+        $context = ExceptionContextRegistry::get($exception, static fn() => new self($exception));
+        $context->addData($data);
+        return $context;
     }
     
-    private Throwable $ownerException;
+    /** @var array<string, string> */
+    private readonly array $attributes;
+    
+    private readonly ?self $previous;
     
     /** @var array<array-key, mixed> */
-    private array $data;
+    private array $data = [];
     
-    /**
-     * @param array<array-key, mixed> $data
-     */
-    private function __construct(Throwable $ownerException, array $data) {
-        $this->ownerException = $ownerException;
-        $this->data = $data;
+    private function __construct(Throwable $ownerException) {
+        $name = get_class($ownerException);
+        
+        if ($ownerException instanceof ErrorException) {
+            $code = $ownerException->getSeverity();
+            $constList = array_flip(array_slice(get_defined_constants(true)['Core'], 0, 15, true));
+            if (isset($constList[$code])) {
+                $name .= "[$constList[$code]]";
+            }
+        }
+        
+        $this->attributes = [
+            'name' => $name,
+            'code' => (string) $ownerException->getCode(),
+            'file' => $ownerException->getFile(),
+            'line' => (string) $ownerException->getLine(),
+            'message' => $ownerException->getMessage(),
+            'trace' => $ownerException->getTraceAsString()
+        ];
+        $previous = $ownerException->getPrevious();
+        $this->previous = $previous === null
+            ? null
+            : self::append($previous);
     }
     
     /**
@@ -76,23 +88,10 @@ final class ExceptionContext implements DOMWriterInterface {
     }
     
     public function toElement(DOMDocument $targetDoc): DOMElement {
-        $name = get_class($this->ownerException);
-        
-        if ($this->ownerException instanceof ErrorException) {
-            $code = $this->ownerException->getSeverity();
-            $constList = array_flip(array_slice(get_defined_constants(true)['Core'], 0, 15, true));
-            if (isset($constList[$code])) {
-                $name .= "[$constList[$code]]";
-            }
-        }
-        
         $element = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, Manifest::TAG_ERROR);
-        $element->setAttribute('name', $name);
-        $element->setAttribute('code', (string) $this->ownerException->getCode());
-        $element->setAttribute('file', $this->ownerException->getFile());
-        $element->setAttribute('line', (string) $this->ownerException->getLine());
-        $element->setAttribute('message', $this->ownerException->getMessage());
-        $element->setAttribute('trace', $this->ownerException->getTraceAsString());
+        foreach ($this->attributes as $name => $value) {
+            $element->setAttribute($name, $value);
+        }
         
         if ($module = $this->getModule()) {
             $element->setAttribute('module', (string) $module->createUrl());
@@ -107,8 +106,8 @@ final class ExceptionContext implements DOMWriterInterface {
             $element->setAttribute('class', $class);
         }
         
-        if ($exception = $this->ownerException->getPrevious()) {
-            $element->appendChild(self::append($exception)->toElement($targetDoc));
+        if ($this->previous !== null) {
+            $element->appendChild($this->previous->toElement($targetDoc));
         }
         
         return $element;

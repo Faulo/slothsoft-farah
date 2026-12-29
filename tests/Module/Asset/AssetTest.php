@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
+use WeakReference;
 
 /**
  * AssetTest
@@ -43,4 +44,33 @@ final class AssetTest extends TestCase {
         $this->assertFalse($executable->getUrlArguments()->has('0'));
     }
     
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testInterruptedTraversalDoesNotCachePartialChildren(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@children', dirname(__DIR__, 3) . '/test-files/test-module');
+        $parent = Module::resolveToAsset(FarahUrl::createFromReference('farah://test@children/tests'));
+        foreach ($parent->getAssetChildren() as $child) {
+            $this->assertSame('html', $child->getUrlPath()->getName());
+            break;
+        }
+        $names = [];
+        foreach ($parent->getAssetChildren() as $child) {
+            $names[] = $child->getUrlPath()->getName();
+        }
+        $this->assertSame(['html', 'linking', 'linking-data'], $names);
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testClearingAssetsReleasesSubManifest(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@children', dirname(__DIR__, 3) . '/test-files/test-module');
+        $url = FarahUrl::createFromReference('farah://test@children/submodule');
+        $asset = Module::resolveToAsset($url);
+        $reference = WeakReference::create($asset);
+        $this->assertSame('/submodule/test', (string) $asset->traverseTo('test')->getUrlPath());
+        unset($asset);
+        Module::clearAllCachedAssets();
+        gc_collect_cycles();
+        $this->assertNull($reference->get());
+    }
 }

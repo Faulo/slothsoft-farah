@@ -73,25 +73,26 @@ final class Asset implements AssetInterface {
         if ($this->assetChildren === null) {
             /** @var Vector<AssetInterface> $children */
             $children = new Vector();
-            $this->assetChildren = $children;
+            
             /** @var string $childPath */
             foreach ($this->strategies->pathResolver->loadChildren($this) as $childPath) {
                 $childAsset = $this->traverseTo($childPath);
                 if ($childAsset->isImportSelfInstruction()) {
                     $referencedAsset = Module::resolveToAsset($childAsset->createRealUrl());
                     yield $referencedAsset;
-                    $this->assetChildren[] = $referencedAsset;
+                    $children[] = $referencedAsset;
                 }
                 if ($childAsset->isImportChildrenInstruction()) {
                     $referencedAsset = Module::resolveToAsset($childAsset->createRealUrl());
                     foreach ($referencedAsset->getAssetChildren() as $importedAsset) {
                         yield $importedAsset;
-                        $this->assetChildren[] = $importedAsset;
+                        $children[] = $importedAsset;
                     }
                 }
                 yield $childAsset;
-                $this->assetChildren[] = $childAsset;
+                $children[] = $childAsset;
             }
+            $this->assetChildren = $children;
         } else {
             yield from $this->assetChildren;
         }

@@ -37,13 +37,9 @@ use Slothsoft\Farah\Security\BannedManager;
  */
 abstract class RequestStrategyBase implements RequestStrategyInterface {
     
-    private ServerRequestInterface $request;
-    
     public function process(ServerRequestInterface $request): ResponseInterface {
         try {
-            $this->request = $request;
-            
-            $this->validateRequest();
+            $this->validateRequest($request);
             $url = $this->createUrl($request);
             
             Kernel::setCurrentPage($url);
@@ -65,7 +61,9 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                     $body = $result->lookupStreamWriter()->toStream();
                 } catch (HttpDownloadException $e) {
                     $result = $e->getResult();
-                    $fileDisposition = $e->isInline() ? 'inline' : 'attachment';
+                    $fileDisposition = $e->isInline()
+                        ? 'inline'
+                        : 'attachment';
                     
                     $fileName = $result->lookupFileName();
                     $fileMime = $result->lookupMimeType();
@@ -89,7 +87,9 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                     $fileMime = 'application/octet-stream';
                 }
                 
-                $headers['content-type'] = $fileCharset === '' ? $fileMime : "$fileMime; charset=$fileCharset";
+                $headers['content-type'] = $fileCharset === ''
+                    ? $fileMime
+                    : "$fileMime; charset=$fileCharset";
                 
                 $cacheDuration = HTTPResponse::inventCacheDuration($fileMime);
                 $headers['cache-control'] = "must-revalidate, max-age=$cacheDuration";
@@ -102,7 +102,7 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                 if ($isCompressable) {
                     $preferredCompressions = $this->inventPreferredCompressions($fileMime);
                     if (strlen($preferredCompressions)) {
-                        $contentCoding = $this->negotiateContentCoding($preferredCompressions);
+                        $contentCoding = $this->negotiateContentCoding($request, $preferredCompressions);
                         $body = $contentCoding->encodeStream($body);
                         $contentCodingName = $contentCoding->getHttpName();
                         $headers['vary'] = 'accept-encoding';
@@ -120,7 +120,7 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                     $headers['etag'] = "\"$fileHash\"";
                 }
                 
-                $this->evaluatePreconditions($headers);
+                $this->evaluatePreconditions($request, $headers);
                 
                 $bodyLength = self::validateBodyLength($body->getSize());
                 if ($bodyLength === null && ! $isEncoded) {
@@ -135,7 +135,7 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                 
                 if ($bodyLength === null) {
                     // we don't know the length of the response, so we better figure out a safe transfer coding
-                    $transferCoding = $this->negotiateTransferCoding();
+                    $transferCoding = $this->negotiateTransferCoding($request);
                     $body = $transferCoding->encodeStream($body);
                     $transferCodingName = $transferCoding->getHttpName();
                     if ($transferCodingName !== '') {
@@ -143,7 +143,7 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                     }
                 } else {
                     $headers['accept-ranges'] = 'bytes';
-                    if ($request->getMethod() === HTTPRequest::METHOD_GET && $bodyLength > 0 && $request->hasHeader('range') && $this->matchesIfRange($headers)) {
+                    if ($request->getMethod() === HTTPRequest::METHOD_GET && $bodyLength > 0 && $request->hasHeader('range') && $this->matchesIfRange($request, $headers)) {
                         $rangeRequest = RangeRequest::parse($request->getHeaderLine('range'));
                         // Multiple ranges are deliberately served as the full representation.
                         if ($rangeRequest !== null && $rangeRequest->getRangeCount() === 1) {
@@ -184,7 +184,7 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
             }
         }
         
-        if (! $this->shouldIncludeBody($this->request->getMethod(), $statusCode)) {
+        if (! $this->shouldIncludeBody($request->getMethod(), $statusCode)) {
             $body = null;
         }
         
@@ -200,14 +200,16 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
     }
     
     private static function validateBodyLength(mixed $size): ?int {
-        return is_int($size) && $size >= 0 ? $size : null;
+        return is_int($size) && $size >= 0
+            ? $size
+            : null;
     }
     
     /** @param array<string, string> $headers */
-    private function evaluatePreconditions(array $headers): void {
-        $isRetrieval = in_array($this->request->getMethod(), [HTTPRequest::METHOD_GET, HTTPRequest::METHOD_HEAD], true);
-        if ($this->request->hasHeader('if-none-match')) {
-            $value = trim($this->request->getHeaderLine('if-none-match'));
+    private function evaluatePreconditions(ServerRequestInterface $request, array $headers): void {
+        $isRetrieval = in_array($request->getMethod(), [HTTPRequest::METHOD_GET, HTTPRequest::METHOD_HEAD], true);
+        if ($request->hasHeader('if-none-match')) {
+            $value = trim($request->getHeaderLine('if-none-match'));
             $matches = $value === '*';
             if (isset($headers['etag'])) {
                 preg_match_all('/(?:W\/)?"[^"\r\n]*"/', $value, $tags);
@@ -216,10 +218,12 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                 }
             }
             if ($matches) {
-                throw new HttpStatusException('', $isRetrieval ? StatusCode::STATUS_NOT_MODIFIED : StatusCode::STATUS_PRECONDITION_FAILED, null, $headers);
+                throw new HttpStatusException('', $isRetrieval
+                    ? StatusCode::STATUS_NOT_MODIFIED
+                    : StatusCode::STATUS_PRECONDITION_FAILED, null, $headers);
             }
-        } elseif ($isRetrieval && isset($headers['last-modified']) && $this->request->hasHeader('if-modified-since')) {
-            $clientTime = $this->parseHttpDate($this->request->getHeaderLine('if-modified-since'));
+        } elseif ($isRetrieval && isset($headers['last-modified']) && $request->hasHeader('if-modified-since')) {
+            $clientTime = $this->parseHttpDate($request->getHeaderLine('if-modified-since'));
             if ($clientTime !== null && $clientTime >= $this->parseHttpDate($headers['last-modified'])) {
                 throw new HttpStatusException('', StatusCode::STATUS_NOT_MODIFIED, null, $headers);
             }
@@ -227,11 +231,11 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
     }
     
     /** @param array<string, string> $headers */
-    private function matchesIfRange(array $headers): bool {
-        if (! $this->request->hasHeader('if-range')) {
+    private function matchesIfRange(ServerRequestInterface $request, array $headers): bool {
+        if (! $request->hasHeader('if-range')) {
             return true;
         }
-        $validator = trim($this->request->getHeaderLine('if-range'));
+        $validator = trim($request->getHeaderLine('if-range'));
         if (str_starts_with($validator, '"')) {
             return isset($headers['etag']) && $validator === $headers['etag'];
         }
@@ -250,32 +254,32 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
         return null;
     }
     
-    private function validateRequest(): void {
-        $clientIp = $this->request->getServerParams()['REMOTE_ADDR'] ?? '';
+    private function validateRequest(ServerRequestInterface $request): void {
+        $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '';
         if (strlen($clientIp) and BannedManager::getInstance()->isBanned($clientIp)) {
             // BANHAMMER
             throw new HttpStatusException('You have been found wanting.', StatusCode::STATUS_PRECONDITION_FAILED);
         }
         
-        $scheme = $this->request->getUri()->getScheme();
+        $scheme = $request->getUri()->getScheme();
         if (! WebScheme::isSupported($scheme) and $scheme !== FarahUrl::SCHEME_DEFAULT) {
-            throw new HttpStatusException("Scheme '{$this->request->getUri()->getScheme()}' is not supported by this implementation.", StatusCode::STATUS_NOT_IMPLEMENTED);
+            throw new HttpStatusException("Scheme '{$request->getUri()->getScheme()}' is not supported by this implementation.", StatusCode::STATUS_NOT_IMPLEMENTED);
         }
         
-        if (! in_array($this->request->getMethod(), [
+        if (! in_array($request->getMethod(), [
             HTTPRequest::METHOD_HEAD,
             HTTPRequest::METHOD_GET,
             HTTPRequest::METHOD_POST,
             HTTPRequest::METHOD_OPTIONS
         ])) {
-            throw new HttpStatusException("HTTP Method '{$this->request->getMethod()}' is not supported by this implementation.", StatusCode::STATUS_METHOD_NOT_ALLOWED);
+            throw new HttpStatusException("HTTP Method '{$request->getMethod()}' is not supported by this implementation.", StatusCode::STATUS_METHOD_NOT_ALLOWED);
         }
     }
     
     abstract public function createUrl(ServerRequestInterface $request): FarahUrl;
     
-    private function negotiateContentCoding(string $preferred): CodingInterface {
-        $accept = $this->request->getHeaderLine('accept-encoding');
+    private function negotiateContentCoding(ServerRequestInterface $request, string $preferred): CodingInterface {
+        $accept = $request->getHeaderLine('accept-encoding');
         foreach (ContentCoding::getEncodings() as $name => $coding) {
             if (str_contains($preferred, $name) and str_contains($accept, $name)) {
                 return $coding;
@@ -284,9 +288,9 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
         return ContentCoding::identity();
     }
     
-    private function negotiateTransferCoding(): CodingInterface {
-        $accept = $this->request->getHeaderLine('te');
-        if (version_compare($this->request->getProtocolVersion(), '1.1', '>=')) {
+    private function negotiateTransferCoding(ServerRequestInterface $request): CodingInterface {
+        $accept = $request->getHeaderLine('te');
+        if (version_compare($request->getProtocolVersion(), '1.1', '>=')) {
             $accept .= ', chunked'; // HTTP 1.1 must accept chunked encoding
         }
         foreach (TransferCoding::getEncodings() as $name => $coding) {
