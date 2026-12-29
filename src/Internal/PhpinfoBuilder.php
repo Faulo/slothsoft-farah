@@ -25,7 +25,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuild
  * @since 2018-07-02
  * @internal
  */
-final class PhpinfoBuilder implements ExecutableBuilderStrategyInterface {
+final readonly class PhpinfoBuilder implements ExecutableBuilderStrategyInterface {
     
     private static function getContent(): string {
         ob_start();

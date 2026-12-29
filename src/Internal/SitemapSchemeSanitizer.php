@@ -13,9 +13,11 @@ use Slothsoft\Farah\Kernel;
  *
  * @internal
  */
-final class SitemapSchemeSanitizer implements SanitizerInterface {
+final readonly class SitemapSchemeSanitizer implements SanitizerInterface {
     public function apply(mixed $value): string {
-        return is_string($value) && WebScheme::isSupported($value) ? WebScheme::normalize($value) : $this->getDefault();
+        return is_string($value) && WebScheme::isSupported($value)
+            ? WebScheme::normalize($value)
+            : $this->getDefault();
     }
     
     public function getDefault(): string {

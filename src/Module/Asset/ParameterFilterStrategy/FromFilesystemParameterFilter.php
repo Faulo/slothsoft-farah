@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @since 2018-02-21
  * @internal
  */
-final class FromFilesystemParameterFilter implements ParameterFilterStrategyInterface {
+final readonly class FromFilesystemParameterFilter implements ParameterFilterStrategyInterface {
     
     public function isAllowedName(string $name): bool {
         return $name === ManifestVocabulary::PARAM_INCLUDES;

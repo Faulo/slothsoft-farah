@@ -12,7 +12,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 /**
  * Follows the manifest ref, giving its query arguments precedence.
  */
-final class FromManifestReferenceResolver implements ReferenceResolverStrategyInterface {
+final readonly class FromManifestReferenceResolver implements ReferenceResolverStrategyInterface {
     
     public function resolveReference(AssetInterface $context, FarahUrlArguments $args, ?FarahUrlStreamIdentifier $type): ?FarahUrl {
         $element = $context->getManifestElement();

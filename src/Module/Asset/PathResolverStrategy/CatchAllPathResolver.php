@@ -12,7 +12,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class CatchAllPathResolver implements PathResolverStrategyInterface {
+final readonly class CatchAllPathResolver implements PathResolverStrategyInterface {
     use LoadChildrenFromManifestTrait;
     
     public function resolvePath(AssetInterface $context, string $name): LeanElement {

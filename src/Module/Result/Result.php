@@ -26,11 +26,11 @@ use Slothsoft\Farah\Module\Executable\ExecutableInterface;
  */
 final class Result implements ResultInterface {
     
-    private ExecutableInterface $ownerExecutable;
+    private readonly ExecutableInterface $ownerExecutable;
     
-    private FarahUrlStreamIdentifier $type;
+    private readonly FarahUrlStreamIdentifier $type;
     
-    private ResultStrategies $strategies;
+    private readonly ResultStrategies $strategies;
     
     private ?StringWriterInterface $stringWriter = null;
     
@@ -169,4 +169,3 @@ final class Result implements ResultInterface {
         return max(0, $this->lookupFileStatistics()['size'] ?? 0);
     }
 }
-

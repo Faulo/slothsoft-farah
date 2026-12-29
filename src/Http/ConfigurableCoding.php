@@ -15,7 +15,7 @@ use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
  */
 final class ConfigurableCoding implements CodingInterface {
     
-    private string $httpName;
+    private readonly string $httpName;
     
     private ?FilteredStreamWriterInterface $encodingWriter = null;
     
@@ -63,4 +63,3 @@ final class ConfigurableCoding implements CodingInterface {
         return $writer->toFilteredStream($stream);
     }
 }
-

@@ -21,7 +21,7 @@ abstract class AbstractMapParameterFilter implements ParameterFilterStrategyInte
     abstract protected function createValueSanitizers(): array;
     
     /** @var array<string, SanitizerInterface> */
-    private array $map;
+    private readonly array $map;
     
     public function __construct() {
         $this->map = $this->createValueSanitizers();
@@ -39,4 +39,3 @@ abstract class AbstractMapParameterFilter implements ParameterFilterStrategyInte
         return new AssetArguments($sanitized);
     }
 }
-

@@ -10,7 +10,7 @@ namespace Slothsoft\Farah\Module\Asset\PathResolverStrategy;
  * @since 2018-05-27
  * @internal
  */
-final class FromManifestPathResolver implements PathResolverStrategyInterface {
+final readonly class FromManifestPathResolver implements PathResolverStrategyInterface {
     use LoadChildrenFromManifestTrait;
     use ResolvePathFromManifestTrait;
 }

@@ -6,7 +6,6 @@ namespace Slothsoft\Farah\Internal;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
-use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
@@ -37,10 +36,10 @@ final class SitemapSourceBuilder implements ExecutableBuilderStrategyInterface {
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         self::$lastArguments = $args;
-        $builder = new MapResultBuilder(new DOMWriterStreamBuilder(self::$writer));
+        $streams = [];
         if (self::$alternateWriter !== null) {
-            $builder->addStreamBuilder(FarahUrlStreamIdentifier::createFromString('configuration'), new DOMWriterStreamBuilder(self::$alternateWriter));
+            $streams['configuration'] = new DOMWriterStreamBuilder(self::$alternateWriter);
         }
-        return new ExecutableStrategies($builder);
+        return new ExecutableStrategies(new MapResultBuilder(new DOMWriterStreamBuilder(self::$writer), $streams));
     }
 }

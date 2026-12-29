@@ -13,7 +13,7 @@ use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
  * @since 2018-05-07
  * @internal
  */
-final class IdentityFactory implements FilteredStreamWriterInterface {
+final readonly class IdentityFactory implements FilteredStreamWriterInterface {
     
     public static function getInstance(): self {
         static $instance;

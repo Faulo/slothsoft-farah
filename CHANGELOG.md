@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Supply named streams to `MapResultBuilder` at construction. The stream map and the built-in strategy configuration are fixed for the lifetime of an executable.
 - Share manifest strategies within each default asset builder. Separate default module registrations now instantiate independent strategies.
 
 ### Fixed

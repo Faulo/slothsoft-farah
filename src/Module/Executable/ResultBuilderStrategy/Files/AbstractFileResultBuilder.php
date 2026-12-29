@@ -21,9 +21,9 @@ use SplFileInfo;
  * @since 2018-05-27
  * @internal
  */
-abstract class AbstractFileResultBuilder implements ResultBuilderStrategyInterface, FileWriterInterface, DOMWriterInterface {
+abstract readonly class AbstractFileResultBuilder implements ResultBuilderStrategyInterface, FileWriterInterface, DOMWriterInterface {
     
-    public function __construct(protected readonly FarahUrl $url, protected readonly SplFileInfo $file) {
+    public function __construct(protected FarahUrl $url, protected SplFileInfo $file) {
     }
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {

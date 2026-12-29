@@ -20,7 +20,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestInterface;
  * @since 2018-05-27
  * @internal
  */
-final class FromManifestExecutableBuilder implements ExecutableBuilderStrategyInterface {
+final readonly class FromManifestExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
     private const DICTIONARY_PATH = '/dictionary';
     

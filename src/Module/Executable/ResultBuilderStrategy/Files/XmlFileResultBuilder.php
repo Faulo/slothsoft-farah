@@ -24,12 +24,12 @@ use SplFileInfo;
  * @since 2018-05-27
  * @internal
  */
-final class XmlFileResultBuilder extends AbstractFileResultBuilder {
+final readonly class XmlFileResultBuilder extends AbstractFileResultBuilder {
     use DOMWriterElementFromDocumentTrait;
     
     private const MIME_XHTML = 'application/xhtml+xml';
     
-    private readonly string $mimeType;
+    private string $mimeType;
     
     public function __construct(FarahUrl $url, SplFileInfo $file, string $mimeType = 'application/xml') {
         parent::__construct($url, $file);

@@ -17,7 +17,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\NullStreamBuilder;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class NullResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class NullResultBuilder implements ResultBuilderStrategyInterface {
     
     public function normalizeStreamIdentifier(ExecutableInterface $context, FarahUrlStreamIdentifier $requested): FarahUrlStreamIdentifier {
         return $requested === FarahUrlStreamIdentifier::createXml()

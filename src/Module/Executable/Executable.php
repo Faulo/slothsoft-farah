@@ -27,13 +27,13 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  */
 final class Executable implements ExecutableInterface {
     
-    private AssetInterface $ownerAsset;
+    private readonly AssetInterface $ownerAsset;
     
-    private FarahUrlArguments $args;
+    private readonly FarahUrlArguments $args;
     
-    private ExecutableStrategies $strategies;
+    private readonly ExecutableStrategies $strategies;
     
-    private ResultContainer $results;
+    private readonly ResultContainer $results;
     
     public function __construct(AssetInterface $ownerAsset, FarahUrlArguments $args, ExecutableStrategies $strategies) {
         $this->ownerAsset = $ownerAsset;

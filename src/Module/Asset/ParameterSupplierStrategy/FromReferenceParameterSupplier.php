@@ -12,7 +12,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  * @since 2018-05-29
  * @internal
  */
-final class FromReferenceParameterSupplier implements ParameterSupplierStrategyInterface {
+final readonly class FromReferenceParameterSupplier implements ParameterSupplierStrategyInterface {
     
     public function supplyParameters(AssetInterface $context): iterable {
         $url = $context->createRealUrl();

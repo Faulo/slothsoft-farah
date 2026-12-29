@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @since 2025-07-05
  * @internal
  */
-final class FromManifestParameterFilter implements ParameterFilterStrategyInterface {
+final readonly class FromManifestParameterFilter implements ParameterFilterStrategyInterface {
     
     public function isAllowedName(string $name): bool {
         return $name === ManifestVocabulary::PARAM_LOAD;

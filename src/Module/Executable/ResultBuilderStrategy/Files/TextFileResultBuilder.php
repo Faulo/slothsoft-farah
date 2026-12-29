@@ -15,7 +15,7 @@ use Slothsoft\Core\IO\Writable\Traits\DOMWriterDocumentFromElementTrait;
  * @since 2018-05-27
  * @internal
  */
-final class TextFileResultBuilder extends AbstractFileResultBuilder {
+final readonly class TextFileResultBuilder extends AbstractFileResultBuilder {
     use DOMWriterDocumentFromElementTrait;
     
     public function toElement(DOMDocument $targetDoc): DOMElement {

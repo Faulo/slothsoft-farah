@@ -11,7 +11,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class NullPathResolver implements PathResolverStrategyInterface {
+final readonly class NullPathResolver implements PathResolverStrategyInterface {
     use ResolvePathFromManifestTrait;
     
     /**

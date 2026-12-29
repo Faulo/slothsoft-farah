@@ -18,7 +18,7 @@ use Throwable;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class XmlTreeLoader implements TreeLoaderStrategyInterface {
+final readonly class XmlTreeLoader implements TreeLoaderStrategyInterface {
     public function loadTree(ManifestInterface $context): LeanElement {
         $xmlFile = $context->createManifestFile('manifest.xml');
         

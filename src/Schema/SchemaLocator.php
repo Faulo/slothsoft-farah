@@ -13,7 +13,7 @@ use Slothsoft\Core\DOMHelper;
  * @author Daniel Schulz
  * @since 2025-09-28
  */
-final class SchemaLocator {
+final readonly class SchemaLocator {
     
     // attributes
     public const ATTR_VERSION = 'version';
@@ -30,7 +30,9 @@ final class SchemaLocator {
             
             if ($ns = $node->namespaceURI) {
                 if (str_starts_with($ns, self::NAMESPACE_BASE)) {
-                    $version = $node->hasAttribute(self::ATTR_VERSION) ? $node->getAttribute(self::ATTR_VERSION) : self::DEFAULT_VERSION;
+                    $version = $node->hasAttribute(self::ATTR_VERSION)
+                        ? $node->getAttribute(self::ATTR_VERSION)
+                        : self::DEFAULT_VERSION;
                     $schema = explode('/', substr($ns, strlen(self::NAMESPACE_BASE)));
                     if (count($schema) !== 2) {
                         throw new Exception("Invalid slothsoft schema: $ns");

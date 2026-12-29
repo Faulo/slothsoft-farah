@@ -28,15 +28,15 @@ use SplFileInfo;
  */
 final class Asset implements AssetInterface {
     
-    private ManifestInterface $ownerManifest;
+    private readonly ManifestInterface $ownerManifest;
     
-    private LeanElement $manifestElement;
+    private readonly LeanElement $manifestElement;
     
-    private FarahUrlPath $urlPath;
+    private readonly FarahUrlPath $urlPath;
     
-    private AssetStrategies $strategies;
+    private readonly AssetStrategies $strategies;
     
-    private ExecutableContainer $executables;
+    private readonly ExecutableContainer $executables;
     
     /** @var Vector<AssetInterface>|null */
     private ?Vector $assetChildren;

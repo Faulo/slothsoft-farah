@@ -27,9 +27,9 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
 final class DOMWriterStreamBuilder implements StreamBuilderStrategyInterface, DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private DOMWriterInterface $writer;
+    private readonly DOMWriterInterface $writer;
     
-    private string $documentName;
+    private readonly string $documentName;
     
     public function __construct(DOMWriterInterface $writer, string $documentName = 'document') {
         $this->writer = $writer;
@@ -88,11 +88,15 @@ final class DOMWriterStreamBuilder implements StreamBuilderStrategyInterface, DO
     }
     
     public function buildStreamWriter(ResultInterface $context): StreamWriterInterface {
-        return $this->writer instanceof StreamWriterInterface ? $this->writer : new StreamWriterFromStringWriter($this->buildStringWriter($context));
+        return $this->writer instanceof StreamWriterInterface
+            ? $this->writer
+            : new StreamWriterFromStringWriter($this->buildStringWriter($context));
     }
     
     public function buildFileWriter(ResultInterface $context): FileWriterInterface {
-        return $this->writer instanceof FileWriterInterface ? $this->writer : new FileWriterFromStringWriter($this->buildStringWriter($context));
+        return $this->writer instanceof FileWriterInterface
+            ? $this->writer
+            : new FileWriterFromStringWriter($this->buildStringWriter($context));
     }
     
     public function buildDOMWriter(ResultInterface $context): DOMWriterInterface {
@@ -100,10 +104,14 @@ final class DOMWriterStreamBuilder implements StreamBuilderStrategyInterface, DO
     }
     
     public function buildChunkWriter(ResultInterface $context): ChunkWriterInterface {
-        return $this->writer instanceof ChunkWriterInterface ? $this->writer : new ChunkWriterFromStringWriter($this->buildStringWriter($context));
+        return $this->writer instanceof ChunkWriterInterface
+            ? $this->writer
+            : new ChunkWriterFromStringWriter($this->buildStringWriter($context));
     }
     
     public function buildStringWriter(ResultInterface $context): StringWriterInterface {
-        return $this->writer instanceof StringWriterInterface ? $this->writer : new StringWriterFromDOMWriter($this->writer);
+        return $this->writer instanceof StringWriterInterface
+            ? $this->writer
+            : new StringWriterFromDOMWriter($this->writer);
     }
 }

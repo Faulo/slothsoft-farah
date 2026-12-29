@@ -13,7 +13,7 @@ use Slothsoft\Farah\Exception\EmptySitemapException;
  *
  * @internal
  */
-final class SitemapNormalizer {
+final readonly class SitemapNormalizer {
     /** @throws DOMException */
     public function normalize(DOMDocument $source, string $scheme): DOMDocument {
         $root = $source->documentElement;

@@ -11,7 +11,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  * @author Daniel Schulz
  * @since 2018-05-29
  */
-final class NullParameterSupplier implements ParameterSupplierStrategyInterface {
+final readonly class NullParameterSupplier implements ParameterSupplierStrategyInterface {
     
     public function supplyParameters(AssetInterface $context): iterable {
         return [];

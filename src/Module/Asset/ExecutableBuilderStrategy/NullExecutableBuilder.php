@@ -15,7 +15,7 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\NullResultBuilder;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class NullExecutableBuilder implements ExecutableBuilderStrategyInterface {
+final readonly class NullExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         return new ExecutableStrategies(new NullResultBuilder());

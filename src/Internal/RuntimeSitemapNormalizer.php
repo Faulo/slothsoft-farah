@@ -17,7 +17,7 @@ use Slothsoft\Farah\Sites\Domain;
  *
  * @internal
  */
-final class RuntimeSitemapNormalizer {
+final readonly class RuntimeSitemapNormalizer {
     private const PAGE_ATTRIBUTES = [
         'name' => true,
         'title' => true,
@@ -88,12 +88,18 @@ final class RuntimeSitemapNormalizer {
         if (! $isRoot && ! $isParameter && ($namespace !== DOMHelper::NS_FARAH_SITES || ($localName !== Domain::TAG_PAGE && $localName !== Domain::TAG_FILE))) {
             return;
         }
-        $name = $isRoot ? Domain::TAG_DOMAIN : ($isParameter ? 'sfm:param' : $localName);
+        $name = $isRoot
+            ? Domain::TAG_DOMAIN
+            : ($isParameter
+                ? 'sfm:param'
+                : $localName);
         $xml .= '<' . $name;
         if ($isRoot) {
             $xml .= ' xmlns="' . Domain::NS_RUNTIME . '" xmlns:sfm="' . DOMHelper::NS_FARAH_MODULE . '" version="1.0"';
         }
-        $attributes = $isParameter ? self::PARAM_ATTRIBUTES : self::PAGE_ATTRIBUTES;
+        $attributes = $isParameter
+            ? self::PARAM_ATTRIBUTES
+            : self::PAGE_ATTRIBUTES;
         // Exact XML names exclude foreign qualified attributes automatically.
         foreach ($source->attributes as $attribute) {
             $attributeName = $attribute->nodeName;
@@ -105,7 +111,13 @@ final class RuntimeSitemapNormalizer {
             $xml .= '/>';
             return;
         }
-        $uri = $isRoot ? '/' : ($source->hasAttribute('ext') ? $source->getAttribute('ext') : $parentUri . $source->getAttribute('name') . ($localName === Domain::TAG_PAGE ? '/' : ''));
+        $uri = $isRoot
+            ? '/'
+            : ($source->hasAttribute('ext')
+                ? $source->getAttribute('ext')
+                : $parentUri . $source->getAttribute('name') . ($localName === Domain::TAG_PAGE
+                    ? '/'
+                    : ''));
         if (! $source->hasAttribute('title')) {
             $xml .= ' title="' . strtr($source->getAttribute('name'), self::ATTRIBUTE_ESCAPES) . '"';
         }

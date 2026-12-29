@@ -24,7 +24,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @since 2018-05-27
  * @internal
  */
-final class RequestBuilder implements ExecutableBuilderStrategyInterface {
+final readonly class RequestBuilder implements ExecutableBuilderStrategyInterface {
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $url = $context->createRealUrl($args);

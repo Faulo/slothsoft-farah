@@ -22,9 +22,9 @@ use Slothsoft\Farah\Module\Module;
 final class EmbedIncludesDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private DOMWriterInterface $source;
+    private readonly DOMWriterInterface $source;
     
-    private FarahUrl $url;
+    private readonly FarahUrl $url;
     
     private ?DOMDocument $document = null;
     
@@ -73,4 +73,3 @@ final class EmbedIncludesDOMWriter implements DOMWriterInterface {
         } while (count($includeNodes));
     }
 }
-

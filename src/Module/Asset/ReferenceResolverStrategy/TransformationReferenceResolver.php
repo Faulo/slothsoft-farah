@@ -11,7 +11,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 /**
  * Exposes the XML representation of the active transformation template.
  */
-final class TransformationReferenceResolver implements ReferenceResolverStrategyInterface {
+final readonly class TransformationReferenceResolver implements ReferenceResolverStrategyInterface {
     
     public function resolveReference(AssetInterface $context, FarahUrlArguments $args, ?FarahUrlStreamIdentifier $type): ?FarahUrl {
         if ($type !== FarahUrlStreamIdentifier::createFromString('xsl-template')) {

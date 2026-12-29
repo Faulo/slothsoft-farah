@@ -18,7 +18,7 @@ use Slothsoft\Farah\Sites\Domain;
  *
  * @internal
  */
-final class LegacySitemapNormalizer {
+final readonly class LegacySitemapNormalizer {
     /** @throws DOMException */
     public function normalize(DOMDocument $source, string $scheme): DOMDocument {
         $document = clone $source;
@@ -45,7 +45,9 @@ final class LegacySitemapNormalizer {
                 if (! $parent instanceof DOMElement) {
                     throw new MalformedDocumentException($node->baseURI ?? '');
                 }
-                $uri = $parent->getAttribute('uri') . $node->getAttribute('name') . ($node->localName === Domain::TAG_FILE ? '' : '/');
+                $uri = $parent->getAttribute('uri') . $node->getAttribute('name') . ($node->localName === Domain::TAG_FILE
+                        ? ''
+                        : '/');
             }
             $this->setTitle($node);
             $node->setAttribute('uri', $uri);

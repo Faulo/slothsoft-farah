@@ -16,7 +16,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class FromManifestInstructionBuilder implements InstructionBuilderStrategyInterface {
+final readonly class FromManifestInstructionBuilder implements InstructionBuilderStrategyInterface {
     
     public function buildUseInstructions(AssetInterface $context, FarahUrlArguments $args): UseInstructionCollection {
         $instructions = new UseInstructionCollection($context->createUrl($args));

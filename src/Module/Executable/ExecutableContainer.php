@@ -17,7 +17,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 final class ExecutableContainer {
     
     /** @var Map<FarahUrlArguments, ExecutableInterface> */
-    private Map $map;
+    private readonly Map $map;
     
     public function __construct() {
         $this->map = new Map();
@@ -39,4 +39,3 @@ final class ExecutableContainer {
         $this->map->clear();
     }
 }
-

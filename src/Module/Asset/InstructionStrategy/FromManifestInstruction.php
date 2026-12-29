@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @since 2018-05-27
  * @internal
  */
-final class FromManifestInstruction implements InstructionStrategyInterface {
+final readonly class FromManifestInstruction implements InstructionStrategyInterface {
     
     public function isImportSelf(AssetInterface $context): bool {
         return $context->getManifestElement()->getAttribute(ManifestVocabulary::ATTR_IMPORT, '') === ManifestVocabulary::ATTR_IMPORT_SELF;

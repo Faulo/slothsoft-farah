@@ -17,7 +17,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 final class ResultContainer {
     
     /** @var Map<FarahUrlStreamIdentifier, ResultInterface> */
-    private Map $map;
+    private readonly Map $map;
     
     public function __construct() {
         $this->map = new Map();
@@ -39,4 +39,3 @@ final class ResultContainer {
         $this->map->clear();
     }
 }
-

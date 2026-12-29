@@ -21,7 +21,7 @@ use Traversable;
 final class ManifestContainer implements IteratorAggregate {
     
     /** @var Map<FarahUrlAuthority, ManifestInterface> */
-    private Map $map;
+    private readonly Map $map;
     
     public function __construct() {
         $this->map = new Map();
@@ -50,4 +50,3 @@ final class ManifestContainer implements IteratorAggregate {
         return $this->map->getIterator();
     }
 }
-

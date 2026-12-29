@@ -22,7 +22,7 @@ use Slothsoft\Farah\Module\Module;
  * @since 2018-04-17
  * @internal
  */
-final class FarahStreamWrapperFactory implements StreamWrapperFactoryInterface {
+final readonly class FarahStreamWrapperFactory implements StreamWrapperFactoryInterface {
     
     public function createStreamWrapper(string $url, string $mode, int $options): StreamWrapperInterface {
         $url = FarahUrl::createFromReference($url);

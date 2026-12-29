@@ -57,9 +57,9 @@ final class Domain {
     
     public const ATTR_URI = 'uri';
     
-    private DOMDocument $document;
+    private readonly DOMDocument $document;
     
-    private DOMXPath $xpath;
+    private readonly DOMXPath $xpath;
     
     public function __construct(DOMDocument $document) {
         $this->document = $document;
@@ -81,7 +81,9 @@ final class Domain {
     
     public function getCurrentPageNode(): ?DOMElement {
         $currentNodes = $this->xpath->evaluate('//*[@current]');
-        return $currentNodes->length ? $currentNodes->item(0) : null;
+        return $currentNodes->length
+            ? $currentNodes->item(0)
+            : null;
     }
     
     public function setCurrentPageNode(DOMElement $pageNode): void {

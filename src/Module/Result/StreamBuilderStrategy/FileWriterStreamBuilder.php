@@ -26,9 +26,9 @@ use SplFileInfo;
  */
 final class FileWriterStreamBuilder implements FileWriterInterface, StreamBuilderStrategyInterface {
     
-    private FileWriterInterface $writer;
+    private readonly FileWriterInterface $writer;
     
-    private string $fileName;
+    private readonly string $fileName;
     
     public function __construct(FileWriterInterface $writer, string $fileName) {
         $this->writer = $writer;

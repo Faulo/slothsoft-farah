@@ -10,7 +10,7 @@ use Slothsoft\Farah\Module\Asset\AssetArguments;
  * @author Daniel Schulz
  * @since 2018-02-21
  */
-final class AllowAllParameterFilter implements ParameterFilterStrategyInterface {
+final readonly class AllowAllParameterFilter implements ParameterFilterStrategyInterface {
     
     public function isAllowedName(string $name): bool {
         return true;

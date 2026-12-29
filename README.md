@@ -181,6 +181,8 @@ See `assets/manifest.xml`, `assets/example-domain.xml`, and `test-files/` for ca
 
 ### PHP API migration for Farah 2.0
 
+Replace `$builder->addStreamBuilder($type, $stream)` with a complete map at construction, such as `new MapResultBuilder($default, ['json' => $stream])`. Keys are fragment names without the leading `#`. Unrecognized fragments still select the default stream.
+
 Use `Slothsoft\Farah\Module\Manifest\ManifestVocabulary` for manifest names and values. For example, custom path resolvers can build elements with `ManifestVocabulary::TAG_CUSTOM_ASSET`, `ManifestVocabulary::ATTR_NAME`, and `ManifestVocabulary::ATTR_EXECUTABLE_BUILDER`. The runtime `Manifest` class is internal.
 
 The module 1.1 schema no longer accepts `<closure>`. Use `<custom-asset executable-builder="…" />` for executable PHP logic. Legacy `<external-resource>`, `<source>`, and `<options>` elements retain their metadata. The default builder does not fetch remote content or apply conversion options.

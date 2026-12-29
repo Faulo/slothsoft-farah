@@ -34,15 +34,15 @@ final class Manifest implements ManifestInterface {
     
     public const TAG_REQUEST_INFO = 'request-info';
     
-    private Module $ownerKernel;
+    private readonly Module $ownerKernel;
     
-    private FarahUrlAuthority $authority;
+    private readonly FarahUrlAuthority $authority;
     
-    private string $manifestDirectory;
+    private readonly string $manifestDirectory;
     
-    private ManifestStrategies $strategies;
+    private readonly ManifestStrategies $strategies;
     
-    private AssetContainer $assets;
+    private readonly AssetContainer $assets;
     
     private ?LeanElement $rootElement = null;
     

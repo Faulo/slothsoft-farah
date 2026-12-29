@@ -14,7 +14,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @since 2026-09-04
  * @internal
  */
-final class SitemapParameterFilter implements ParameterFilterStrategyInterface {
+final readonly class SitemapParameterFilter implements ParameterFilterStrategyInterface {
     
     public function isAllowedName(string $name): bool {
         return $name === ManifestVocabulary::PARAM_LOAD;

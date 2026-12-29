@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
  * @since 2018-05-29
  * @internal
  */
-final class FromManifestParameterSupplier implements ParameterSupplierStrategyInterface {
+final readonly class FromManifestParameterSupplier implements ParameterSupplierStrategyInterface {
     
     public function supplyParameters(AssetInterface $context): iterable {
         $element = $context->getManifestElement();

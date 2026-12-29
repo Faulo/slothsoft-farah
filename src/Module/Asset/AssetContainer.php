@@ -17,7 +17,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlPath;
 final class AssetContainer {
     
     /** @var Map<FarahUrlPath, AssetInterface> */
-    private Map $map;
+    private readonly Map $map;
     
     public function __construct() {
         $this->map = new Map();
@@ -39,4 +39,3 @@ final class AssetContainer {
         $this->map->clear();
     }
 }
-

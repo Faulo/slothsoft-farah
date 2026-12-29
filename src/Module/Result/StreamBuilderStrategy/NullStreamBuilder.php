@@ -18,7 +18,7 @@ use Slothsoft\Farah\Module\Result\ResultInterface;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class NullStreamBuilder implements StreamBuilderStrategyInterface {
+final readonly class NullStreamBuilder implements StreamBuilderStrategyInterface {
     
     public function buildStreamMimeType(ResultInterface $context): string {
         return 'text/plain';

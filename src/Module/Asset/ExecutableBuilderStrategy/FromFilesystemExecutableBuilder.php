@@ -25,7 +25,7 @@ use SplFileInfo;
  * @since 2018-05-27
  * @internal
  */
-final class FromFilesystemExecutableBuilder implements ExecutableBuilderStrategyInterface {
+final readonly class FromFilesystemExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         $path = $context->getManifestElement()->getAttribute(ManifestVocabulary::ATTR_REALPATH);

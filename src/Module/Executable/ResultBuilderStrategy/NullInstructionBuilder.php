@@ -14,7 +14,7 @@ use Slothsoft\Farah\Module\Asset\UseInstructionCollection;
  * @author Daniel Schulz
  * @since 2025-11-13
  */
-final class NullInstructionBuilder implements InstructionBuilderStrategyInterface {
+final readonly class NullInstructionBuilder implements InstructionBuilderStrategyInterface {
     
     public function buildUseInstructions(AssetInterface $context, FarahUrlArguments $args): UseInstructionCollection {
         return new UseInstructionCollection($context->createUrl($args));

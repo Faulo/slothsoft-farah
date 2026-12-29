@@ -24,7 +24,7 @@ use SplFileInfo;
  * @since 2026-01-20
  * @internal
  */
-final class FontFaceBuilder implements ExecutableBuilderStrategyInterface {
+final readonly class FontFaceBuilder implements ExecutableBuilderStrategyInterface {
     
     /**
      *

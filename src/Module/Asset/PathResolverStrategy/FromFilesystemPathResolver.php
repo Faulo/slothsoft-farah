@@ -19,7 +19,7 @@ use SplFileInfo;
  * @since 2018-05-27
  * @internal
  */
-final class FromFilesystemPathResolver implements PathResolverStrategyInterface {
+final readonly class FromFilesystemPathResolver implements PathResolverStrategyInterface {
     
     /**
      * @return iterable<string>

@@ -12,7 +12,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
  * @since 2018-05-29
  * @internal
  */
-final class FromAttributesParameterSupplier implements ParameterSupplierStrategyInterface {
+final readonly class FromAttributesParameterSupplier implements ParameterSupplierStrategyInterface {
     
     public function supplyParameters(AssetInterface $context): iterable {
         return $context->getManifestElement()->getAttributes();

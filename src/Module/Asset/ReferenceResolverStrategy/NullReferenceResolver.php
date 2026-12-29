@@ -11,7 +11,7 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 /**
  * Keeps all representations local.
  */
-final class NullReferenceResolver implements ReferenceResolverStrategyInterface {
+final readonly class NullReferenceResolver implements ReferenceResolverStrategyInterface {
     
     public function resolveReference(AssetInterface $context, FarahUrlArguments $args, ?FarahUrlStreamIdentifier $type): ?FarahUrl {
         return null;
