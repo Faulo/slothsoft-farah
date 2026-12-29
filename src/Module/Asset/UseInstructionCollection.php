@@ -6,7 +6,6 @@ namespace Slothsoft\Farah\Module\Asset;
 use Ds\Set;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Module\DOMWriter\AssetDocumentDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\AssetManifestDOMWriter;
 
 /**
@@ -15,30 +14,16 @@ use Slothsoft\Farah\Module\DOMWriter\AssetManifestDOMWriter;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class UseInstructionCollection {
+final readonly class UseInstructionCollection {
+    /** @var list<DOMWriterInterface> */
+    public array $dataWriters;
     
-    public FarahUrl $rootUrl;
-    
-    /** @var Set<DOMWriterInterface> */
-    public Set $dataWriters;
-    
-    public ?FarahUrl $templateUrl = null;
-    
-    public function __construct(FarahUrl $rootUrl) {
-        $this->rootUrl = $rootUrl;
-        $this->dataWriters = new Set();
+    /** @param iterable<DOMWriterInterface> $dataWriters */
+    public function __construct(public FarahUrl $rootUrl, iterable $dataWriters = [], public ?FarahUrl $templateUrl = null) {
+        $this->dataWriters = (new Set($dataWriters))->toArray();
     }
     
-    public function addData(DOMWriterInterface $dataWriter): void {
-        $this->dataWriters[] = $dataWriter;
-    }
-    
-    public function addManifestData(FarahUrl $url, string $name): void {
-        $this->addData(new AssetManifestDOMWriter($url, $name));
-    }
-    
-    public function addDocumentData(FarahUrl $url, string $name): void {
-        $this->addData(new AssetDocumentDOMWriter($url, $name));
+    public static function createManifestWriter(FarahUrl $url, string $name): DOMWriterInterface {
+        return new AssetManifestDOMWriter($url, $name);
     }
 }
-

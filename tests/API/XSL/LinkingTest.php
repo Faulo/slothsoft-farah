@@ -30,6 +30,47 @@ final class LinkingTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
+    public function testEmbeddingAliasesPreservesTheTargetAndEmitsItsLinksOnce(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        $url = FarahUrl::createFromReference('farah://test@proxy-streams/page');
+        $target = Module::resolveToDOMWriter($url)->toDocument();
+        $alias = Module::resolveToDOMWriter($url->withPath('/nested'));
+        $this->assertSame($target, $alias->toDocument());
+        $parent = Module::resolveToDOMWriter($url->withPath('/parent'))->toDocument();
+        $this->assertSame(1, $parent->getElementsByTagNameNS(DOMHelper::NS_HTML, 'script')->length);
+        $this->assertSame(1, $target->getElementsByTagNameNS(DOMHelper::NS_HTML, 'script')->length);
+        $this->assertCount(1, Module::resolveToExecutable($url)->lookupLinkInstructions()->scriptUrls);
+    }
+    
+    /** @return iterable<string, array{bool}> */
+    public static function renderOrders(): iterable {
+        yield 'child first' => [true];
+        yield 'parent first' => [false];
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    #[DataProvider('renderOrders')]
+    public function testEmbeddingPreservesStandaloneLinks(bool $childFirst): void {
+        $parent = FarahUrl::createFromReference('farah://slothsoft@test-module/tests/linking');
+        $child = $parent->withPath('/tests/linking/a');
+        $links = Module::resolveToExecutable($child)->lookupLinkInstructions();
+        $this->assertCount(1, $links->scriptUrls);
+        $order = $childFirst
+            ? [$child, $parent]
+            : [$parent, $child];
+        foreach ($order as $url) {
+            $document = Module::resolveToDOMWriter($url)->toDocument();
+            $this->assertSame(2, $document->getElementsByTagNameNS(DOMHelper::NS_HTML, 'script')->length, (string) $url);
+            $this->assertSame(1, $document->getElementsByTagNameNS(DOMHelper::NS_HTML, 'link')->length);
+            $this->assertSame(1, $document->getElementsByTagNameNS(DOMHelper::NS_HTML, 'template')->length);
+        }
+        $this->assertSame($links, Module::resolveToExecutable($child)->lookupLinkInstructions());
+        $this->assertCount(1, $links->scriptUrls);
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
     #[DataProvider('exampleProvider')]
     public function test_linkingResult(string $ns, string $tagName, string $expectedXml): void {
         $linkingDocument = DOMHelper::loadDocument('farah://slothsoft@test-module/tests/linking');

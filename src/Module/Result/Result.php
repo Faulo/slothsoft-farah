@@ -15,6 +15,7 @@ use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 use Slothsoft\Core\IO\Writable\StringWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
+use Slothsoft\Farah\Module\DOMWriter\LinkedDocumentCache;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 
 /**
@@ -102,7 +103,7 @@ final class Result implements ResultInterface {
     public function lookupDOMWriter(): DOMWriterInterface {
         if ($this->domWriter === null) {
             $this->domWriter = $this->strategies->streamBuilder->buildDOMWriter($this);
-            if (! $this->domWriter instanceof DOMWriterMemoryCache && $this->lookupIsBufferable()) {
+            if (! $this->domWriter instanceof DOMWriterMemoryCache && ! $this->domWriter instanceof LinkedDocumentCache && $this->lookupIsBufferable()) {
                 $this->domWriter = new DOMWriterMemoryCache($this->domWriter);
             }
         }

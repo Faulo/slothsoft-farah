@@ -12,57 +12,52 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  * @author Daniel Schulz
  * @since 2018-05-27
  */
-final class LinkInstructionCollection {
+final readonly class LinkInstructionCollection {
+    /** @var list<FarahUrl> */
+    public array $stylesheetUrls;
     
-    /** @var Set<FarahUrl> */
-    public Set $stylesheetUrls;
+    /** @var list<FarahUrl> */
+    public array $scriptUrls;
     
-    /** @var Set<FarahUrl> */
-    public Set $scriptUrls;
+    /** @var list<FarahUrl> */
+    public array $moduleUrls;
     
-    /** @var Set<FarahUrl> */
-    public Set $moduleUrls;
+    /** @var list<FarahUrl> */
+    public array $contentUrls;
     
-    /** @var Set<FarahUrl> */
-    public Set $contentUrls;
+    /** @var list<FarahUrl> */
+    public array $dictionaryUrls;
     
-    /** @var Set<FarahUrl> */
-    public Set $dictionaryUrls;
-    
-    public function __construct() {
-        $this->stylesheetUrls = new Set();
-        $this->scriptUrls = new Set();
-        $this->moduleUrls = new Set();
-        $this->contentUrls = new Set();
-        $this->dictionaryUrls = new Set();
+    /**
+     * @param iterable<FarahUrl> $stylesheetUrls
+     * @param iterable<FarahUrl> $scriptUrls
+     * @param iterable<FarahUrl> $moduleUrls
+     * @param iterable<FarahUrl> $contentUrls
+     * @param iterable<FarahUrl> $dictionaryUrls
+     */
+    public function __construct(iterable $stylesheetUrls = [], iterable $scriptUrls = [], iterable $moduleUrls = [], iterable $contentUrls = [], iterable $dictionaryUrls = []) {
+        $this->stylesheetUrls = (new Set($stylesheetUrls))->toArray();
+        $this->scriptUrls = (new Set($scriptUrls))->toArray();
+        $this->moduleUrls = (new Set($moduleUrls))->toArray();
+        $this->contentUrls = (new Set($contentUrls))->toArray();
+        $this->dictionaryUrls = (new Set($dictionaryUrls))->toArray();
     }
     
-    public function mergeWith(LinkInstructionCollection $other, bool $clearOther = false): void {
-        if ($other->isEmpty()) {
-            return;
-        }
-        
-        $this->stylesheetUrls->add(...$other->stylesheetUrls);
-        $this->scriptUrls->add(...$other->scriptUrls);
-        $this->moduleUrls->add(...$other->moduleUrls);
-        $this->contentUrls->add(...$other->contentUrls);
-        $this->dictionaryUrls->add(...$other->dictionaryUrls);
-        
-        if ($clearOther) {
-            $other->clear();
-        }
+    public function hasDocumentLinks(): bool {
+        return $this->stylesheetUrls !== [] || $this->scriptUrls !== [] || $this->moduleUrls !== [] || $this->contentUrls !== [];
     }
     
-    private function clear(): void {
-        $this->stylesheetUrls->clear();
-        $this->scriptUrls->clear();
-        $this->moduleUrls->clear();
-        $this->contentUrls->clear();
-        $this->dictionaryUrls->clear();
+    public function mergeWith(self $other): self {
+        return new self(
+            [...$this->stylesheetUrls, ...$other->stylesheetUrls],
+            [...$this->scriptUrls, ...$other->scriptUrls],
+            [...$this->moduleUrls, ...$other->moduleUrls],
+            [...$this->contentUrls, ...$other->contentUrls],
+            [...$this->dictionaryUrls, ...$other->dictionaryUrls]
+        );
     }
     
-    private function isEmpty(): bool {
-        return $this->stylesheetUrls->isEmpty() and $this->scriptUrls->isEmpty() and $this->moduleUrls->isEmpty() and $this->contentUrls->isEmpty() and $this->dictionaryUrls->isEmpty();
+    public function withStylesheets(FarahUrl ...$urls): self {
+        return $this->mergeWith(new self(stylesheetUrls: $urls));
     }
 }
-

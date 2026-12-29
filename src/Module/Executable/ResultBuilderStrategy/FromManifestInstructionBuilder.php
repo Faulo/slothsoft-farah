@@ -8,6 +8,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\LinkInstructionCollection;
 use Slothsoft\Farah\Module\Asset\UseInstructionCollection;
+use Slothsoft\Farah\Module\DOMWriter\AssetDocumentDOMWriter;
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
@@ -19,64 +20,73 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 final readonly class FromManifestInstructionBuilder implements InstructionBuilderStrategyInterface {
     
     public function buildUseInstructions(AssetInterface $context, FarahUrlArguments $args): UseInstructionCollection {
-        $instructions = new UseInstructionCollection($context->createUrl($args));
+        $writers = [];
+        $template = null;
         /** @var AssetInterface $asset */
         foreach ($context->getAssetChildren() as $asset) {
             $name = $asset->getManifestElement()->getAttribute(ManifestVocabulary::ATTR_NAME);
             switch ($args->get(ManifestVocabulary::PARAM_LOAD, '')) {
                 case ManifestVocabulary::PARAM_LOAD_TREE:
                     if ($asset->isUseManifestInstruction() or $asset->isUseDocumentInstruction() or $asset->isUseTemplateInstruction()) {
-                        $instructions->addDocumentData($asset->createRealUrl($args), $name);
+                        $writers[] = new AssetDocumentDOMWriter($asset->createRealUrl($args), $name, $asset->isUseDocumentInstruction());
                     }
                     break;
                 case ManifestVocabulary::PARAM_LOAD_CHILDREN:
                     if ($asset->isUseManifestInstruction() or $asset->isUseDocumentInstruction() or $asset->isUseTemplateInstruction()) {
-                        $instructions->addDocumentData($asset->createRealUrl($args->withoutArgument(ManifestVocabulary::PARAM_LOAD)), $name);
+                        $writers[] = new AssetDocumentDOMWriter($asset->createRealUrl($args->withoutArgument(ManifestVocabulary::PARAM_LOAD)), $name, $asset->isUseDocumentInstruction());
                     }
                     break;
                 default:
                     if ($asset->isUseManifestInstruction()) {
-                        $instructions->addManifestData($asset->createRealUrl($args), $name);
+                        $writers[] = UseInstructionCollection::createManifestWriter($asset->createRealUrl($args), $name);
                     }
                     if ($asset->isUseDocumentInstruction()) {
-                        $instructions->addDocumentData($asset->createRealUrl($args), $name);
+                        $writers[] = new AssetDocumentDOMWriter($asset->createRealUrl($args), $name, true);
                     }
                     if ($asset->isUseTemplateInstruction()) {
-                        $instructions->templateUrl = $asset->createRealUrl($args);
+                        $template = $asset->createRealUrl($args);
                     }
                     break;
             }
         }
-        return $instructions;
+        return new UseInstructionCollection($context->createUrl($args), $writers, $template);
     }
     
     public function buildLinkInstructions(AssetInterface $context, FarahUrlArguments $args): LinkInstructionCollection {
-        $instructions = new LinkInstructionCollection();
+        $stylesheetUrls = [];
+        $scriptUrls = [];
+        $moduleUrls = [];
+        $contentUrls = [];
+        $dictionaryUrls = [];
         /** @var AssetInterface $asset */
         foreach ($context->getAssetChildren() as $asset) {
             if ($asset->isUseDocumentInstruction()) {
                 $executable = $asset->lookupExecutable($args);
-                $instructions->mergeWith($executable->lookupLinkInstructions(), true);
+                $links = $executable->lookupLinkInstructions();
+                array_push($stylesheetUrls, ...$links->stylesheetUrls);
+                array_push($scriptUrls, ...$links->scriptUrls);
+                array_push($moduleUrls, ...$links->moduleUrls);
+                array_push($contentUrls, ...$links->contentUrls);
+                array_push($dictionaryUrls, ...$links->dictionaryUrls);
             }
             if ($asset->isLinkStylesheetInstruction()) {
-                $instructions->stylesheetUrls[] = $asset->lookupExecutable($args)->createRealUrl();
+                $stylesheetUrls[] = $asset->lookupExecutable($args)->createRealUrl();
             }
             if ($asset->isLinkScriptInstruction()) {
-                $instructions->scriptUrls[] = $asset->lookupExecutable($args)->createRealUrl();
+                $scriptUrls[] = $asset->lookupExecutable($args)->createRealUrl();
             }
             if ($asset->isLinkModuleInstruction()) {
-                $instructions->moduleUrls[] = $asset->lookupExecutable($args)->createRealUrl();
+                $moduleUrls[] = $asset->lookupExecutable($args)->createRealUrl();
             }
             if ($asset->isLinkContentInstruction()) {
-                $instructions->contentUrls[] = $asset->lookupExecutable($args)->createRealUrl();
+                $contentUrls[] = $asset->lookupExecutable($args)->createRealUrl();
             }
             if ($asset->isLinkDictionaryInstruction()) {
                 $url = $asset->lookupExecutable($args)->createRealUrl();
-                $instructions->dictionaryUrls[] = $url;
+                $dictionaryUrls[] = $url;
                 Dictionary::getInstance()->registerDictionary($url);
             }
         }
-        return $instructions;
+        return new LinkInstructionCollection($stylesheetUrls, $scriptUrls, $moduleUrls, $contentUrls, $dictionaryUrls);
     }
 }
-

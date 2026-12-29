@@ -25,14 +25,17 @@ final readonly class AssetDocumentDOMWriter implements DOMWriterInterface {
     
     private string $name;
     
-    public function __construct(FarahUrl $url, ?string $name = null) {
+    public function __construct(FarahUrl $url, ?string $name = null, private bool $parentEmitsLinks = false) {
         $this->url = $url;
         $this->name = $name ?? $url->getAssetPath()->getName();
     }
     
     public function toElement(DOMDocument $targetDoc): DOMElement {
         $url = (string) $this->url;
-        $childNode = Module::resolveToDOMWriter($this->url->withStreamIdentifier(FarahUrlStreamIdentifier::createXml()))->toElement($targetDoc);
+        $writer = Module::resolveToDOMWriter($this->url->withStreamIdentifier(FarahUrlStreamIdentifier::createXml()));
+        $childNode = $this->parentEmitsLinks && $writer instanceof LinkedDocumentCache
+            ? $writer->toEmbeddedElement($targetDoc)
+            : $writer->toElement($targetDoc);
         
         $node = $targetDoc->createElementNS(DOMHelper::NS_FARAH_MODULE, 'sfm:document-info');
         
@@ -50,4 +53,3 @@ final readonly class AssetDocumentDOMWriter implements DOMWriterInterface {
         return $node;
     }
 }
-

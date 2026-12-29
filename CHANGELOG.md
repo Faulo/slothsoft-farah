@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Construct `UseInstructionCollection`, `LinkInstructionCollection` and `AssetFragmentDOMWriter` with their complete inputs. Link merges now return a new collection. See the [migration guide](README.md#php-api-migration-for-farah-20).
 - Supply named streams to `MapResultBuilder` at construction. The stream map and the built-in strategy configuration are fixed for the lifetime of an executable.
 - Share manifest strategies within each default asset builder. Separate default module registrations now instantiate independent strategies.
 
 ### Fixed
 
+- Preserve standalone links when a document is embedded elsewhere. Parent output includes each inherited link once regardless of rendering order or aliases.
 - Resolve relative URL defaults and implicit page domains against the current site and request on each use.
 - Keep interrupted asset traversals from caching incomplete child lists. Release submanifest assets when clearing the cache and retain error details without keeping exceptions alive.
 

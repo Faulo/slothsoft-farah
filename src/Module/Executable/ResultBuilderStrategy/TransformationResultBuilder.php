@@ -8,6 +8,7 @@ use Slothsoft\Farah\Dictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\LinkDecorator\DecoratedDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter;
+use Slothsoft\Farah\Module\DOMWriter\LinkedDocumentCache;
 use Slothsoft\Farah\Module\DOMWriter\TransformationDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\TranslationDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\TranslationDOMWriter2;
@@ -63,11 +64,7 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         $templateUrl = $type === self::resultIsXslSource()
             ? null
             : $useInstructions->templateUrl;
-        $writer = new AssetFragmentDOMWriter($useInstructions->rootUrl);
-        
-        foreach ($useInstructions->dataWriters as $data) {
-            $writer->appendChild($data);
-        }
+        $writer = new AssetFragmentDOMWriter($useInstructions->rootUrl, $useInstructions->dataWriters);
         
         if ($templateUrl !== null) {
             $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(FarahUrlStreamIdentifier::createXml()));
@@ -86,12 +83,14 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
             }
         }
         
-        if ($this->decorateResult) {
-            $linkInstructions = $context->lookupLinkInstructions();
-            // add all <link> and <script> elements
-            $writer = new DecoratedDOMWriter($writer, $linkInstructions->stylesheetUrls, $linkInstructions->scriptUrls, $linkInstructions->moduleUrls, $linkInstructions->contentUrls);
-        }
-        if ($this->cacheResult) {
+        $linkInstructions = $this->decorateResult
+            ? $context->lookupLinkInstructions()
+            : null;
+        if ($linkInstructions?->hasDocumentLinks()) {
+            $writer = $this->cacheResult
+                ? new LinkedDocumentCache($writer, $linkInstructions)
+                : new DecoratedDOMWriter($writer, $linkInstructions->stylesheetUrls, $linkInstructions->scriptUrls, $linkInstructions->moduleUrls, $linkInstructions->contentUrls);
+        } elseif ($this->cacheResult) {
             $writer = new DOMWriterMemoryCache($writer);
         }
         

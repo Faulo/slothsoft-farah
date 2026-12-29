@@ -181,6 +181,12 @@ See `assets/manifest.xml`, `assets/example-domain.xml`, and `test-files/` for ca
 
 ### PHP API migration for Farah 2.0
 
+Build instructions from complete inputs. The executable and its aliases share the resulting readonly collections. Their public lists preserve first occurrence order and remove duplicates. The contained writers can still cache output.
+
+- Pass writers and the optional template to `new UseInstructionCollection($rootUrl, $writers, $templateUrl)`. Replace `addManifestData()` and `addDocumentData()` with entries in the writer list. Use `AssetDocumentDOMWriter` for documents. For manifest metadata, use `UseInstructionCollection::createManifestWriter($url, $name)`.
+- Supply link URLs through named arguments such as `new LinkInstructionCollection(scriptUrls: [$script])`. Replace set mutation with `$links = $links->withStylesheets(...$urls)` or `$links = $links->mergeWith($other)`. Both inputs remain unchanged. Test an empty list with `$links->dictionaryUrls === []`.
+- Pass children to `new AssetFragmentDOMWriter($url, $writers)` in place of calling `appendChild()`. When a manifest embeds a document, its parent emits inherited links once. Resolving the same document independently still includes its own links.
+
 Replace `$builder->addStreamBuilder($type, $stream)` with a complete map at construction, such as `new MapResultBuilder($default, ['json' => $stream])`. Keys are fragment names without the leading `#`. Unrecognized fragments still select the default stream.
 
 Use `Slothsoft\Farah\Module\Manifest\ManifestVocabulary` for manifest names and values. For example, custom path resolvers can build elements with `ManifestVocabulary::TAG_CUSTOM_ASSET`, `ManifestVocabulary::ATTR_NAME`, and `ManifestVocabulary::ATTR_EXECUTABLE_BUILDER`. The runtime `Manifest` class is internal.

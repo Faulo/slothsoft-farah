@@ -27,12 +27,12 @@ final readonly class TranslationDOMWriter2 implements DOMWriterInterface {
     private Set $dictionaries;
     
     /**
-     * @param Set<FarahUrl> $dictionaryUrls
+     * @param iterable<FarahUrl> $dictionaryUrls
      */
-    public function __construct(DOMWriterInterface $source, Dictionary $dict, Set $dictionaryUrls) {
+    public function __construct(DOMWriterInterface $source, Dictionary $dict, iterable $dictionaryUrls) {
         $this->source = $source;
         $this->dict = $dict;
-        $this->dictionaries = $dictionaryUrls;
+        $this->dictionaries = new Set($dictionaryUrls);
     }
     
     public function toDocument(): DOMDocument {
@@ -45,4 +45,3 @@ final readonly class TranslationDOMWriter2 implements DOMWriterInterface {
         return $document;
     }
 }
-

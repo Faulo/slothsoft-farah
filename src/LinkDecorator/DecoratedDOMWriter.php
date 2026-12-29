@@ -32,17 +32,17 @@ final readonly class DecoratedDOMWriter implements DOMWriterInterface {
     private Set $contents;
     
     /**
-     * @param Set<FarahUrl> $stylesheets
-     * @param Set<FarahUrl> $scripts
-     * @param Set<FarahUrl> $modules
-     * @param Set<FarahUrl> $contents
+     * @param iterable<FarahUrl> $stylesheets
+     * @param iterable<FarahUrl> $scripts
+     * @param iterable<FarahUrl> $modules
+     * @param iterable<FarahUrl> $contents
      */
-    public function __construct(DOMWriterInterface $source, Set $stylesheets, Set $scripts, Set $modules, Set $contents) {
+    public function __construct(DOMWriterInterface $source, iterable $stylesheets, iterable $scripts, iterable $modules, iterable $contents) {
         $this->source = $source;
-        $this->stylesheets = $stylesheets;
-        $this->scripts = $scripts;
-        $this->modules = $modules;
-        $this->contents = $contents;
+        $this->stylesheets = new Set($stylesheets);
+        $this->scripts = new Set($scripts);
+        $this->modules = new Set($modules);
+        $this->contents = new Set($contents);
     }
     
     private function hasLinks(): bool {
@@ -67,6 +67,8 @@ final readonly class DecoratedDOMWriter implements DOMWriterInterface {
         $document = $this->source->toDocument();
         
         if ($this->hasLinks()) {
+            // The same source can be embedded without these links.
+            $document = clone $document;
             $decorator = DecoratorFactory::createForDocument($document);
             $decorator->linkStylesheets(...$this->stylesheets);
             $decorator->linkScripts(...$this->scripts);
@@ -77,4 +79,3 @@ final readonly class DecoratedDOMWriter implements DOMWriterInterface {
         return $document;
     }
 }
-

@@ -12,4 +12,9 @@
     </fragment>
     <use-document name="alias" ref="/page" />
     <use-document name="nested" ref="/alias" />
+    <fragment name="parent">
+        <use-template ref="farah://slothsoft@farah/xsl/html" />
+        <use-document ref="/nested" />
+        <use-document ref="/alias" />
+    </fragment>
 </assets>

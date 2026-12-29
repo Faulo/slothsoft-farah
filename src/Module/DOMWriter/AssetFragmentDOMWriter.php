@@ -4,12 +4,10 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\DOMWriter;
 
 use DOMDocument;
-use Ds\Vector;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Module\Asset\AssetInterface;
 
 /**
  * DOM writer that serializes Farah asset fragment metadata.
@@ -20,15 +18,8 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 final readonly class AssetFragmentDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    /** @var Vector<DOMWriterInterface> */
-    private Vector $children;
-    
-    public function __construct(private FarahUrl $url) {
-        $this->children = new Vector();
-    }
-    
-    public function appendChild(DOMWriterInterface $child): void {
-        $this->children->push($child);
+    /** @param list<DOMWriterInterface> $children */
+    public function __construct(private FarahUrl $url, private array $children = []) {
     }
     
     public function toDocument(): DOMDocument {
@@ -62,4 +53,3 @@ final readonly class AssetFragmentDOMWriter implements DOMWriterInterface {
         return $targetDoc;
     }
 }
-
