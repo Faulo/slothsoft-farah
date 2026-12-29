@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Asset;
 
 use Ds\Vector;
+use Generator;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
 use Slothsoft\Farah\Exception\HttpDownloadException;
@@ -39,7 +40,10 @@ final class Asset implements AssetInterface {
     private readonly ExecutableContainer $executables;
     
     /** @var Vector<AssetInterface>|null */
-    private ?Vector $assetChildren;
+    private ?Vector $assetChildren = null;
+    
+    /** @var Vector<AssetInterface>|null */
+    private ?Vector $resolvingChildren = null;
     
     public function __construct(ManifestInterface $ownerManifest, LeanElement $manifestElement, FarahUrlPath $urlPath, AssetStrategies $strategies) {
         $this->ownerManifest = $ownerManifest;
@@ -47,7 +51,6 @@ final class Asset implements AssetInterface {
         $this->urlPath = $urlPath;
         $this->strategies = $strategies;
         $this->executables = new ExecutableContainer();
-        $this->assetChildren = null;
     }
     
     public function __toString(): string {
@@ -70,31 +73,52 @@ final class Asset implements AssetInterface {
      * @return iterable<AssetInterface>
      */
     public function getAssetChildren(): iterable {
-        if ($this->assetChildren === null) {
-            /** @var Vector<AssetInterface> $children */
-            $children = new Vector();
-            
-            /** @var string $childPath */
-            foreach ($this->strategies->pathResolver->loadChildren($this) as $childPath) {
-                $childAsset = $this->traverseTo($childPath);
-                if ($childAsset->isImportSelfInstruction()) {
-                    $referencedAsset = Module::resolveToAsset($childAsset->createRealUrl());
-                    yield $referencedAsset;
-                    $children[] = $referencedAsset;
-                }
-                if ($childAsset->isImportChildrenInstruction()) {
-                    $referencedAsset = Module::resolveToAsset($childAsset->createRealUrl());
-                    foreach ($referencedAsset->getAssetChildren() as $importedAsset) {
-                        yield $importedAsset;
-                        $children[] = $importedAsset;
-                    }
-                }
-                yield $childAsset;
-                $children[] = $childAsset;
-            }
-            $this->assetChildren = $children;
-        } else {
+        if ($this->assetChildren !== null) {
             yield from $this->assetChildren;
+            return;
+        }
+        // Recursive imports can see only the prefix resolved before this import.
+        if ($this->resolvingChildren !== null) {
+            yield from $this->resolvingChildren->toArray();
+            return;
+        }
+        
+        /** @var Vector<AssetInterface> $children */
+        $children = new Vector();
+        $source = $this->resolveChildren();
+        while (true) {
+            // Guard only the work of advancing the resolver. A paused consumer
+            // must still be able to start an independent traversal.
+            $this->resolvingChildren = $children;
+            try {
+                if (! $children->isEmpty()) {
+                    $source->next();
+                }
+                if (! $source->valid()) {
+                    break;
+                }
+            } finally {
+                $this->resolvingChildren = null;
+            }
+            $child = $source->current();
+            $children[] = $child;
+            yield $child;
+        }
+        $this->assetChildren ??= $children;
+    }
+    
+    /** @return Generator<int, AssetInterface> */
+    private function resolveChildren(): Generator {
+        foreach ($this->strategies->pathResolver->loadChildren($this) as $childPath) {
+            $childAsset = $this->traverseTo($childPath);
+            if ($childAsset->isImportSelfInstruction()) {
+                yield Module::resolveToAsset($childAsset->createRealUrl());
+            }
+            if ($childAsset->isImportChildrenInstruction()) {
+                $referencedAsset = Module::resolveToAsset($childAsset->createRealUrl());
+                yield from $referencedAsset->getAssetChildren();
+            }
+            yield $childAsset;
         }
     }
     

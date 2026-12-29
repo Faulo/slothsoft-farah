@@ -49,7 +49,8 @@ final class AssetTest extends TestCase {
     public function testInterruptedTraversalDoesNotCachePartialChildren(): void {
         Module::registerWithXmlManifestAndDefaultAssets('test@children', dirname(__DIR__, 3) . '/test-files/test-module');
         $parent = Module::resolveToAsset(FarahUrl::createFromReference('farah://test@children/tests'));
-        foreach ($parent->getAssetChildren() as $child) {
+        $paused = $parent->getAssetChildren();
+        foreach ($paused as $child) {
             $this->assertSame('html', $child->getUrlPath()->getName());
             break;
         }
@@ -58,6 +59,19 @@ final class AssetTest extends TestCase {
             $names[] = $child->getUrlPath()->getName();
         }
         $this->assertSame(['html', 'linking', 'linking-data'], $names);
+        unset($paused);
+        $this->assertCount(3, iterator_to_array($parent->getAssetChildren()));
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testCircularImportStopsAtTheActiveTraversal(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@circular', dirname(__DIR__, 3) . '/test-files/circular-import');
+        $parent = Module::resolveToAsset(FarahUrl::createFromReference('farah://test@circular/circular'));
+        $children = iterator_to_array($parent->getAssetChildren());
+        $this->assertCount(1, $children);
+        $this->assertSame('self', $children[0]->getUrlPath()->getName());
+        $this->assertSame($children, iterator_to_array($parent->getAssetChildren()));
     }
     
     #[Test]

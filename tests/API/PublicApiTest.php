@@ -70,7 +70,7 @@ final class PublicApiTest extends TestCase {
             Module::class => ['defaultModule'],
             AssetStrategyRegistry::class => ['services'],
             Manifest::class => ['rootElement'],
-            Asset::class => ['assetChildren'],
+            Asset::class => ['assetChildren', 'resolvingChildren'],
             Executable::class => ['referencedExecutable', 'useInstructions', 'linkInstructions'],
             Result::class => ['stringWriter', 'streamWriter', 'fileWriter', 'domWriter', 'chunkWriter', 'hash', 'mimeType', 'charset', 'isBufferable', 'fileStat', 'fileName'],
             SitemapWriter::class => ['document'],
@@ -89,6 +89,8 @@ final class PublicApiTest extends TestCase {
                 if ($property->getDeclaringClass()->name !== $name || $property->isReadOnly()) {
                     continue;
                 }
+                $static = $name === FarahUrlPool::class || ($name === TransformationResultBuilder::class && str_starts_with($property->name, 'translateDictionary'));
+                $this->assertSame($static, $property->isStatic(), "$name::$property->name has the wrong lifetime");
                 $this->assertContains($property->name, $mutable[$name] ?? [], "$name::$property->name must be readonly");
             }
             foreach ($class->getMethods() as $method) {
