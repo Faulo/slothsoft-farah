@@ -10,14 +10,6 @@
       <excludeFolder url="file://$MODULE_DIR$/vendor/composer" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/dbrekelmans/bdi" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/guzzlehttp/psr7" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-escaper" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-http" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-loader" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-router" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-servicemanager" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-stdlib" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-uri" />
-      <excludeFolder url="file://$MODULE_DIR$/vendor/laminas/laminas-validator" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/masterminds/html5" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/matthiasmullie/minify" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/matthiasmullie/path-converter" />
