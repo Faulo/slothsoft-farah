@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC3] - 2026-12-30
+
 ### Added
 
 - Resolve relative `composer exec farah-asset` paths against the registered Composer root package even when a different module owns the sitemap.
@@ -1501,7 +1503,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC2...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC3...HEAD
+[2.0.0-RC3]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC2...2.0.0-RC3
 [2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC1...2.0.0-RC2
 [2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0-RC1
 [1.31.0]: https://github.com/Faulo/slothsoft-farah/compare/1.30.3...1.31.0
