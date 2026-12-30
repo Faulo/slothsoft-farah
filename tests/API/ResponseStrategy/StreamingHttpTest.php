@@ -20,6 +20,8 @@ use Symfony\Component\Process\Process;
  * @internal
  */
 final class StreamingHttpTest extends TestCase {
+    // The first HTTP request also bootstraps Farah on the test server.
+    private const HTTP_TIMEOUT_SECONDS = 10;
     
     /**
      * @throws Exception
@@ -33,24 +35,34 @@ final class StreamingHttpTest extends TestCase {
         $client = null;
         try {
             $client = fopen("http://127.0.0.1:$port/test@streaming/events$query", 'rb', false, stream_context_create([
-                'http' => ['timeout' => 3]
+                'http' => ['timeout' => self::HTTP_TIMEOUT_SECONDS]
             ]));
             $this->assertIsResource($client);
             $responseHeaders = array_map('strtolower', stream_get_meta_data($client)['wrapper_data']);
             $this->assertContains('x-content-type-options: nosniff', $responseHeaders);
             $this->assertContains('x-accel-buffering: no', $responseHeaders);
             stream_set_timeout($client, 3);
-            $prefix = $query === '?unbuffered=1' ? '' : 'prefix:';
+            $prefix = $query === '?unbuffered=1'
+                ? ''
+                : 'prefix:';
             $firstLine = $prefix . 'event:start';
             $line = fgets($client);
             $this->assertIsString($line);
-            $this->assertSame($uppercase ? strtoupper($firstLine) : $firstLine, rtrim($line));
-            $this->assertSame($uppercase ? "DATA:\n" : "data:\n", fgets($client));
+            $this->assertSame($uppercase
+                ? strtoupper($firstLine)
+                : $firstLine, rtrim($line));
+            $this->assertSame($uppercase
+                ? "DATA:\n"
+                : "data:\n", fgets($client));
             $this->assertSame("\n", fgets($client));
             $this->assertFileDoesNotExist($gate . '/completed');
             touch($gate . '/next');
-            $this->assertSame($uppercase ? "EVENT:NEXT\n" : "event:next\n", fgets($client));
-            $this->assertSame($uppercase ? "DATA:SECOND\n" : "data:second\n", fgets($client));
+            $this->assertSame($uppercase
+                ? "EVENT:NEXT\n"
+                : "event:next\n", fgets($client));
+            $this->assertSame($uppercase
+                ? "DATA:SECOND\n"
+                : "data:second\n", fgets($client));
             $this->assertSame("\n", fgets($client));
             $this->assertFileDoesNotExist($gate . '/completed');
             touch($gate . '/finish');
@@ -91,7 +103,7 @@ final class StreamingHttpTest extends TestCase {
         $client = null;
         try {
             $client = fopen("http://127.0.0.1:$port/test@streaming/events?buffered=1", 'rb', false, stream_context_create([
-                'http' => ['timeout' => 3]
+                'http' => ['timeout' => self::HTTP_TIMEOUT_SECONDS]
             ]));
             $this->assertIsResource($client);
             $responseHeaders = array_map('strtolower', stream_get_meta_data($client)['wrapper_data']);
@@ -119,7 +131,7 @@ final class StreamingHttpTest extends TestCase {
         [$server, $port] = $this->startServer($gate);
         try {
             $body = file_get_contents("http://127.0.0.1:$port/test@streaming/events$query", false, stream_context_create([
-                'http' => ['timeout' => 3]
+                'http' => ['timeout' => self::HTTP_TIMEOUT_SECONDS]
             ]));
             $this->assertSame("PREFIX:EVENT:START\nDATA:\n\nEVENT:NEXT\nDATA:SECOND\n\n", $body);
             $this->assertFileExists($gate . '/completed');
