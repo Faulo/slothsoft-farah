@@ -32,7 +32,7 @@ final class FromManifestExecutableBuilderTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('provideURLsAndQuery')]
-    public function testManifestIsValidXml(string $url): void {
+    public function testManifestIsValidXml(string $url, string $_query): void {
         FileSystem::removeDir(ServerEnvironment::getCacheDirectory(), true);
         
         $xml = FileInfo::readContents($url);

@@ -46,11 +46,12 @@ final class XmlTreeLoaderTest extends TestCase {
         
         $loaderFile = (new ReflectionClass(XmlTreeLoader::class))->getFileName();
         $this->assertIsString($loaderFile);
-        $this->context = $this->createMock(ManifestInterface::class);
-        $this->context->method('createManifestFile')->with('manifest.xml')->willReturnCallback(
-            fn() => new SplFileInfo($this->manifestPath)
-        );
-        $this->context->method('createCacheFile')->willReturnCallback(
+        $context = $this->createStub(ManifestInterface::class);
+        $context->method('createManifestFile')->willReturnCallback(function (string $fileName): SplFileInfo {
+            $this->assertSame('manifest.xml', $fileName);
+            return new SplFileInfo($this->manifestPath);
+        });
+        $context->method('createCacheFile')->willReturnCallback(
             function (string $fileName, $path, FarahUrlArguments $arguments) use ($loaderFile): SplFileInfo {
                 $this->assertSame('manifest.tmp', $fileName);
                 $this->assertNull($path);
@@ -60,6 +61,7 @@ final class XmlTreeLoaderTest extends TestCase {
                 return $this->cacheFile ?? new SplFileInfo($this->cachePath);
             }
         );
+        $this->context = $context;
     }
     
     #[Test]
@@ -141,8 +143,8 @@ final class XmlTreeLoaderTest extends TestCase {
             ->setConstructorArgs([$this->cachePath])
             ->onlyMethods(['isFile', 'getMTime'])
             ->getMock();
-        $cacheFile->method('isFile')->willReturn(true);
-        $cacheFile->method('getMTime')->willReturn($timestamp);
+        $cacheFile->expects($this->atLeastOnce())->method('isFile')->willReturn(true);
+        $cacheFile->expects($this->atLeastOnce())->method('getMTime')->willReturn($timestamp);
         $this->cacheFile = $cacheFile;
         $this->assertRecoveredManifest($timestamp);
     }

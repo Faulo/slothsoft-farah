@@ -47,7 +47,7 @@ async function test() {
 import("/slothsoft@farah/js/Test").then(Test => Test.run(test, arguments));
 EOT, $arguments);
         
-        $this->assertThat($actual, new IsEqual(1000 * time(), 1000 * 60));
+        $this->assertEqualsWithDelta(1000 * time(), $actual, 60_000);
     }
     
     #[Test]

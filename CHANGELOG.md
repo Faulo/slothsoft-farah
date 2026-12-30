@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require Core 1.17.4 or newer within 1.x. Support Guzzle PSR-7 3, PSR HTTP Message 2, Symfony YAML 8 and PHPUnit 10–13 alongside compatible older dependencies.
+
 ### Fixed
 
 - Pass the numeric HTTP version to Guzzle when creating custom requests. This fixes request creation with Guzzle PSR-7 3 and preserves the original server parameters.
+- Apply the intended timestamp tolerance in the browser tests and update data providers and mock expectations for newer PHPUnit versions.
 
 ## [2.0.0-RC4] - 2026-12-30
 

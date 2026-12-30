@@ -24,11 +24,14 @@ final class FarahUrlPathTest extends TestCase {
         $this->assertTrue(class_exists(FarahUrlPath::class), "Failed to load class 'Slothsoft\Farah\FarahUrl\FarahUrlPath'!");
     }
     
-    /** @param list<string> $fragments */
+    /**
+     * @param list<string> $fragments
+     * @param list<string> $_expected
+     */
     #[Test]
     #[DataProvider('pathSegmentProvider')]
     #[RunInSeparateProcess]
-    public function testFragmentsUseTheCanonicalPath(string $canonicalPath, array $fragments): void {
+    public function testFragmentsUseTheCanonicalPath(string $canonicalPath, array $fragments, array $_expected): void {
         $path = FarahUrlPath::createFromSegments($fragments);
         $this->assertSame(FarahUrlPath::createFromString($canonicalPath), $path);
     }

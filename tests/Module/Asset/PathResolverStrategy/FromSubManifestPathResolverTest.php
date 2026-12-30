@@ -60,10 +60,11 @@ final class FromSubManifestPathResolverTest extends TestCase {
         $loaderFile = (new ReflectionClass(FromSubManifestPathResolver::class))->getFileName();
         $this->assertIsString($loaderFile);
         
-        $manifest = $this->createMock(ManifestInterface::class);
-        $manifest->method('createManifestFile')->with(self::DIRECTORY . DIRECTORY_SEPARATOR . 'manifest.xml')->willReturnCallback(
-            fn() => new SplFileInfo($this->manifestPath)
-        );
+        $manifest = $this->createStub(ManifestInterface::class);
+        $manifest->method('createManifestFile')->willReturnCallback(function (string $fileName): SplFileInfo {
+            $this->assertSame(self::DIRECTORY . DIRECTORY_SEPARATOR . 'manifest.xml', $fileName);
+            return new SplFileInfo($this->manifestPath);
+        });
         $manifest->method('createCacheFile')->willReturnCallback(
             function (string $fileName, $path, FarahUrlArguments $arguments) use ($loaderFile): SplFileInfo {
                 $this->assertSame('manifest.tmp', $fileName);
@@ -75,9 +76,10 @@ final class FromSubManifestPathResolverTest extends TestCase {
             }
         );
         
-        $this->context = $this->createMock(AssetInterface::class);
-        $this->context->method('getManifest')->willReturn($manifest);
-        $this->context->method('getManifestElement')->willReturn($element);
+        $context = $this->createStub(AssetInterface::class);
+        $context->method('getManifest')->willReturn($manifest);
+        $context->method('getManifestElement')->willReturn($element);
+        $this->context = $context;
     }
     
     #[Test]
@@ -146,8 +148,8 @@ final class FromSubManifestPathResolverTest extends TestCase {
             ->setConstructorArgs([$this->cachePath])
             ->onlyMethods(['isFile', 'getMTime'])
             ->getMock();
-        $cacheFile->method('isFile')->willReturn(true);
-        $cacheFile->method('getMTime')->willReturn($timestamp);
+        $cacheFile->expects($this->atLeastOnce())->method('isFile')->willReturn(true);
+        $cacheFile->expects($this->atLeastOnce())->method('getMTime')->willReturn($timestamp);
         $this->cacheFile = $cacheFile;
         $this->assertRecoveredManifest($timestamp);
     }

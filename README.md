@@ -12,6 +12,14 @@ Farah resolves `farah://vendor@module/path?arguments#stream` URLs through XML ma
 
 This is an older slothsoft package with active infrastructure and historical compatibility code. The package is kept installable for existing consumers, but not every namespace is recommended for new code.
 
+## Upgrading from 1.x to 2.0
+
+1. Use PHP 8.2 or newer and Core 1.17.4 or newer in the 1.x series. Upgrade native `ext-ds` to 2.x or disable it in both the CLI and web runtimes. Composer supplies the [DS 2 polyfill](#requirements).
+2. Move site defaults, translation, HTTP cache policy and tracking into [module configuration](#module-configuration). Set the site's default module and sitemap explicitly. Register every module with settings before the first configuration read. **Keep credentials out of `config.yaml`** because `/current-config` exposes its contents.
+3. Update [asset parameter filters and executable builders](#migrating-asset-parameters-to-farah-20) to bind typed arguments and accept the third builder argument. Keep the canonical URL arguments for links and cache keys.
+4. Update [stream selection and references](#migrating-stream-selection-to-farah-20), replace mutable instruction collections and migrate uses of [internal classes](#php-api-migration-for-farah-20). Use a URL when setting [the current sitemap](#sitemap-configuration-and-runtime-data). Existing sitemap XML can retain its legacy schema.
+5. Update development dependencies to Farah Testing 2.x and PHPUnit 10–13. Check manifest strategies and verify that default XML documents carry their canonical real URL.
+
 ## Compatibility Policy
 
 Farah follows semantic versioning. Classes, interfaces, and traits marked `@internal` in their PHPDoc are implementation details and may change or disappear in any release. This applies to the whole type, including its public members. The generated API reference lists the supported PHP types. Their public signatures and protected extension points remain backward-compatible within a major version.
