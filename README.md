@@ -132,6 +132,23 @@ $translator = new Translator(ETranslationMode::Linked, 'de-de');
 $writer = $translator->translate($writer, $contextUrl, $links);
 ```
 
+### Tracking
+
+Remove calls to `Kernel::setTrackingEnabled()` and `Kernel::setTrackingExceptionUris()`. Tracking defaults to disabled. To enable it with exclusions, add this section to the site's `assets/config.yaml`.
+
+```yaml
+slothsoft:
+  farah:
+    tracking:
+      enabled: true
+      exceptionUris:
+        - /health
+        - /preview?draft=1
+        - https://example.test/private
+```
+
+`Kernel::shouldTrack($request)` checks for exact matches against the URI path, request target or absolute URI. A path excludes all its query variants, while a request target can exclude one specific query. Subpaths require their own entries.
+
 ## HTTP Content Type
 
 Farah's request strategies set `X-Content-Type-Options: nosniff` on responses with a `Content-Type` header. This lets browsers use the declared type and display short plain-text chunks as they arrive.

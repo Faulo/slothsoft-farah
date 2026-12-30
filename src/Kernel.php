@@ -122,39 +122,24 @@ final class Kernel {
         return self::currentRequest()->getValue();
     }
     
-    private static function trackingEnabled(): ConfigurationField {
-        static $field;
-        if ($field === null) {
-            $field = new ConfigurationField(false);
-        }
-        return $field;
-    }
-    
-    public static function setTrackingEnabled(bool $value): void {
-        self::trackingEnabled()->setValue($value);
-    }
-    
     public static function getTrackingEnabled(): bool {
-        return self::trackingEnabled()->getValue();
+        return Module::getConfig('slothsoft.farah.tracking.enabled');
     }
     
-    private static function trackingExceptionUris(): ConfigurationField {
-        static $field;
-        if ($field === null) {
-            $field = new ConfigurationField([]);
-        }
-        return $field;
-    }
-    
-    public static function setTrackingExceptionUris(string ...$uriList): void {
-        self::trackingExceptionUris()->setValue($uriList);
-    }
-    
-    /**
-     * @return list<string>
-     */
+    /** @return list<string> */
     public static function getTrackingExceptionUris(): array {
-        return self::trackingExceptionUris()->getValue();
+        return Module::getConfig('slothsoft.farah.tracking.exceptionUris');
+    }
+    
+    public static function shouldTrack(ServerRequestInterface $request): bool {
+        if (! self::getTrackingEnabled()) {
+            return false;
+        }
+        $exceptions = self::getTrackingExceptionUris();
+        $uri = $request->getUri();
+        return ! in_array($uri->getPath(), $exceptions, true)
+            && ! in_array($request->getRequestTarget(), $exceptions, true)
+            && ! in_array((string) $uri, $exceptions, true);
     }
     
     public function handle(RequestStrategyInterface $requestStrategy, ResponseStrategyInterface $responseStrategy, ServerRequestInterface $request): ResponseInterface {
@@ -162,7 +147,7 @@ final class Kernel {
         
         try {
             $response = $requestStrategy->process($request);
-            if (self::getTrackingEnabled()) {
+            if (self::shouldTrack($request)) {
                 $this->track((new ReflectionClass($requestStrategy))->getShortName(), $request, $response);
             }
         } catch (Throwable $exception) {

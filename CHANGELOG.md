@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Configure tracking under `slothsoft.farah.tracking` in `assets/config.yaml`. The request handler now honors `exceptionUris`. See the [tracking migration guide](README.md#tracking).
 - Configure translation through `slothsoft.farah.translation`. Linked dictionaries are the default. Sites with legacy markup should opt into `legacy` or `both`. Use `Translator` for custom writers and per-render language overrides. See the [translation migration guide](README.md#translation).
 - Construct `UseInstructionCollection`, `LinkInstructionCollection` and `AssetFragmentDOMWriter` with their complete inputs. Link merges now return a new collection. See the [migration guide](README.md#php-api-migration-for-farah-20).
 - Supply named streams to `MapResultBuilder` at construction. The stream map and the built-in strategy configuration are fixed for the lifetime of an executable.

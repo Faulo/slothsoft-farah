@@ -32,6 +32,26 @@ final class KernelTest extends TestCase {
         $this->assertTrue(class_exists(Kernel::class), "Failed to load class 'Slothsoft\Farah\Kernel'!");
     }
     
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testTrackingDefaultsToDisabled(): void {
+        $this->assertFalse(Kernel::shouldTrack(new ServerRequest('GET', 'https://example.test/')));
+        $this->assertSame([], Kernel::getTrackingExceptionUris());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testTrackingUsesExactPathsTargetsOrAbsoluteUris(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@tracking', __DIR__ . '/../test-files/config/tracking');
+        $this->assertTrue(Kernel::getTrackingEnabled());
+        $this->assertFalse(Kernel::shouldTrack(new ServerRequest('GET', 'https://example.test/health?probe=1')));
+        $this->assertTrue(Kernel::shouldTrack(new ServerRequest('GET', 'https://example.test/health/details')));
+        $this->assertFalse(Kernel::shouldTrack(new ServerRequest('GET', 'https://example.test/preview?draft=1')));
+        $this->assertTrue(Kernel::shouldTrack(new ServerRequest('GET', 'https://example.test/preview?draft=2')));
+        $this->assertFalse(Kernel::shouldTrack(new ServerRequest('GET', 'https://example.test/private')));
+        $this->assertTrue(Kernel::shouldTrack(new ServerRequest('GET', 'https://other.test/private')));
+    }
+    
     /** @return iterable<string, array{bool}> */
     public static function sitemapInputs(): iterable {
         yield 'URL object' => [true];
@@ -43,7 +63,9 @@ final class KernelTest extends TestCase {
     #[DataProvider('sitemapInputs')]
     public function testCurrentSitemapRetainsUrlWithoutResolvingAnAsset(bool $isUrlObject): void {
         $url = FarahUrl::createFromReference('farah://unregistered@sitemap-config/source?lang=de#configuration');
-        Kernel::setCurrentSitemap($isUrlObject ? $url : (string) $url);
+        Kernel::setCurrentSitemap($isUrlObject
+            ? $url
+            : (string) $url);
         
         $this->assertTrue(Kernel::hasCurrentSitemap());
         $this->assertSame($url, Kernel::getCurrentSitemap());

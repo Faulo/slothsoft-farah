@@ -1,0 +1,8 @@
+slothsoft:
+  farah:
+    tracking:
+      enabled: true
+      exceptionUris:
+        - /health
+        - /preview?draft=1
+        - https://example.test/private
