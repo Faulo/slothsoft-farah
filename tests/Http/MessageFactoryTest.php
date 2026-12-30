@@ -3,9 +3,11 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Http;
 
+use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Slothsoft\Core\IO\HTTPFile;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
@@ -73,6 +75,24 @@ final class MessageFactoryTest extends AbstractTestCase {
     public function testResponsePreservesExplicitHeaders(): void {
         $headers = ['Content-Type' => ['text/event-stream'], 'X-Accel-Buffering' => ['no'], 'X-Content-Type-Options' => ['nosniff']];
         $this->assertSame($headers, MessageFactory::createServerResponse(200, $headers)->getHeaders());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    #[TestWith(['HTTP/1.0', '1.0'])]
+    #[TestWith(['HTTP/2.0', '2.0'])]
+    #[TestWith(['1.1', '1.1'])]
+    #[TestWith([null, '1.1'])]
+    public function testCustomRequestProtocolVersion(?string $protocol, string $expected): void {
+        if ($protocol === null) {
+            unset($_SERVER['SERVER_PROTOCOL']);
+        } else {
+            $_SERVER['SERVER_PROTOCOL'] = $protocol;
+        }
+        
+        $request = MessageFactory::createCustomRequest('GET', new Uri('/'));
+        $this->assertSame($expected, $request->getProtocolVersion());
+        $this->assertSame($protocol, $request->getServerParams()['SERVER_PROTOCOL'] ?? null);
     }
     
     #[Test]

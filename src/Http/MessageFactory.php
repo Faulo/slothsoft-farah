@@ -30,7 +30,11 @@ abstract class MessageFactory {
     }
     
     public static function createCustomRequest(string $method, UriInterface $uri, mixed $body = null): ServerRequestInterface {
-        $serverRequest = new ServerRequest($method, $uri, [], $body, $_SERVER['SERVER_PROTOCOL'], $_SERVER);
+        $protocol = $_SERVER['SERVER_PROTOCOL'] ?? '1.1';
+        $version = str_starts_with($protocol, 'HTTP/')
+            ? substr($protocol, 5)
+            : $protocol;
+        $serverRequest = new ServerRequest($method, $uri, [], $body, $version, $_SERVER);
         $params = [];
         parse_str($uri->getQuery(), $params);
         return $serverRequest->withQueryParams($params);
