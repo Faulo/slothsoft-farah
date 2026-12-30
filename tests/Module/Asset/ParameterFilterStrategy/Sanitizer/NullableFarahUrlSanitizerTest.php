@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\Module\Module;
 use stdClass;
 
@@ -71,10 +72,12 @@ final class NullableFarahUrlSanitizerTest extends TestCase {
         $default = FarahUrl::createFromReference('default-sets', Module::getBaseUrl());
         $this->assertSame($default, $sanitizer->getDefault());
         
-        Module::registerWithXmlManifestAndDefaultAssets('test@sanitizer', dirname(__DIR__, 5) . '/assets');
+        Kernel::setCurrentSitemap('farah://test@sanitizer/sitemap');
         $this->assertSame(FarahUrl::createFromReference('farah://test@sanitizer/custom-sets'), $sanitizer->apply('custom-sets'));
         $this->assertSame(FarahUrl::createFromReference('farah://test@sanitizer/default-sets'), $sanitizer->getDefault());
         $this->assertSame($sanitizer->getDefault(), $sanitizer->apply(null));
+        Kernel::clearCurrentSitemap();
+        $this->assertSame($default, $sanitizer->getDefault());
     }
     
     #[Test]

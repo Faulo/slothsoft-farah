@@ -44,7 +44,7 @@ final class ExecutableTest extends TestCase {
     #[TestWith([true])]
     #[RunInSeparateProcess]
     public function testProxyStreamsShareTargetWritersInEitherLookupOrder(bool $isReversed): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $base = FarahUrl::createFromReference('farah://slothsoft@farah/');
         $cases = [
             ['/current-sitemap/json', '/current-sitemap#json', 'application/json'],
@@ -131,7 +131,7 @@ final class ExecutableTest extends TestCase {
     #[TestWith([true])]
     #[RunInSeparateProcess]
     public function testEquivalentStreamsShareCanonicalResultsInEitherOrder(bool $explicitFirst): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $base = FarahUrl::createFromReference('farah://slothsoft@farah/');
         foreach ([
                      ['/xsl/html?includes=embed', 'xml'],
@@ -178,7 +178,7 @@ final class ExecutableTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testOnlyDefaultReferencesInheritUseAndLinkInstructions(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $pageUrl = FarahUrl::createFromReference('farah://test@proxy-streams/page');
         $page = Module::resolveToExecutable($pageUrl);
         $alias = Module::resolveToExecutable(FarahUrl::createFromReference('farah://test@proxy-streams/nested'));
@@ -218,7 +218,7 @@ final class ExecutableTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testCustomStreamReferencePrecedesLocalNormalization(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $url = FarahUrl::createFromReference('farah://test@proxy-streams/custom?includes=ignore#preview');
         $asset = Module::resolveToAsset($url);
         $target = FarahUrl::createFromReference('farah://slothsoft@farah/xsl/html?includes=embed');
@@ -240,7 +240,7 @@ final class ExecutableTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testCustomResolverCanForwardAllStreamsWithoutALocalJsonBuilder(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $url = FarahUrl::createFromReference('farah://test@proxy-streams/custom?mode=sitemap');
         $default = Module::resolveToResult($url);
         $this->assertSame($default, Module::resolveToResult($url->withFragment('xml')));
@@ -254,7 +254,7 @@ final class ExecutableTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testReferenceNodeCanKeepAnExplicitStreamLocal(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $url = FarahUrl::createFromReference('farah://test@proxy-streams/partial');
         $this->assertSame('application/json', Module::resolveToResult($url)->lookupMimeType());
         $xml = $url->withFragment('xml');
@@ -266,7 +266,7 @@ final class ExecutableTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testTemplateReferenceOverrideSelectsThePageBeforeFollowingTheTemplate(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $alias = FarahUrl::createFromReference('farah://test@proxy-streams/template');
         $page = FarahUrl::createFromReference('farah://slothsoft@farah/example-page');
         $this->assertSame($page->withFragment('xsl-template'), Module::resolveToAsset($alias)->resolveReference());

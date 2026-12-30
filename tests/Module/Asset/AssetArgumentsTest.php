@@ -51,7 +51,7 @@ final class AssetArgumentsTest extends TestCase {
         ServerEnvironment::setCacheDirectory(temp_dir(__CLASS__));
         $directory = dirname(__DIR__, 3) . '/test-files/asset-arguments';
         Module::registerWithXmlManifestAndDefaultAssets('test@caller', $directory);
-        Module::registerWithXmlManifestAndDefaultAssets('test@arguments', $directory, makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@arguments', $directory);
     }
     
     #[Test]

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Set the fallback authority, sitemap and default page stream under [`slothsoft.farah.routing`](README.md#routing). Registration no longer selects the last module. Remove `makeDefault` and `Module::setDefaultModule()`. The fallback is `slothsoft@farah`.
 - Configure tracking under `slothsoft.farah.tracking` in `assets/config.yaml`. The request handler now honors `exceptionUris`. See the [tracking migration guide](README.md#tracking).
 - Configure translation through `slothsoft.farah.translation`. Linked dictionaries are the default. Sites with legacy markup should opt into `legacy` or `both`. Use `Translator` for custom writers and per-render language overrides. See the [translation migration guide](README.md#translation).
 - Construct `UseInstructionCollection`, `LinkInstructionCollection` and `AssetFragmentDOMWriter` with their complete inputs. Link merges now return a new collection. See the [migration guide](README.md#php-api-migration-for-farah-20).
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Preserve the authority and stream of a `farah://` URI in PSR-7 asset requests even when the request uses a generic URI implementation.
 - Resolve linked dictionaries without requiring a local `/dictionary`. Limit linked XSLT lookups to each transformation and keep cached translations separate across language changes.
 - Preserve standalone links when a document is embedded elsewhere. Parent output includes each inherited link once regardless of rendering order or aliases.
 - Resolve relative URL defaults and implicit page domains against the current site and request on each use.

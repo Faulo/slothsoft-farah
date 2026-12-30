@@ -40,7 +40,7 @@ final class SitemapVersionsTest extends TestCase {
     #[DataProvider('versions')]
     #[RunInSeparateProcess]
     public function testVersionSelectsOutputWithoutChangingSources(string $version, string $namespace, string $outputVersion): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions', false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions');
         $sourceUrl = FarahUrl::createFromReference('farah://test@sitemap-versions/' . ($version === '2.0' ? 'configuration' : 'legacy'));
         $source = Module::resolveToDOMWriter($sourceUrl)->toDocument();
         $sourceRoot = $source->documentElement;

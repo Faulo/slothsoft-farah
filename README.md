@@ -100,6 +100,25 @@ public function __construct(
 
 Classes constructed directly receive ordinary constructor arguments. Keep request data out of settings because strategies are shared across assets.
 
+### Routing
+
+Set the site defaults in its own `assets/config.yaml`. For example, a site registered as `example@blog` can use the following settings.
+
+```yaml
+slothsoft:
+  farah:
+    routing:
+      defaultModuleAuthority: example@blog
+      sitemap: 'farah://example@blog/sitemap'
+      defaultPageStream: html
+```
+
+- `defaultModuleAuthority` defaults to `slothsoft@farah`. Set this to a registered authority for unqualified asset URLs when no sitemap is active. Reusable packages should leave this setting alone and use qualified URLs for cross-module references.
+- `sitemap` defaults to `null`. Move the absolute Farah URL from the site's `Kernel::setCurrentSitemap()` call here. A runtime override takes precedence until cleared. An explicit `sitemap` argument on `/current-sitemap` still wins.
+- `defaultPageStream` defaults to `null`, leaving each asset's default representation intact. Set it to `html` for HTML5 pages. An explicit stream on the page reference wins, followed by a stream supplied to the `LookupPageStrategy` constructor, then this setting. Remove the Docker `FARAH_PAGE_TYPE` override to let YAML select the stream. Direct asset requests are unaffected.
+
+Remove the `makeDefault` argument from both registration methods and replace `Module::setDefaultModule()` with `routing.defaultModuleAuthority`. Complete registration before looking up the default authority or configured sitemap, since these operations read configuration.
+
 ### Translation
 
 Replace `Dictionary::setSupportedLanguages('en-us', 'de-de')` in the site bootstrap with the following in `assets/config.yaml`.
@@ -225,7 +244,7 @@ Module::registerWithXmlManifestAndDefaultAssets(
 );
 ```
 
-By default, the most recently registered module supplies the fallback authority for asset lookups. Pass `makeDefault: false` to `Module::register()` or `Module::registerWithXmlManifestAndDefaultAssets()` to register a module for qualified URLs while keeping the current fallback. `Module::getDefaultModule()` returns the fallback `FarahUrlAuthority`. `Module::setDefaultModule()` accepts a registered `FarahUrlAuthority` or a `vendor@module` string and throws `ModuleNotFoundException` for an unregistered authority. When a sitemap is active, `Module::getBaseUrl()` uses the sitemap's authority.
+Registration order no longer selects a default module. `Module::getDefaultModule()` returns the [configured fallback authority](#routing) and throws `ModuleNotFoundException` if it is unregistered. `Module::getBaseUrl()` uses the active sitemap's authority whenever a sitemap is available.
 
 The module manifest describes resources, directories, fragments, custom assets, imports, links, templates, parameter filters, and executable builders. Farah then resolves URLs through the pipeline:
 
@@ -242,7 +261,7 @@ use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 $requestStrategy = new LookupPageStrategy(null, FarahUrlStreamIdentifier::createHtml());
 ```
 
-References with an explicit stream identifier keep that representation. Omitting the second constructor argument preserves the XHTML/XML default.
+References with an explicit stream identifier keep that representation. Omitting the second constructor argument uses `routing.defaultPageStream`.
 
 Example URLs:
 
@@ -284,7 +303,7 @@ Select streams through `FarahUrlStreamIdentifier`. Each factory returns the same
 
 ### Sitemap configuration and runtime data
 
-`Kernel::setCurrentSitemap()` accepts a `FarahUrl`, a Farah URL string, or null. `getCurrentSitemap()` returns the configured `FarahUrl`, retaining its query arguments and selected stream without resolving an asset. `hasCurrentSitemap()` and `clearCurrentSitemap()` retain their names and behavior. Load the configuration with `Module::resolveToDOMWriter(Kernel::getCurrentSitemap())->toDocument()`. Consumers of the former asset return type should replace `getCurrentSitemap()->createUrl()` with `getCurrentSitemap()`, and use Module's resolution APIs when an asset or executable is needed.
+`Kernel::setCurrentSitemap()` accepts a `FarahUrl`, a Farah URL string, or null. `getCurrentSitemap()` returns the configured `FarahUrl`, retaining its query arguments and selected stream without resolving an asset. `hasCurrentSitemap()` checks both the runtime override and site configuration. Passing null or calling `clearCurrentSitemap()` restores the configured sitemap. Load the configuration with `Module::resolveToDOMWriter(Kernel::getCurrentSitemap())->toDocument()`. Consumers of the former asset return type should replace `getCurrentSitemap()->createUrl()` with `getCurrentSitemap()`, and use Module's resolution APIs when an asset or executable is needed.
 
 Site configuration uses `http://schema.slothsoft.net/farah/sitemap` (`sfs`). Version `2.0` is an input contract: it allows includes and optional titles, and excludes the generated `uri`, `url`, and `current` attributes. Its schema is available at `farah://slothsoft@farah/schema/sitemap/2.0`.
 

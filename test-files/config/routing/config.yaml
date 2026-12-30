@@ -1,0 +1,14 @@
+slothsoft:
+  farah:
+    routing:
+      sitemap: 'farah://test@sitemap-versions/configuration?lang=de#xml'
+      defaultPageStream: html
+    translation:
+      supportedLanguages: [ fr-fr, de-de, en-us ]
+    http:
+      cache:
+        defaultMaxAge: 12
+        maxAgeByMimeType:
+          image: 300
+          image/svg+xml: 0
+          application/xslt+xml: 90

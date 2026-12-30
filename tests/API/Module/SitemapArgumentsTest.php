@@ -17,11 +17,29 @@ use Slothsoft\Farah\Sites\Domain;
 
 /** @internal */
 final class SitemapArgumentsTest extends TestCase {
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testSiteSitemapIsRestoredAfterRuntimeOverride(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/routing');
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions');
+        $configured = FarahUrl::createFromReference('farah://test@sitemap-versions/configuration?lang=de#xml');
+        $this->assertSame($configured, Kernel::getCurrentSitemap());
+        $this->assertSame($configured->getAssetAuthority(), Module::getBaseUrl()->getAssetAuthority());
+        $current = FarahUrl::createFromReference(Domain::CURRENT_SITEMAP);
+        $original = Module::resolveToExecutable($current);
+        $this->assertSame((string) $configured, $original->getUrlArguments()->get('sitemap'));
+        Kernel::setCurrentSitemap('farah://test@sitemap-versions/legacy');
+        $this->assertNotSame($original, Module::resolveToExecutable($current));
+        $this->assertSame($original, Module::resolveToExecutable($current->withQueryArguments(FarahUrlArguments::createFromValueList(['sitemap' => $configured]))));
+        Kernel::clearCurrentSitemap();
+        $this->assertSame($original, Module::resolveToExecutable($current));
+    }
+    
     /** @throws Exception */
     #[Test]
     #[RunInSeparateProcess]
     public function testCanonicalInputsControlExecutableIdentityAndDeferredNormalization(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions', false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions');
         $legacy = FarahUrl::createFromReference('farah://test@sitemap-versions/legacy');
         $configuration = $legacy->withPath('/configuration');
         Kernel::setCurrentSitemap($legacy);

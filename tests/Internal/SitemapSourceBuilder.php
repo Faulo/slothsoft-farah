@@ -30,7 +30,7 @@ final class SitemapSourceBuilder implements ExecutableBuilderStrategyInterface {
         self::$writer = $writer;
         self::$alternateWriter = $alternateWriter;
         self::$lastArguments = null;
-        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-source', 'test-files/sitemap-source', false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-source', 'test-files/sitemap-source');
         return FarahUrl::createFromReference('farah://test@sitemap-source/source');
     }
     

@@ -1,5 +1,9 @@
 slothsoft:
   farah:
+    routing:
+      defaultModuleAuthority: slothsoft@farah
+      sitemap: null
+      defaultPageStream: null
     translation:
       mode: linked
       supportedLanguages: [ ]

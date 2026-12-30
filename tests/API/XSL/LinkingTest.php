@@ -31,7 +31,7 @@ final class LinkingTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testEmbeddingAliasesPreservesTheTargetAndEmitsItsLinksOnce(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams', makeDefault: false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@proxy-streams', dirname(__DIR__, 3) . '/test-files/proxy-streams');
         $url = FarahUrl::createFromReference('farah://test@proxy-streams/page');
         $target = Module::resolveToDOMWriter($url)->toDocument();
         $alias = Module::resolveToDOMWriter($url->withPath('/nested'));

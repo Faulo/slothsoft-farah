@@ -38,8 +38,8 @@ final class LookupAssetStrategy extends RequestStrategyBase {
         $body = $request->getParsedBody();
         $params = $request->getQueryParams();
         
-        if ($uri instanceof FarahUrl) {
-            $url = $uri;
+        if ($uri->getScheme() === FarahUrl::SCHEME_DEFAULT) {
+            $url = FarahUrl::createFromUri($uri);
         } else {
             $url = FarahUrl::createFromReference($this->extractFarahUrl($uri->getPath()), Module::getBaseUrl());
         }

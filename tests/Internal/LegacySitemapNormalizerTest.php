@@ -98,7 +98,7 @@ final class LegacySitemapNormalizerTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testLegacyIncludesRetainInsertionContextAndLeaveSourcesUnchanged(): void {
-        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions', false);
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions');
         $source = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://test@sitemap-versions/legacy'))->toDocument();
         $included = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://test@sitemap-versions/included'))->toDocument();
         $original = $source->saveXML();

@@ -7,6 +7,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use ReflectionClass;
 use Slothsoft\Core\Configuration\ConfigurationField;
+use Slothsoft\Core\Configuration\ConfigurationRequiredException;
 use Slothsoft\Farah\Configuration\FarahUrlConfigurationField;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Http\MessageFactory;
@@ -34,28 +35,35 @@ final class Kernel {
         return $instance;
     }
     
-    private static function currentSitemap(): FarahUrlConfigurationField {
-        static $field;
-        if ($field === null) {
-            $field = new FarahUrlConfigurationField();
+    private ?FarahUrl $sitemapOverride = null;
+    
+    private static function currentSitemap(): ?FarahUrl {
+        $override = self::getInstance()->sitemapOverride;
+        if ($override !== null) {
+            return $override;
         }
-        return $field;
+        $url = Module::getConfig('slothsoft.farah.routing.sitemap');
+        return $url === null
+            ? null
+            : FarahUrl::createFromReference($url);
     }
     
     public static function setCurrentSitemap(FarahUrl|string|null $url): void {
-        self::currentSitemap()->setValue($url);
+        self::getInstance()->sitemapOverride = is_string($url)
+            ? FarahUrl::createFromReference($url)
+            : $url;
     }
     
     public static function getCurrentSitemap(): FarahUrl {
-        return self::currentSitemap()->getValue();
+        return self::currentSitemap() ?? throw new ConfigurationRequiredException('Configure slothsoft.farah.routing.sitemap or call Kernel::setCurrentSitemap().');
     }
     
     public static function hasCurrentSitemap(): bool {
-        return self::currentSitemap()->hasValue();
+        return self::currentSitemap() !== null;
     }
     
     public static function clearCurrentSitemap(): void {
-        self::currentSitemap()->setValue(null);
+        self::setCurrentSitemap(null);
     }
     
     private static function currentPage(): FarahUrlConfigurationField {

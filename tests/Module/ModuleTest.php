@@ -60,8 +60,8 @@ final class ModuleTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
-    public function testGetBaseUrlUsesLatestRegisteredModule(): void {
-        $expected = FarahUrl::createFromReference('farah://vendor@module');
+    public function testGetBaseUrlIgnoresLatestRegisteredModule(): void {
+        $expected = FarahUrl::createFromReference('farah://slothsoft@farah');
         
         Kernel::clearCurrentSitemap();
         
@@ -75,17 +75,18 @@ final class ModuleTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('nonDefaultRegistrationProvider')]
-    public function testRegistrationCanPreserveDefault(bool $useXmlHelper): void {
+    public function testRegistrationPreservesConfiguredDefault(bool $useXmlHelper): void {
         $mainAuthority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-main');
         $fixtureAuthority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-fixtures');
         $fixtureDirectory = 'test-files/test-module';
         Module::registerWithXmlManifestAndDefaultAssets($mainAuthority, 'test-files/http-downloads');
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/default-module');
         
         if ($useXmlHelper) {
-            Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-fixtures', $fixtureDirectory, makeDefault: false);
+            Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-fixtures', $fixtureDirectory);
         } else {
             $strategies = new ManifestStrategies(new XmlTreeLoader(), new DefaultAssetBuilder($fixtureAuthority));
-            Module::register($fixtureAuthority, $fixtureDirectory, $strategies, makeDefault: false);
+            Module::register($fixtureAuthority, $fixtureDirectory, $strategies);
         }
         
         $this->assertSame($mainAuthority, Module::getDefaultModule());
@@ -113,29 +114,22 @@ final class ModuleTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
-    public function testGetBaseUrlUsesKernelSitemapBeforeSelectedDefault(): void {
-        $builtInAuthority = Module::getDefaultModule();
-        $fallbackAuthority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module');
-        Module::registerWithXmlManifestAndDefaultAssets($fallbackAuthority, 'test-files/test-module', makeDefault: false);
-        
+    public function testSitemapOverridesConfiguredAuthorityUntilCleared(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/default-module');
+        Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-main', 'test-files/test-module');
         Kernel::setCurrentSitemap('farah://slothsoft@farah/');
-        Module::setDefaultModule('slothsoft@test-module');
-        
-        $this->assertSame($fallbackAuthority, Module::getDefaultModule());
-        $this->assertEquals(FarahUrl::createFromComponents($builtInAuthority), Module::getBaseUrl());
-        
+        $this->assertSame('farah://slothsoft@test-main', (string) Module::getDefaultModule());
+        $this->assertSame('farah://slothsoft@farah', (string) Module::getBaseUrl()->getAssetAuthority());
         Kernel::clearCurrentSitemap();
-        
-        $this->assertEquals(FarahUrl::createFromComponents($fallbackAuthority), Module::getBaseUrl());
-        Module::setDefaultModule($builtInAuthority);
-        $this->assertSame($builtInAuthority, Module::getDefaultModule());
+        $this->assertSame(Module::getDefaultModule(), Module::getBaseUrl()->getAssetAuthority());
     }
     
     #[Test]
     #[RunInSeparateProcess]
     public function testCannotSelectUnregisteredModuleAsDefault(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/default-module');
         $this->expectException(ModuleNotFoundException::class);
-        Module::setDefaultModule('slothsoft@unregistered');
+        Module::getDefaultModule();
     }
     
     #[Test]

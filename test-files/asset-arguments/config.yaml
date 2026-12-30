@@ -1,0 +1,4 @@
+slothsoft:
+  farah:
+    routing:
+      defaultModuleAuthority: test@caller

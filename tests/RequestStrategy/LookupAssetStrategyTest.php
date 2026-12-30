@@ -76,6 +76,11 @@ final class LookupAssetStrategyTest extends TestCase {
             FarahUrl::createFromReference('farah://slothsoft@farah/phpinfo?a=b')
         ];
         
+        yield 'PSR-7 Farah URI with a different authority' => [
+            new Uri('farah://example@module/data?a=b#json'),
+            FarahUrl::createFromReference('farah://example@module/data?a=b#json')
+        ];
+        
         yield 'farah url' => [
             FarahUrl::createFromUri(new Uri('farah://slothsoft@farah/phpinfo?a=b')),
             FarahUrl::createFromReference('farah://slothsoft@farah/phpinfo?a=b')

@@ -12,6 +12,7 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
 use Slothsoft\Farah\Http\StatusCode;
 use Slothsoft\Farah\Kernel;
+use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Sites\Domain;
 
 /**
@@ -66,10 +67,16 @@ final class LookupPageStrategy extends RequestStrategyBase {
         }
         
         $url = $domain->lookupAssetUrl($pageNode, $args);
-        if ($url->getStreamIdentifier() === FarahUrlStreamIdentifier::createEmpty() and $this->defaultStream !== null) {
-            $url = $url->withStreamIdentifier($this->defaultStream);
+        if ($url->getStreamIdentifier() !== FarahUrlStreamIdentifier::createEmpty()) {
+            return $url;
         }
-        return $url;
+        if ($this->defaultStream !== null) {
+            return $url->withStreamIdentifier($this->defaultStream);
+        }
+        $stream = Module::getConfig('slothsoft.farah.routing.defaultPageStream');
+        return $stream === null
+            ? $url
+            : $url->withStreamIdentifier(FarahUrlStreamIdentifier::createFromString($stream));
     }
     
     public function lookupPageNode(string $path, ?DOMElement $contextNode = null): DOMElement {

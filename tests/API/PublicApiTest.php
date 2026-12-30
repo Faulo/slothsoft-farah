@@ -66,7 +66,6 @@ final class PublicApiTest extends TestCase {
     public function testResolutionStateHasAnExplicitOwner(): void {
         $mutable = [
             FarahUrlPool::class => ['values'],
-            Module::class => ['defaultModule'],
             AssetStrategyRegistry::class => ['services'],
             Manifest::class => ['rootElement'],
             Asset::class => ['assetChildren', 'resolvingChildren'],

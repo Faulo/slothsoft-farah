@@ -180,11 +180,14 @@ XML
         );
         $domain = new Domain($document);
         
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/routing');
         $assetUrl = FarahUrl::createFromReference('farah://slothsoft@test-module/tests/linking');
         $this->assertSame('application/xhtml+xml', Module::resolveToResult($assetUrl)->lookupMimeType());
         
         $_SERVER['REQUEST_URI'] = '/';
-        $requestStrategy = new LookupPageStrategy($domain, FarahUrlStreamIdentifier::createHtml());
+        $requestStrategy = new LookupPageStrategy($domain);
+        $override = new LookupPageStrategy($domain, FarahUrlStreamIdentifier::createFromString('xml'));
+        $this->assertSame('xml', $override->createUrl(MessageFactory::createServerRequest())->getFragment());
         $response = $requestStrategy->process(MessageFactory::createServerRequest());
         
         $this->assertSame('text/html; charset=UTF-8', $response->getHeaderLine('content-type'));

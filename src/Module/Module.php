@@ -33,7 +33,7 @@ use SplFileInfo;
  * @author Daniel Schulz
  * @since 2018-01-23
  */
-final class Module {
+final readonly class Module {
     
     private static function getInstance(): self {
         static $instance;
@@ -43,8 +43,6 @@ final class Module {
         return $instance;
     }
     
-    private FarahUrlAuthority $defaultModule;
-    
     public static function getBaseUrl(): FarahUrl {
         $authority = Kernel::hasCurrentSitemap()
             ? Kernel::getCurrentSitemap()->getAssetAuthority()
@@ -52,31 +50,14 @@ final class Module {
         return FarahUrl::createFromComponents($authority);
     }
     
-    /**
-     * Returns the fallback authority used when there is no active sitemap.
-     */
+    /** Returns the configured fallback authority when no sitemap is active. */
     public static function getDefaultModule(): FarahUrlAuthority {
-        return self::getInstance()->defaultModule;
+        $authority = FarahUrlAuthority::createFromHttpAuthority(self::getConfig('slothsoft.farah.routing.defaultModuleAuthority'));
+        self::getInstance()->getManifest($authority);
+        return $authority;
     }
     
-    /**
-     * Selects a registered module as the fallback authority.
-     *
-     * @throws ModuleNotFoundException
-     */
-    public static function setDefaultModule(FarahUrlAuthority|string $authority): void {
-        if (is_string($authority)) {
-            $authority = FarahUrlAuthority::createFromHttpAuthority($authority);
-        }
-        $module = self::getInstance();
-        $module->getManifest($authority);
-        $module->defaultModule = $authority;
-    }
-    
-    /**
-     * Register a module with explicit strategies and optionally select it as the fallback authority.
-     */
-    public static function register(FarahUrlAuthority|string $authority, string $assetDirectory, ManifestStrategies $strategies, bool $makeDefault = true): void {
+    public static function register(FarahUrlAuthority|string $authority, string $assetDirectory, ManifestStrategies $strategies): void {
         if (is_string($authority)) {
             $authority = FarahUrlAuthority::createFromHttpAuthority($authority);
         }
@@ -84,19 +65,16 @@ final class Module {
         $manifest = $module->createManifest($authority, $assetDirectory, $strategies);
         $module->configuration->load($assetDirectory);
         $module->setManifest($authority, $manifest);
-        if ($makeDefault) {
-            $module->defaultModule = $authority;
-        }
     }
     
     /**
-     * Register a module from its XML manifest and optionally select it as the fallback authority.
+     * Register a module from its XML manifest.
      */
-    public static function registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority|string $authority, string $assetDirectory, bool $makeDefault = true): void {
+    public static function registerWithXmlManifestAndDefaultAssets(FarahUrlAuthority|string $authority, string $assetDirectory): void {
         if (is_string($authority)) {
             $authority = FarahUrlAuthority::createFromHttpAuthority($authority);
         }
-        self::register($authority, $assetDirectory, new ManifestStrategies(new XmlTreeLoader(), new DefaultAssetBuilder($authority)), $makeDefault);
+        self::register($authority, $assetDirectory, new ManifestStrategies(new XmlTreeLoader(), new DefaultAssetBuilder($authority)));
     }
     
     public static function resolveToManifest(FarahUrl $url): ManifestInterface {
@@ -167,9 +145,9 @@ final class Module {
         return self::getInstance()->configuration->get($path);
     }
     
-    private readonly Configuration $configuration;
+    private Configuration $configuration;
     
-    private readonly ManifestContainer $manifests;
+    private ManifestContainer $manifests;
     
     private function __construct() {
         $this->configuration = new Configuration();
