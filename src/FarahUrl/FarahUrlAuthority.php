@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
-use Ds\Hashable;
+use Ds\Key;
 use Slothsoft\Farah\Exception\IncompleteUrlException;
 use Slothsoft\Farah\Exception\MalformedUrlException;
 
@@ -13,7 +13,7 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final readonly class FarahUrlAuthority implements Hashable {
+final readonly class FarahUrlAuthority implements Key {
     
     public static function createFromVendorAndModule(string $vendor, string $module): FarahUrlAuthority {
         $id = FarahUrl::SCHEME_DEFAULT . '://' . $vendor . '@' . $module;
@@ -66,7 +66,7 @@ final readonly class FarahUrlAuthority implements Hashable {
         return $this->module;
     }
     
-    public function equals($obj): bool {
+    public function equals(mixed $obj): bool {
         return ($obj instanceof self and ((string) $this === (string) $obj));
     }
     

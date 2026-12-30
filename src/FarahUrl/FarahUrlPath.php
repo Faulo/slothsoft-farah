@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
-use Ds\Hashable;
+use Ds\Key;
 use Slothsoft\Farah\Exception\MalformedUrlException;
 
 /**
@@ -12,7 +12,7 @@ use Slothsoft\Farah\Exception\MalformedUrlException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final readonly class FarahUrlPath implements Hashable {
+final readonly class FarahUrlPath implements Key {
     
     public const SEPARATOR = '/';
     
@@ -121,7 +121,7 @@ final readonly class FarahUrlPath implements Hashable {
         return $this->id === self::SEPARATOR;
     }
     
-    public function equals($obj): bool {
+    public function equals(mixed $obj): bool {
         return ($obj instanceof self and ((string) $this === (string) $obj));
     }
     

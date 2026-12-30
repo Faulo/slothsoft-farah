@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require `slothsoft/core` 1.17.3 and `php-ds/php-ds` 2.0.1 or later within their major versions. Upgrade the optional native `ext-ds` extension to 2.x or disable it before updating.
+- Farah URLs and their components implement `Ds\Key` in place of `Ds\Hashable`. Equivalent values still share cache entries. Asset child traversal now uses `Ds\Seq` internally.
+
 ## [2.0.0-RC3] - 2026-12-30
 
 ### Added

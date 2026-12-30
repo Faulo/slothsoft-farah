@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Asset;
 
-use Ds\Vector;
+use Ds\Seq;
 use Generator;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\HttpDownloadAssetException;
@@ -39,11 +39,11 @@ final class Asset implements AssetInterface {
     
     private readonly ExecutableContainer $executables;
     
-    /** @var Vector<AssetInterface>|null */
-    private ?Vector $assetChildren = null;
+    /** @var Seq<AssetInterface>|null */
+    private ?Seq $assetChildren = null;
     
-    /** @var Vector<AssetInterface>|null */
-    private ?Vector $resolvingChildren = null;
+    /** @var Seq<AssetInterface>|null */
+    private ?Seq $resolvingChildren = null;
     
     public function __construct(ManifestInterface $ownerManifest, LeanElement $manifestElement, FarahUrlPath $urlPath, AssetStrategies $strategies) {
         $this->ownerManifest = $ownerManifest;
@@ -83,8 +83,8 @@ final class Asset implements AssetInterface {
             return;
         }
         
-        /** @var Vector<AssetInterface> $children */
-        $children = new Vector();
+        /** @var Seq<AssetInterface> $children */
+        $children = new Seq();
         $source = $this->resolveChildren();
         while (true) {
             // Guard only the work of advancing the resolver. A paused consumer

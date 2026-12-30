@@ -534,4 +534,8 @@ composer require slothsoft/farah
 
 ## Requirements
 
+Farah 2.0 uses DS 2.x. Composer installs `php-ds/php-ds` as a polyfill. If you have the native `ext-ds` extension enabled, upgrade it to 2.x or disable it before updating dependencies. Check both the CLI and web runtimes.
+
+Farah URLs, authorities, paths, query arguments and stream identifiers implement `Ds\Key`. Replace `Ds\Hashable` type checks with `Ds\Key` when migrating. Maps and sets still compare these objects by value.
+
 See `composer.json` for required PHP extensions and optional development extensions.

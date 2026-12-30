@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
-use Ds\Hashable;
+use Ds\Key;
 use Psr\Http\Message\UriInterface;
 use Slothsoft\Farah\Exception\IncompleteUrlException;
 use Slothsoft\Farah\Exception\MalformedUrlException;
@@ -15,7 +15,7 @@ use Slothsoft\Farah\Exception\ProtocolNotSupportedException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final readonly class FarahUrl implements UriInterface, Hashable {
+final readonly class FarahUrl implements UriInterface, Key {
     
     public const SCHEME_DEFAULT = 'farah';
     
@@ -253,7 +253,7 @@ final readonly class FarahUrl implements UriInterface, Hashable {
         return (string) $this->fragment;
     }
     
-    public function equals($obj): bool {
+    public function equals(mixed $obj): bool {
         return $obj instanceof self && $this->id === $obj->id;
     }
     

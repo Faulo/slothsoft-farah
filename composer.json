@@ -26,7 +26,7 @@
     ],
     "require": {
         "php": ">=8.2",
-        "php-ds/php-ds": "^1.8.0",
+        "php-ds/php-ds": "^2.0.1",
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-sockets": "*",
@@ -39,8 +39,11 @@
         "psr/http-message": "^1.1",
         "psr/log": "^1.1.4",
         "slothsoft/blob": "^1.1.11",
-        "slothsoft/core": "^1.17.1",
+        "slothsoft/core": "^1.17.3",
         "symfony/yaml": "^7.4.27"
+    },
+    "conflict": {
+        "ext-ds": "<2.0"
     },
     "require-dev": {
         "ext-mysqli": "*",
@@ -50,7 +53,7 @@
         "symfony/polyfill-php83": "^1.44.1"
     },
     "suggest": {
-        "ext-ds": "*"
+        "ext-ds": "Use native DS 2.x collections in place of the PHP polyfill"
     },
     "autoload": {
         "psr-4": {

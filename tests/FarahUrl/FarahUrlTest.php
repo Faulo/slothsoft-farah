@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
+use Ds\Map;
+use Ds\Set;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -264,6 +266,23 @@ final class FarahUrlTest extends TestCase {
         $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'b=1&a=2', 'xml');
         
         $this->assertSame('farah://slothsoft@farah/asset?a=2&b=1#xml', $url->hash());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testUrlAndComponentsAreCollectionKeysByValue(): void {
+        $url = FarahUrl::createFromComponents('slothsoft@farah', '/asset', 'b=1&a=2', 'xml');
+        $keys = [$url, $url->getAssetAuthority(), $url->getAssetPath(), $url->getQueryArguments(), $url->getStreamIdentifier()];
+        $map = new Map();
+        $set = new Set($keys);
+        foreach ($keys as $key) {
+            $map->put($key, $key);
+            // Bypass URL interning so object identity cannot satisfy the lookup.
+            $copy = clone $key;
+            $this->assertSame($key, $map->get($copy));
+            $set->add($copy);
+        }
+        $this->assertCount(count($keys), $set);
     }
     
     /**

@@ -5,7 +5,7 @@ namespace Slothsoft\Farah\FarahUrl;
 
 use ArrayIterator;
 use BackedEnum;
-use Ds\Hashable;
+use Ds\Key;
 use IteratorAggregate;
 use Stringable;
 use Traversable;
@@ -19,7 +19,7 @@ use UnexpectedValueException;
  * @author Daniel Schulz
  * @since 2018-03-01
  */
-final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
+final readonly class FarahUrlArguments implements IteratorAggregate, Key {
     
     public static function createEmpty(): FarahUrlArguments {
         return self::create('', []);
@@ -215,7 +215,7 @@ final readonly class FarahUrlArguments implements IteratorAggregate, Hashable {
         return self::createFromMany($args, $this);
     }
     
-    public function equals($obj): bool {
+    public function equals(mixed $obj): bool {
         return ($obj instanceof self and ($this->id === $obj->id));
     }
     

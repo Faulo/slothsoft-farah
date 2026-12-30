@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\FarahUrl;
 
-use Ds\Hashable;
+use Ds\Key;
 
 /**
  * Immutable value object for Farah URL stream fragments.
@@ -11,7 +11,7 @@ use Ds\Hashable;
  * @author Daniel Schulz
  * @since 2018-04-17
  */
-final readonly class FarahUrlStreamIdentifier implements Hashable {
+final readonly class FarahUrlStreamIdentifier implements Key {
     
     public static function createEmpty(): FarahUrlStreamIdentifier {
         return self::create('');
@@ -43,7 +43,7 @@ final readonly class FarahUrlStreamIdentifier implements Hashable {
         return $this->id;
     }
     
-    public function equals($obj): bool {
+    public function equals(mixed $obj): bool {
         return ($obj instanceof self and ((string) $this === (string) $obj));
     }
     
