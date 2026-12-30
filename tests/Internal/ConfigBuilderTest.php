@@ -39,29 +39,41 @@ final class ConfigBuilderTest extends TestCase {
         $document = new DOMDocument();
         $this->assertTrue($document->loadXML((string) $response->getBody()));
         $xpath = new DOMXPath($document);
-        $module = "/config/entry[@key='example']/entry[@key='module']";
-        $this->assertSame('true', $xpath->evaluate("string($module/entry[@key='enabled'][@type='boolean'])"));
-        $this->assertSame(1.0, $xpath->evaluate("count(/config/entry[@key='example']/entry[@key='module']/entry[@key='labels']/item)"));
-        $this->assertSame('three', $xpath->evaluate("string($module/entry[@key='labels']/item)"));
-        $this->assertSame('5', $xpath->evaluate("string($module/entry[@key='nested']/entry[@key='change'][@type='integer'])"));
-        $sample = "$module/entry[@key='sample']";
-        $this->assertSame('<text> & "quotes"', $xpath->evaluate("string($sample/entry[@key='a/b & c'])"));
-        $this->assertSame('map', $xpath->evaluate("string($sample/entry[@key='emptyMap']/@type)"));
-        $this->assertSame('list', $xpath->evaluate("string($sample/entry[@key='emptyList']/@type)"));
-        $this->assertSame('string', $xpath->evaluate("string($sample/entry[@key='blank']/@type)"));
-        $list = "$sample/entry[@key='nestedList']";
-        $this->assertSame('0.125', $xpath->evaluate("string($list/item[1]/entry[@key='ratio'][@type='float'])"));
-        $this->assertSame('false', $xpath->evaluate("string($list/item[2][@type='boolean'])"));
-        $this->assertSame('false', $xpath->evaluate("string($list/item[3][@type='string'])"));
-        $this->assertSame('null', $xpath->evaluate("string($list/item[4]/@type)"));
+        $this->assertSame('config', $document->documentElement?->tagName);
+        $this->assertFalse($xpath->evaluate('boolean(//@type | //@key | /config/@name | //list/*/@name)'));
+        $module = "/*/*[@name='example']/*[@name='module']";
+        $this->assertSame('true', $xpath->evaluate("string($module/boolean[@name='enabled'])"));
+        $this->assertSame(1.0, $xpath->evaluate("count(/config/map[@name='example']/map[@name='module']/list[@name='labels']/*)"));
+        $this->assertSame('three', $xpath->evaluate("string($module/*[@name='labels']/*)"));
+        $this->assertSame('5', $xpath->evaluate("string($module/map[@name='nested']/integer[@name='change'])"));
+        $sample = "$module/map[@name='sample']";
+        $this->assertSame('<text> & "quotes"', $xpath->evaluate("string($sample/string[@name='a/b & c'])"));
+        $this->assertSame('map', $xpath->evaluate("name($sample/*[@name='emptyMap'])"));
+        $this->assertSame('list', $xpath->evaluate("name($sample/*[@name='emptyList'])"));
+        $this->assertSame('string', $xpath->evaluate("name($sample/*[@name='blank'])"));
+        $list = "$sample/list[@name='nestedList']";
+        $this->assertSame('0.125', $xpath->evaluate("string($list/*[1]/float[@name='ratio'])"));
+        $this->assertSame('false', $xpath->evaluate("string($list/*[2][self::boolean])"));
+        $this->assertSame('false', $xpath->evaluate("string($list/*[3][self::string])"));
+        $this->assertSame('null', $xpath->evaluate("name($list/*[4])"));
     }
     
     #[Test]
     #[RunInSeparateProcess]
     public function testConfigDocumentFreezesTheSettingsAndIsADetachedSnapshot(): void {
-        $document = Module::createConfigDocument();
+        $url = FarahUrl::createFromReference('farah://example@module/settings');
+        $writer = Module::createConfigDocumentWriter($url);
+        $document = $writer->toDocument();
+        $this->assertSame((string) $url, $document->documentURI);
         $document->loadXML('<config />');
-        $this->assertNotSame($document->saveXML(), Module::createConfigDocument()->saveXML());
+        $this->assertNotSame($document->saveXML(), $writer->toDocument()->saveXML());
+        $parent = new DOMDocument();
+        $parent->documentURI = 'file:///parent.xml';
+        $element = $writer->toElement($parent);
+        $this->assertSame($parent, $element->ownerDocument);
+        $this->assertSame('config', $element->tagName);
+        $this->assertTrue($element->hasChildNodes());
+        $this->assertSame('file:///parent.xml', $parent->documentURI);
         $this->expectException(LogicException::class);
         Module::registerWithXmlManifestAndDefaultAssets('example@late', 'test-files/config/site');
     }

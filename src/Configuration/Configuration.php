@@ -3,8 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Configuration;
 
-use DOMDocument;
-use DOMElement;
 use LogicException;
 use OutOfBoundsException;
 use stdClass;
@@ -59,44 +57,22 @@ final class Configuration {
         return self::toValue($value);
     }
     
-    public function toDocument(): DOMDocument {
+    /** Freeze settings and preserve the distinction between maps and lists for structured consumers. */
+    public function snapshot(): stdClass {
         $this->frozen = true;
-        $document = new DOMDocument();
-        $document->appendChild(self::element($document, 'config', $this->settings));
-        return $document;
+        return self::copyMap($this->settings);
     }
     
-    private static function element(DOMDocument $document, string $name, mixed $value): DOMElement {
-        $element = $document->createElement($name);
-        if ($value instanceof stdClass) {
-            $element->setAttribute('type', 'map');
-            foreach (get_object_vars($value) as $key => $child) {
-                $entry = self::element($document, 'entry', $child);
-                $entry->setAttribute('key', (string) $key);
-                $element->appendChild($entry);
-            }
-        } elseif (is_array($value)) {
-            $element->setAttribute('type', 'list');
-            foreach ($value as $child) {
-                $element->appendChild(self::element($document, 'item', $child));
-            }
-        } elseif ($value === null) {
-            $element->setAttribute('type', 'null');
-        } else {
-            $element->setAttribute('type', match (true) {
-                is_bool($value) => 'boolean',
-                is_int($value) => 'integer',
-                is_float($value) => 'float',
-                default => 'string'
-            });
-            $text = match ($value) {
-                true => 'true',
-                false => 'false',
-                default => (string) $value
-            };
-            $element->appendChild($document->createTextNode($text));
-        }
-        return $element;
+    private static function copyMap(stdClass $map): stdClass {
+        return (object) array_map(self::copyValue(...), get_object_vars($map));
+    }
+    
+    private static function copyValue(mixed $value): mixed {
+        return match (true) {
+            $value instanceof stdClass => self::copyMap($value),
+            is_array($value) => array_map(self::copyValue(...), $value),
+            default => $value
+        };
     }
     
     private static function toValue(mixed $value): mixed {

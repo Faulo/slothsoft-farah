@@ -2,9 +2,9 @@
 <xsl:stylesheet version="1.0" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:sfs="http://schema.slothsoft.net/farah/sitemap" xmlns:sfr="http://schema.slothsoft.net/farah/runtime-sitemap" exclude-result-prefixes="sfs sfr sfm"
                 xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
-    <xsl:variable name="config" select="/*/sfm:document-info[@name='config']/config" />
-    <xsl:variable name="farah" select="$config/entry[@key='slothsoft']/entry[@key='farah']" />
-    <xsl:variable name="languages" select="$farah/entry[@key='translation']/entry[@key='supportedLanguages']/item" />
+    <xsl:variable name="config" select="/*/sfm:document-info[@name='config']/*" />
+    <xsl:variable name="farah" select="$config/*[@name='slothsoft']/*[@name='farah']" />
+    <xsl:variable name="languages" select="$farah/*[@name='translation']/*[@name='supportedLanguages']/*" />
 
     <xsl:template match="/*">
         <xsl:processing-instruction name="xml-stylesheet">

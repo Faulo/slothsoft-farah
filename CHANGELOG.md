@@ -10,11 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Resolve relative `composer exec farah-asset` paths against the registered Composer root package even when a different module owns the sitemap.
-- Expose the merged public settings as XML at [`/current-config`](README.md#configuration-in-xslt). Keep private values out of `config.yaml`.
+- Expose the merged public settings as XML at [`/current-config`](README.md#configuration-in-xslt). Under `<config>`, each element names its value type and `@name` holds its mapping key. Keep private values out of `config.yaml`.
 - Merge optional asset-directory `config.yaml` files in module registration order. Read settings with `Module::getConfig()` or inject them into strategy constructors with `#[InjectConfig]`.
 
 ### Changed
 
+- Drop the unused Laminas Router and HTTP dependencies. Module settings now require Symfony YAML.
 - Set the fallback authority, sitemap and default page stream under [`slothsoft.farah.routing`](README.md#routing). Registration no longer selects the last module. Remove `makeDefault` and `Module::setDefaultModule()`. The fallback is `slothsoft@farah`.
 - Configure HTTP cache lifetimes under [`slothsoft.farah.http.cache`](README.md#http-cache-policy). This replaces `HTTPResponse::cacheDurations()`, `HTTPResponse::inventCacheDuration()` and the legacy `cache-duration` setting.
 - Generate sitemap alternate links from `translation.supportedLanguages` for multilingual sites, including v2 sitemaps.

@@ -110,12 +110,29 @@ Include the configuration in a transformation with this manifest instruction.
 <use-document name="config" ref="farah://slothsoft@farah/current-config" />
 ```
 
-The document has an unnamespaced `config` root. Every mapping member uses `entry` with its exact key in `@key`, including MIME types and domain names. Sequences contain ordered `item` elements. The `type` attribute distinguishes `map`, `list`, `string`, `integer`, `float`, `boolean` and `null`, even when empty. Scalar values are text. Compare booleans to the string `'true'` in XPath 1.0.
+The document root is an unnamespaced `<config>`. Each child element's tag gives its type (`map`, `list`, `string`, `integer`, `float`, `boolean` or `null`). Children of a map carry their exact YAML key in `@name`, including MIME types and domain names. List members are unnamed and retain their order. Scalar values are text. Compare booleans to the string `'true'` in XPath 1.0.
 
 ```xml
-<xsl:variable name="config" select="/*/sfm:document-info[@name='config']/config" />
-<xsl:variable name="farah" select="$config/entry[@key='slothsoft']/entry[@key='farah']" />
-<xsl:variable name="languages" select="$farah/entry[@key='translation']/entry[@key='supportedLanguages']/item" />
+<config>
+    <map name="slothsoft">
+        <map name="farah">
+            <map name="translation">
+                <list name="supportedLanguages">
+                    <string>en-us</string>
+                    <string>de-de</string>
+                </list>
+            </map>
+        </map>
+    </map>
+</config>
+```
+
+Use `*` to select a setting by name independently of its type.
+
+```xml
+<xsl:variable name="config" select="/*/sfm:document-info[@name='config']/*" />
+<xsl:variable name="farah" select="$config/*[@name='slothsoft']/*[@name='farah']" />
+<xsl:variable name="languages" select="$farah/*[@name='translation']/*[@name='supportedLanguages']/*" />
 ```
 
 Here `sfm` denotes `http://schema.slothsoft.net/farah/module`. The XML reflects the same settings as `Module::getConfig()`. Query parameters have no effect.

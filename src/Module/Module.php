@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module;
 
-use DOMDocument;
 use OutOfBoundsException;
 use Slothsoft\Core\FileSystem;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -16,6 +15,7 @@ use Slothsoft\Farah\Configuration\Configuration;
 use Slothsoft\Farah\Exception\ModuleNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
+use Slothsoft\Farah\Internal\ConfigDOMWriter;
 use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
@@ -147,8 +147,8 @@ final readonly class Module {
     }
     
     /** @internal */
-    public static function createConfigDocument(): DOMDocument {
-        return self::getInstance()->configuration->toDocument();
+    public static function createConfigDocumentWriter(FarahUrl $url): DOMWriterInterface {
+        return new ConfigDOMWriter($url, self::getInstance()->configuration->snapshot());
     }
     
     private Configuration $configuration;

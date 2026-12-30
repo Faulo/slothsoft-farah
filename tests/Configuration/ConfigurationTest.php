@@ -68,6 +68,21 @@ final class ConfigurationTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
+    public function testSnapshotPreservesEmptyContainersAndIsolatesNestedMaps(): void {
+        $config = new Configuration();
+        $config->load(self::ROOT . 'site');
+        $settings = $config->snapshot();
+        $sample = $settings->example->module->sample;
+        $this->assertIsObject($sample->emptyMap);
+        $this->assertSame([], $sample->emptyList);
+        $sample->nestedList[0]->ratio = 99;
+        $this->assertSame(0.125, $config->snapshot()->example->module->sample->nestedList[0]->ratio);
+        $this->expectException(LogicException::class);
+        $config->load(self::ROOT . 'base');
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
     public function testMissingSettingReportsPath(): void {
         $this->expectException(OutOfBoundsException::class);
         $this->expectExceptionMessage('example.module.enabled');
