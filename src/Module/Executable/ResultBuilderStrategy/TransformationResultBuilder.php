@@ -4,19 +4,16 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy;
 
 use Slothsoft\Core\IO\Writable\Decorators\DOMWriterMemoryCache;
-use Slothsoft\Farah\Dictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
-use Slothsoft\Farah\LinkDecorator\DecoratedDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\AssetFragmentDOMWriter;
 use Slothsoft\Farah\Module\DOMWriter\LinkedDocumentCache;
 use Slothsoft\Farah\Module\DOMWriter\TransformationDOMWriter;
-use Slothsoft\Farah\Module\DOMWriter\TranslationDOMWriter;
-use Slothsoft\Farah\Module\DOMWriter\TranslationDOMWriter2;
 use Slothsoft\Farah\Module\Executable\ExecutableInterface;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Module\Result\ResultStrategies;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\DOMWriterStreamBuilder;
 use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuilder;
+use Slothsoft\Farah\Translation\Translator;
 
 /**
  * Result builder strategy for transformation executable results.
@@ -25,7 +22,7 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\HTML5DOMWriterStreamBuil
  * @since 2018-05-27
  * @internal
  */
-final class TransformationResultBuilder implements ResultBuilderStrategyInterface {
+final readonly class TransformationResultBuilder implements ResultBuilderStrategyInterface {
     
     private static function resultIsXslSource(): FarahUrlStreamIdentifier {
         return FarahUrlStreamIdentifier::createFromString('xsl-source');
@@ -41,25 +38,13 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         return FarahUrlStreamIdentifier::createEmpty();
     }
     
-    private bool $translateResult;
-    
-    private bool $decorateResult;
-    
-    private bool $cacheResult;
-    
-    public function __construct(bool $translateResult = true, bool $decorateResult = true, bool $cacheResult = true) {
-        $this->translateResult = $translateResult;
-        $this->decorateResult = $decorateResult;
-        $this->cacheResult = $cacheResult;
+    public function __construct(private Translator $translator) {
     }
-    
-    public static bool $translateDictionaryAlpha = true;
-    
-    public static bool $translateDictionary = true;
     
     public function buildResultStrategies(ExecutableInterface $context, FarahUrlStreamIdentifier $type): ResultStrategies {
         $isHtml = $type === FarahUrlStreamIdentifier::createHtml();
         $useInstructions = $context->lookupUseInstructions();
+        $linkInstructions = $context->lookupLinkInstructions();
         
         $templateUrl = $type === self::resultIsXslSource()
             ? null
@@ -69,30 +54,12 @@ final class TransformationResultBuilder implements ResultBuilderStrategyInterfac
         if ($templateUrl !== null) {
             $template = Module::resolveToDOMWriter($templateUrl->withStreamIdentifier(FarahUrlStreamIdentifier::createXml()));
             $writer = new TransformationDOMWriter($writer, $template, $useInstructions->rootUrl);
-            if ($this->translateResult) {
-                if (self::$translateDictionaryAlpha) {
-                    // translate data-dict attributes
-                    $writer = new TranslationDOMWriter($writer, Dictionary::getInstance(), $useInstructions->rootUrl);
-                }
-                
-                if (self::$translateDictionary) {
-                    // translate sfd:dict attributes
-                    $linkInstructions = $context->lookupLinkInstructions();
-                    $writer = new TranslationDOMWriter2($writer, Dictionary::getInstance(), $linkInstructions->dictionaryUrls);
-                }
-            }
+            $writer = $this->translator->translate($writer, $useInstructions->rootUrl, $linkInstructions);
         }
         
-        $linkInstructions = $this->decorateResult
-            ? $context->lookupLinkInstructions()
-            : null;
-        if ($linkInstructions?->hasDocumentLinks()) {
-            $writer = $this->cacheResult
-                ? new LinkedDocumentCache($writer, $linkInstructions)
-                : new DecoratedDOMWriter($writer, $linkInstructions->stylesheetUrls, $linkInstructions->scriptUrls, $linkInstructions->moduleUrls, $linkInstructions->contentUrls);
-        } elseif ($this->cacheResult) {
-            $writer = new DOMWriterMemoryCache($writer);
-        }
+        $writer = $linkInstructions->hasDocumentLinks()
+            ? new LinkedDocumentCache($writer, $linkInstructions)
+            : new DOMWriterMemoryCache($writer);
         
         $streamBuilder = $isHtml
             ? new HTML5DOMWriterStreamBuilder($writer, 'transformation')

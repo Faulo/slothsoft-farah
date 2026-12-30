@@ -21,7 +21,6 @@ use Slothsoft\Farah\Internal\SitemapWriter;
 use Slothsoft\Farah\Module\Asset\Asset;
 use Slothsoft\Farah\Module\DOMWriter\EmbedIncludesDOMWriter;
 use Slothsoft\Farah\Module\Executable\Executable;
-use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\TransformationResultBuilder;
 use Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\AssetStrategyRegistry;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
@@ -76,9 +75,7 @@ final class PublicApiTest extends TestCase {
             SitemapWriter::class => ['document'],
             EmbedIncludesDOMWriter::class => ['document'],
             DOMWriterStreamBuilder::class => ['document', 'namespace', 'extension'],
-            FileWriterStreamBuilder::class => ['file'],
-            // Translation selection is still configured globally.
-            TransformationResultBuilder::class => ['translateResult', 'decorateResult', 'cacheResult', 'translateDictionaryAlpha', 'translateDictionary']
+            FileWriterStreamBuilder::class => ['file']
         ];
         foreach ($this->sourceTypes() as $name => $class) {
             $area = explode('\\', $name)[2];
@@ -89,7 +86,7 @@ final class PublicApiTest extends TestCase {
                 if ($property->getDeclaringClass()->name !== $name || $property->isReadOnly()) {
                     continue;
                 }
-                $static = $name === FarahUrlPool::class || ($name === TransformationResultBuilder::class && str_starts_with($property->name, 'translateDictionary'));
+                $static = $name === FarahUrlPool::class;
                 $this->assertSame($static, $property->isStatic(), "$name::$property->name has the wrong lifetime");
                 $this->assertContains($property->name, $mutable[$name] ?? [], "$name::$property->name must be readonly");
             }

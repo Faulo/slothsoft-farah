@@ -19,23 +19,11 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
 final readonly class TranslationDOMWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private DOMWriterInterface $source;
-    
-    private Dictionary $dict;
-    
-    private FarahUrl $context;
-    
-    public function __construct(DOMWriterInterface $source, Dictionary $dict, FarahUrl $context) {
-        $this->source = $source;
-        $this->dict = $dict;
-        $this->context = $context;
+    public function __construct(private DOMWriterInterface $source, private Dictionary $dictionary, private ?FarahUrl $legacyContext) {
     }
     
     public function toDocument(): DOMDocument {
-        $document = $this->source->toDocument();
-        $this->dict->translateDoc($document, $this->context);
-        
-        return $document;
+        return $this->dictionary->render($this->source, $this->legacyContext);
     }
 }
 

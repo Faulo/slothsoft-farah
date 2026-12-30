@@ -100,6 +100,38 @@ public function __construct(
 
 Classes constructed directly receive ordinary constructor arguments. Keep request data out of settings because strategies are shared across assets.
 
+### Translation
+
+Replace `Dictionary::setSupportedLanguages('en-us', 'de-de')` in the site bootstrap with the following in `assets/config.yaml`.
+
+```yaml
+slothsoft:
+  farah:
+    translation:
+      supportedLanguages: [en-us, de-de]
+      mode: both
+```
+
+The default language list is empty, which disables automatic translation. Farah checks the request's `lang` parameter, the language cookie and the `Accept-Language` header, then falls back to the first supported language. Set the current request before resolving assets. A language change clears cached assets. A writer already obtained retains its language.
+
+| Mode | Template output |
+|---|---|
+| `linked` (default) | Resolve `sfd:dict` and `sfd:lookup` against the ordered `<link-dictionary>` URLs, including inherited links. No local `/dictionary` is required. |
+| `legacy` | Translate `data-dict` markup using the module's `/dictionary/<language>` XHTML dictionary. |
+| `both` | Apply the legacy pass first, then the linked pass. Use this while migrating mixed pages. |
+
+During XSLT, `sfd:lookup-text()` sees the dictionaries linked to this transformation. Nested transformations restore the enclosing scope when they finish. Dictionary links no longer register global lookup sources.
+
+Custom builders that previously called `Dictionary::setLang()` and constructed `TranslationDOMWriter2` can select an explicit language for a single writer. Supply the transformation writer, its Farah URL and its `LinkInstructionCollection`.
+
+```php
+use Slothsoft\Farah\Translation\ETranslationMode;
+use Slothsoft\Farah\Translation\Translator;
+
+$translator = new Translator(ETranslationMode::Linked, 'de-de');
+$writer = $translator->translate($writer, $contextUrl, $links);
+```
+
 ## HTTP Content Type
 
 Farah's request strategies set `X-Content-Type-Options: nosniff` on responses with a `Content-Type` header. This lets browsers use the declared type and display short plain-text chunks as they arrive.

@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
+use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
@@ -33,9 +34,8 @@ final class DictionaryTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function test_currentLang(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@en', __DIR__ . '/../test-files/config/en');
         $dict = Dictionary::getInstance();
-        
-        Dictionary::setSupportedLanguages('en');
         
         $this->assertThat($dict->getLang(), new IsEqual('en'));
     }
@@ -46,14 +46,12 @@ final class DictionaryTest extends TestCase {
     public function test_translateDocumentViaDictionary(string $inputUrl, string $dictionaryUrl, string $language, string $expectedUrl): void {
         Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-dictionary', __DIR__ . '/../test-files/test-dictionary');
         
-        Dictionary::setSupportedLanguages($language);
-        
         $input = DOMHelper::loadDocument($inputUrl);
         
         $urls = new Set();
         $urls->add(FarahUrl::createFromReference($dictionaryUrl));
         
-        $dict = Dictionary::getInstance();
+        $dict = new Dictionary($language);
         $dict->translateDocumentViaDictionary($input, $urls);
         
         $expected = DOMHelper::loadDocument($expectedUrl);
@@ -90,8 +88,7 @@ final class DictionaryTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testEmptyDocumentRemainsEmpty(): void {
-        $dictionary = Dictionary::getInstance();
-        $dictionary->setLang('en');
+        $dictionary = new Dictionary('en');
         $document = new DOMDocument();
         $this->assertSame(0, $dictionary->translateDoc($document, FarahUrl::createFromReference('farah://test@test')));
         $this->assertNull($document->documentElement);
@@ -100,7 +97,6 @@ final class DictionaryTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testNoLanguageHasEmptyXsltValue(): void {
-        Dictionary::setSupportedLanguages();
         $this->assertNull(Dictionary::getInstance()->getLang());
         $this->assertSame('', Dictionary::xsltCurrentLanguage());
     }
@@ -108,9 +104,7 @@ final class DictionaryTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testNoLanguagePreservesTextWithoutLoadingDictionaries(): void {
-        Dictionary::setSupportedLanguages();
-        $dictionary = Dictionary::getInstance();
-        $dictionary->registerDictionary(FarahUrl::createFromReference('farah://missing@dictionary/dictionary'));
+        $dictionary = new Dictionary(null, [FarahUrl::createFromReference('farah://missing@dictionary/dictionary')]);
         $original = '  "Original" & <content>  ';
         $this->assertSame($original, Dictionary::xsltLookupText($original));
         $this->assertSame($original, $dictionary->lookupText($original));
@@ -120,7 +114,6 @@ final class DictionaryTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     public function testNoLanguagePreservesOriginalFragmentInTargetDocument(): void {
-        Dictionary::setSupportedLanguages();
         $source = new DOMDocument();
         $source->loadXML('<span title="keep">original <b>markup</b></span>');
         $root = $source->documentElement;
@@ -143,18 +136,25 @@ final class DictionaryTest extends TestCase {
     #[DataProvider('languageSelection')]
     public function testRegisteredDictionaryLookupWithLanguage(bool $selected, string $override): void {
         Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-dictionary', __DIR__ . '/../test-files/test-dictionary');
-        Dictionary::setSupportedLanguages(...($selected ? ['en'] : []));
-        $dictionary = Dictionary::getInstance();
-        $dictionary->registerDictionary(FarahUrl::createFromReference('farah://slothsoft@test-dictionary/dictionary'));
-        $this->assertSame('hello world!', Dictionary::xsltLookupText('input', language: $override));
-        $this->assertSame($selected ? 'en' : null, $dictionary->getLang());
+        $dictionary = new Dictionary($selected
+            ? 'en'
+            : null, [FarahUrl::createFromReference('farah://slothsoft@test-dictionary/dictionary')]);
+        $source = $this->createStub(DOMWriterInterface::class);
+        $source->method('toDocument')->willReturnCallback(function () use ($override): DOMDocument {
+            $this->assertSame('hello world!', Dictionary::xsltLookupText('input', language: $override));
+            return new DOMDocument();
+        });
+        $dictionary->render($source, null);
+        $this->assertSame($selected
+            ? 'en'
+            : null, $dictionary->getLang());
+        $this->assertNull(Dictionary::getInstance()->getLang());
     }
     
     #[Test]
     #[RunInSeparateProcess]
     public function testLegacyLookupsHonorExplicitLanguageWithoutSelection(): void {
         Module::registerWithXmlManifestAndDefaultAssets('slothsoft@test-module', __DIR__ . '/../test-files/test-module');
-        Dictionary::setSupportedLanguages();
         $dictionary = Dictionary::getInstance();
         $this->assertSame('translation-of-test', $dictionary->lookupText('test', 'slothsoft@test-module', 'en-us'));
         $this->assertSame('translation-of-test', $dictionary->lookupFragment('test', 'slothsoft@test-module', 'en-us')->textContent);

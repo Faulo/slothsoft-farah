@@ -8,17 +8,12 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
-use Slothsoft\Farah\Dictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
-use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\TransformationResultBuilder;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
 
 /**
  * MiscTransformationsTest
- *
- * @see Dictionary
- * @see TransformationResultBuilder
  *
  * @internal
  */
@@ -31,10 +26,8 @@ final class MiscTransformationsTest extends TestCase {
     #[Test]
     #[RunInSeparateProcess]
     #[DataProvider('autoTranslateProvider')]
-    public function test_autoTranslate(string $actualUrl, string $language, string $expectedUrl): void {
-        TransformationResultBuilder::$translateDictionaryAlpha = false;
-        
-        Dictionary::setSupportedLanguages($language);
+    public function test_autoTranslate(string $actualUrl, string $expectedUrl): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@en', __DIR__ . '/../../../test-files/config/en');
         
         $actual = DOMHelper::loadDocument($actualUrl);
         
@@ -44,30 +37,26 @@ final class MiscTransformationsTest extends TestCase {
     }
     
     /**
-     * @return iterable<array{0: string, 1: string, 2: string}>
+     * @return iterable<array{0: string, 1: string}>
      */
     public static function autoTranslateProvider(): iterable {
         yield 'translate document' => [
             'farah://slothsoft@test-dictionary/translations/test',
-            'en',
             'farah://slothsoft@test-dictionary/documents/test-transformed-en'
         ];
         
         yield 'translate utf8' => [
             'farah://slothsoft@test-dictionary/translations/utf8',
-            'en',
             'farah://slothsoft@test-dictionary/documents/utf8-transformed-en'
         ];
         
         yield 'lookup via xsl' => [
             'farah://slothsoft@test-dictionary/translations/dictionary',
-            'en',
             'farah://slothsoft@test-dictionary/dictionary/en'
         ];
         
         yield 'lookup via element' => [
             'farah://slothsoft@test-dictionary/translations/lookup',
-            'en',
             'farah://slothsoft@test-dictionary/dictionary/en'
         ];
     }

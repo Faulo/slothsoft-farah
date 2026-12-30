@@ -1,0 +1,3 @@
+<sfd:dictionary xmlns:sfd="http://schema.slothsoft.net/farah/dictionary" version="1.0">
+    <sfd:text xml:id="welcome">Welcome</sfd:text>
+</sfd:dictionary>

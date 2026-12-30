@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module\Executable\ResultBuilderStrategy;
 
-use Slothsoft\Farah\Dictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\LinkInstructionCollection;
@@ -82,9 +81,7 @@ final readonly class FromManifestInstructionBuilder implements InstructionBuilde
                 $contentUrls[] = $asset->lookupExecutable($args)->createRealUrl();
             }
             if ($asset->isLinkDictionaryInstruction()) {
-                $url = $asset->lookupExecutable($args)->createRealUrl();
-                $dictionaryUrls[] = $url;
-                Dictionary::getInstance()->registerDictionary($url);
+                $dictionaryUrls[] = $asset->lookupExecutable($args)->createRealUrl();
             }
         }
         return new LinkInstructionCollection($stylesheetUrls, $scriptUrls, $moduleUrls, $contentUrls, $dictionaryUrls);

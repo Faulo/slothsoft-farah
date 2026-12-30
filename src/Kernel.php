@@ -11,9 +11,11 @@ use Slothsoft\Farah\Configuration\FarahUrlConfigurationField;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Http\StatusCode;
+use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\RequestStrategyInterface;
 use Slothsoft\Farah\ResponseStrategy\ResponseStrategyInterface;
 use Slothsoft\Farah\Tracking\Manager;
+use Slothsoft\Farah\Translation\LanguageResolver;
 use Throwable;
 
 /**
@@ -89,7 +91,31 @@ final class Kernel {
     }
     
     public static function setCurrentRequest(ServerRequestInterface $request): void {
+        if (self::currentRequest()->hasValue() && self::getCurrentRequest() === $request) {
+            return;
+        }
+        $kernel = self::getInstance();
+        $previous = $kernel->requestDictionary;
         self::currentRequest()->setValue($request);
+        if ($previous !== null) {
+            $kernel->requestDictionary = null;
+            if ($previous->getLang() !== self::getRequestDictionary()->getLang()) {
+                Module::clearAllCachedAssets();
+            }
+        }
+    }
+    
+    private ?Dictionary $requestDictionary = null;
+    
+    /** @internal */
+    public static function getRequestDictionary(): Dictionary {
+        $kernel = self::getInstance();
+        return $kernel->requestDictionary ??= new Dictionary(LanguageResolver::resolve(
+            Module::getConfig('slothsoft.farah.translation.supportedLanguages'),
+            self::currentRequest()->hasValue()
+                ? self::getCurrentRequest()
+                : null
+        ));
     }
     
     public static function getCurrentRequest(): ServerRequestInterface {

@@ -12,8 +12,8 @@ use DOMXPath;
 use Ds\Map;
 use Ds\Set;
 use RuntimeException;
-use Slothsoft\Core\Configuration\ConfigurationField;
 use Slothsoft\Core\DOMHelper;
+use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Module\Module;
 
@@ -47,10 +47,15 @@ final class Dictionary {
             return $node->textContent;
         }
         
+        if (self::$active !== null && $module === '' && $dict->currentModule === null) {
+            return $word;
+        }
         $previousModule = $dict->currentModule;
         try {
-            $dict->currentModule = Module::getBaseUrl();
-            return $dict->lookupText($word, $module === '' ? null : $module, $language);
+            $dict->currentModule ??= Module::getBaseUrl();
+            return $dict->lookupText($word, $module === ''
+                ? null
+                : $module, $language);
         } finally {
             $dict->currentModule = $previousModule;
         }
@@ -76,14 +81,10 @@ final class Dictionary {
     }
     
     /** @var Set<FarahUrl> */
-    private Set $dictionaryUrls;
-    
-    public function registerDictionary(FarahUrl $url): void {
-        $this->dictionaryUrls[] = $url;
-    }
+    private readonly Set $dictionaryUrls;
     
     /** @var Map<FarahUrl, DOMDocument> */
-    private Map $dictionaryDocuments;
+    private readonly Map $dictionaryDocuments;
     
     /**
      * @param Set<FarahUrl> $dictionaryUrls
@@ -150,9 +151,11 @@ final class Dictionary {
             /** @var DOMElement $contextNode */
             foreach ($contextNodes as $contextNode) {
                 $query = trim($contextNode->getAttributeNS(DOMHelper::NS_FARAH_DICTIONARY, 'dict'));
-                $targetNodes = $query === '' ? [
-                    ...$contextNode->childNodes
-                ] : $xpath->evaluate($query, $contextNode);
+                $targetNodes = $query === ''
+                    ? [
+                        ...$contextNode->childNodes
+                    ]
+                    : $xpath->evaluate($query, $contextNode);
                 
                 /** @var DOMNode $targetNode */
                 foreach ($targetNodes as $targetNode) {
@@ -234,26 +237,6 @@ final class Dictionary {
         }
     }
     
-    private static function supportedLanguages(): ConfigurationField {
-        static $field;
-        if ($field === null) {
-            $field = new ConfigurationField([]);
-        }
-        return $field;
-    }
-    
-    public static function setSupportedLanguages(string ...$languageList): void {
-        self::supportedLanguages()->setValue($languageList);
-        self::getInstance()->calcAcceptLanguage();
-    }
-    
-    /**
-     * @return list<string>
-     */
-    public static function getSupportedLanguages(): array {
-        return self::supportedLanguages()->getValue();
-    }
-    
     const BCP47_PREGMATCH = '/(?<language>[a-z]{2,3})(?:-(?<extlang>aao|abh|abv|acm|acq|acw|acx|acy|adf|ads|aeb|aec|aed|aen|afb|afg|ajp|apc|apd|arb|arq|ars|ary|arz|ase|asf|asp|asq|asw|auz|avl|ayh|ayl|ayn|ayp|bbz|bfi|bfk|bjn|bog|bqn|bqy|btj|bve|bvl|bvu|bzs|cdo|cds|cjy|cmn|coa|cpx|csc|csd|cse|csf|csg|csl|csn|csq|csr|czh|czo|doq|dse|dsl|dup|ecs|esl|esn|eso|eth|fcs|fse|fsl|fss|gan|gds|gom|gse|gsg|gsm|gss|gus|hab|haf|hak|hds|hji|hks|hos|hps|hsh|hsl|hsn|icl|ils|inl|ins|ise|isg|isr|jak|jax|jcs|jhs|jls|jos|jsl|jus|kgi|knn|kvb|kvk|kvr|kxd|lbs|lce|lcf|liw|lls|lsg|lsl|lso|lsp|lst|lsy|ltg|lvs|lzh|max|mdl|meo|mfa|mfb|mfs|min|mnp|mqg|mre|msd|msi|msr|mui|mzc|mzg|mzy|nan|nbs|ncs|nsi|nsl|nsp|nsr|nzs|okl|orn|ors|pel|pga|pks|prl|prz|psc|psd|pse|psg|psl|pso|psp|psr|pys|rms|rsi|rsl|sdl|sfb|sfs|sgg|sgx|shu|slf|sls|sqk|sqs|ssh|ssp|ssr|svk|swc|swh|swl|syy|tmw|tse|tsm|tsq|tss|tsy|tza|ugn|ugy|ukl|uks|urk|uzn|uzs|vgt|vkk|vkt|vsi|vsl|vsv|wuu|xki|xml|xmm|xms|yds|ysl|yue|zib|zlm|zmi|zsl|zsm))?(?:-(?<script>afak|aghb|ahom|arab|armi|armn|avst|bali|bamu|bass|batk|beng|blis|bopo|brah|brai|bugi|buhd|cakm|cans|cari|cham|cher|cirt|copt|cprt|cyrl|cyrs|deva|dsrt|dupl|egyd|egyh|egyp|elba|ethi|geok|geor|glag|goth|gran|grek|gujr|guru|hang|hani|hano|hans|hant|hatr|hebr|hira|hluw|hmng|hrkt|hung|inds|ital|java|jpan|jurc|kali|kana|khar|khmr|khoj|knda|kore|kpel|kthi|lana|laoo|latf|latg|latn|lepc|limb|lina|linb|lisu|loma|lyci|lydi|mahj|mand|mani|maya|mend|merc|mero|mlym|modi|mong|moon|mroo|mtei|mult|mymr|narb|nbat|nkgb|nkoo|nshu|ogam|olck|orkh|orya|osma|palm|pauc|perm|phag|phli|phlp|phlv|phnx|plrd|prti|rjng|roro|runr|samr|sara|sarb|saur|sgnw|shaw|shrd|sidd|sind|sinh|sora|sund|sylo|syrc|syre|syrj|syrn|tagb|takr|tale|talu|taml|tang|tavt|telu|teng|tfng|tglg|thaa|thai|tibt|tirh|ugar|vaii|visp|wara|wole|xpeo|xsux|yiii|zinh|zmth|zsym|zxxx|zyyy|zzzz))?(?:-(?<region>ac|ad|ae|af|ag|ai|al|am|an|ao|aq|ar|as|at|au|aw|ax|az|ba|bb|bd|be|bf|bg|bh|bi|bj|bl|bm|bn|bo|bq|br|bs|bt|bu|bv|bw|by|bz|ca|cc|cd|cf|cg|ch|ci|ck|cl|cm|cn|co|cp|cr|cs|cu|cv|cw|cx|cy|cz|dd|de|dg|dj|dk|dm|do|dz|ea|ec|ee|eg|eh|er|es|et|eu|fi|fj|fk|fm|fo|fr|fx|ga|gb|gd|ge|gf|gg|gh|gi|gl|gm|gn|gp|gq|gr|gs|gt|gu|gw|gy|hk|hm|hn|hr|ht|hu|ic|id|ie|il|im|in|io|iq|ir|is|it|je|jm|jo|jp|ke|kg|kh|ki|km|kn|kp|kr|kw|ky|kz|la|lb|lc|li|lk|lr|ls|lt|lu|lv|ly|ma|mc|md|me|mf|mg|mh|mk|ml|mm|mn|mo|mp|mq|mr|ms|mt|mu|mv|mw|mx|my|mz|na|nc|ne|nf|ng|ni|nl|no|np|nr|nt|nu|nz|om|pa|pe|pf|pg|ph|pk|pl|pm|pn|pr|ps|pt|pw|py|qa|re|ro|rs|ru|rw|sa|sb|sc|sd|se|sg|sh|si|sj|sk|sl|sm|sn|so|sr|ss|st|su|sv|sx|sy|sz|ta|tc|td|tf|tg|th|tj|tk|tl|tm|tn|to|tp|tr|tt|tv|tw|tz|ua|ug|um|us|uy|uz|va|vc|ve|vg|vi|vn|vu|wf|ws|yd|ye|yt|yu|za|zm|zr|zw|001|002|003|005|009|011|013|014|015|017|018|019|021|029|030|034|035|039|053|054|057|061|142|143|145|150|151|154|155|419))?(?:-(?<variant>1606nict|1694acad|1901|1959acad|1994|1996|alalc97|aluku|arevela|arevmda|baku1926|barla|bauddha|biscayan|biske|bohoric|boont|dajnko|ekavsk|emodeng|fonipa|fonupa|fonxsamp|hepburn|heploc|hognorsk|ijekavsk|itihasa|jauer|jyutping|kkcor|kscor|laukika|lipaw|luna1918|metelko|monoton|ndyuka|nedis|njiva|nulik|osojs|pamaka|petr1708|pinyin|polyton|puter|rigik|rozaj|rumgr|scotland|scouse|solba|sotav|surmiran|sursilv|sutsilv|tarask|uccor|ucrcor|ulster|unifon|vaidika|valencia|vallader|wadegile))?/';
     
     /**
@@ -261,7 +244,9 @@ final class Dictionary {
      */
     public static function parseAcceptLanguageHeader(string $language): array {
         $match = [];
-        return preg_match_all(self::BCP47_PREGMATCH, strtolower($language), $match, PREG_SET_ORDER) ? $match : [];
+        return preg_match_all(self::BCP47_PREGMATCH, strtolower($language), $match, PREG_SET_ORDER)
+            ? $match
+            : [];
     }
     
     const NS_HTML = 'http://www.w3.org/1999/xhtml';
@@ -298,7 +283,7 @@ final class Dictionary {
     
     protected ?FarahUrl $currentModule = null;
     
-    protected ?string $currentLang = null;
+    private static ?self $active = null;
     
     protected string $currentNS = 'core';
     
@@ -309,11 +294,7 @@ final class Dictionary {
     
     /* static functions */
     public static function getInstance(): Dictionary {
-        static $instance;
-        if ($instance === null) {
-            $instance = new Dictionary();
-        }
-        return $instance;
+        return self::$active ?? Kernel::getRequestDictionary();
     }
     
     public static function lookup(DOMNode|string $word, string|null $namespace = null, string|null $language = null): string {
@@ -325,25 +306,30 @@ final class Dictionary {
         return $uri . '?' . self::KEY_SET_LANG . '=' . $lang;
     }
     
-    private function __construct() {
-        $this->dictionaryUrls = new Set();
+    /** @param iterable<FarahUrl> $dictionaryUrls */
+    public function __construct(private readonly ?string $currentLang, iterable $dictionaryUrls = []) {
+        $this->dictionaryUrls = new Set($dictionaryUrls);
         $this->dictionaryDocuments = new Map();
-        
-        if (isset($_REQUEST[self::KEY_SET_LANG])) {
-            setcookie(self::KEY_REQUEST_LANG, $_REQUEST[self::KEY_SET_LANG], time() + 60 * 60 * 24 * 30, '/');
-            $_REQUEST[self::KEY_REQUEST_LANG] = $_REQUEST[self::KEY_SET_LANG];
-        }
-        $this->calcAcceptLanguage();
     }
     
-    private function calcAcceptLanguage(): void {
-        $this->currentLang = self::getSupportedLanguages()[0] ?? null;
-        
-        $langReqs = [$_REQUEST, $_COOKIE, $_SERVER];
-        foreach ($langReqs as $req) {
-            if (isset($req[self::KEY_REQUEST_LANG]) and $this->acceptLanguage($req[self::KEY_REQUEST_LANG])) {
-                break;
+    /** @internal Bind static XSLT callbacks only while rendering this document. */
+    public function render(DOMWriterInterface $source, ?FarahUrl $legacyContext): DOMDocument {
+        $previous = self::$active;
+        $previousModule = $this->currentModule;
+        $this->currentModule = $legacyContext;
+        self::$active = $this;
+        try {
+            $document = $source->toDocument();
+            if ($legacyContext !== null) {
+                $this->translateDoc($document, $legacyContext);
             }
+            if (! $this->dictionaryUrls->isEmpty()) {
+                $this->translateDocumentViaDictionary($document, $this->dictionaryUrls);
+            }
+            return $document;
+        } finally {
+            self::$active = $previous;
+            $this->currentModule = $previousModule;
         }
     }
     
@@ -386,8 +372,12 @@ final class Dictionary {
             if (! strlen($attr)) {
                 $attr = self::XPATH_DICT_DEFAULT;
             }
-            $namespace = $node->hasAttribute(self::XPATH_DICT_ATTR_NS) ? $node->getAttribute(self::XPATH_DICT_ATTR_NS) : null;
-            $language = $node->hasAttribute(self::XPATH_DICT_ATTR_LANG) ? $node->getAttribute(self::XPATH_DICT_ATTR_LANG) : null;
+            $namespace = $node->hasAttribute(self::XPATH_DICT_ATTR_NS)
+                ? $node->getAttribute(self::XPATH_DICT_ATTR_NS)
+                : null;
+            $language = $node->hasAttribute(self::XPATH_DICT_ATTR_LANG)
+                ? $node->getAttribute(self::XPATH_DICT_ATTR_LANG)
+                : null;
             $ret += $this->translateNode($xpath, $node, $attr, $namespace, $language);
         }
         if ($lang = $this->getLang()) {
@@ -396,7 +386,9 @@ final class Dictionary {
         
         $this->isSettingUp = false;
         
-        return $ret ? $ret + $this->translateDoc($doc, $context) : 0;
+        return $ret
+            ? $ret + $this->translateDoc($doc, $context)
+            : 0;
     }
     
     public function translateNode(DOMXPath $xpath, DOMElement $node, string $expr, string|null $namespace = null, string|null $language = null): int {
@@ -429,28 +421,6 @@ final class Dictionary {
         return $ret;
     }
     
-    public function acceptLanguage(string $acceptLang): bool {
-        $acceptArr = explode(',', $acceptLang);
-        foreach ($acceptArr as $lang) {
-            $lang = explode(';', $lang);
-            $lang = strtolower(trim(current($lang)));
-            foreach (self::getSupportedLanguages() as $supLang) {
-                if (substr($supLang, 0, 2) === substr($lang, 0, 2)) {
-                    $this->setLang($supLang);
-                    // $this->currentLang = $supLang;
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    
-    public function setLang(string|null $lang): ?string {
-        $ret = $this->currentLang;
-        $this->currentLang = $lang;
-        return $ret;
-    }
-    
     public function setNS(string $ns): string {
         $ret = $this->currentNS;
         $this->currentNS = $ns;
@@ -468,7 +438,9 @@ final class Dictionary {
     public function lookupText(DOMNode|string $originalWord, string|null $namespace = null, string|null $language = null): string {
         $language = $this->resolveLanguage($language);
         if ($language === null) {
-            return $originalWord instanceof DOMNode ? $originalWord->textContent : $originalWord;
+            return $originalWord instanceof DOMNode
+                ? $originalWord->textContent
+                : $originalWord;
         }
         $word = $this->sanitizeWord($originalWord);
         $xpath = $this->getLangPath($namespace, $language);
@@ -496,17 +468,23 @@ final class Dictionary {
             }
             $ownerDoc ??= $xpath->document;
         }
-        $ownerDoc ??= ($originalWord instanceof DOMNode ? $originalWord->ownerDocument : null) ?? new DOMDocument();
+        $ownerDoc ??= ($originalWord instanceof DOMNode
+            ? $originalWord->ownerDocument
+            : null) ?? new DOMDocument();
         $ret = $ownerDoc->createDocumentFragment();
         if ($xpath !== null) {
             $res = $xpath->evaluate(sprintf(self::XPATH_FRAGMENT, $word));
             foreach ($res as $node) {
-                $ret->appendChild($node->ownerDocument === $ownerDoc ? $node->cloneNode(true) : $ownerDoc->importNode($node, true));
+                $ret->appendChild($node->ownerDocument === $ownerDoc
+                    ? $node->cloneNode(true)
+                    : $ownerDoc->importNode($node, true));
             }
         }
         if (! $ret->hasChildNodes()) {
             if ($originalWord instanceof DOMNode) {
-                $ret->appendChild($originalWord->ownerDocument === $ownerDoc ? $originalWord->cloneNode(true) : $ownerDoc->importNode($originalWord, true));
+                $ret->appendChild($originalWord->ownerDocument === $ownerDoc
+                    ? $originalWord->cloneNode(true)
+                    : $ownerDoc->importNode($originalWord, true));
             } else {
                 $ret->appendChild($ownerDoc->createTextNode($originalWord));
             }
@@ -519,7 +497,9 @@ final class Dictionary {
         if ($language === null || $language === '') {
             $language = $this->currentLang;
         }
-        return $language === '' ? null : $language;
+        return $language === ''
+            ? null
+            : $language;
     }
     
     protected function sanitizeWord(DOMNode|string $word): string {

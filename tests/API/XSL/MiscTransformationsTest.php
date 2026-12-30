@@ -9,7 +9,6 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
-use Slothsoft\Farah\Dictionary;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\FarahTesting\Constraints\DOMNodeEqualTo;
@@ -82,7 +81,7 @@ final class MiscTransformationsTest extends TestCase {
     #[RunInSeparateProcess]
     #[DataProvider('exampleProvider')]
     public function test_xslTemplate(string $templateFile, string $inputFile, string $expectedFile): void {
-        Dictionary::setSupportedLanguages('en-us', 'de-de');
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/site');
         
         $authority = FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'test-module');
         Module::registerWithXmlManifestAndDefaultAssets($authority, 'test-files/test-module');
