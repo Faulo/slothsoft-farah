@@ -1,16 +1,18 @@
 #!/usr/bin/env php
 <?php
-use Slothsoft\Farah\HTTPResponse;
-use Slothsoft\Farah\Kernel;
-use Slothsoft\Farah\Module\Module;
+
+use Composer\InstalledVersions;
+use Slothsoft\Farah\Exception\ModuleNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Http\StatusCode;
+use Slothsoft\Farah\Kernel;
+use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\Farah\ResponseStrategy\SendBodyStrategy;
 
 array_shift($_SERVER['argv']);
-$_SERVER['argc'] --;
+$_SERVER['argc']--;
 
 $_composer_autoload_path ??= __DIR__ . '/../vendor/autoload.php';
 
@@ -21,6 +23,7 @@ if (count($_SERVER['argv']) !== 1) {
     Retrieve a farah asset via its URL.
             
     Usage:
+    composer exec farah-asset "/path/to/asset?arguments#stream-type"
     composer exec farah-asset "farah://vendor@module/path/to/asset?arguments#stream-type"
     
     EOT;
@@ -28,7 +31,20 @@ if (count($_SERVER['argv']) !== 1) {
 }
 
 $href = $_SERVER['argv'][0];
-$url = FarahUrl::createFromReference($href, Module::getBaseUrl());
+$base = null;
+if (!str_starts_with($href, 'farah://')) {
+    $package = InstalledVersions::getRootPackage()['name'];
+    if (str_contains($package, '/')) {
+        $candidate = FarahUrl::createFromComponents(str_replace('/', '@', $package));
+        try {
+            $base = Module::resolveToManifest($candidate)->createUrl();
+        } catch (ModuleNotFoundException) {
+            // The Composer project can also be a host without a module of its own.
+        }
+    }
+    $base ??= Module::getBaseUrl();
+}
+$url = FarahUrl::createFromReference($href, $base);
 
 $request = MessageFactory::createCustomRequest('GET', $url);
 $requestStrategy = new LookupAssetStrategy();
@@ -37,7 +53,7 @@ $responseStrategy = new SendBodyStrategy();
 $kernel = Kernel::getInstance();
 $response = $kernel->handle($requestStrategy, $responseStrategy, $request);
 $code = $response->getStatusCode();
-if ($code !== HTTPResponse::STATUS_OK) {
+if ($code !== StatusCode::STATUS_OK) {
     printf('HTTP/%s %s%s', $response->getProtocolVersion(), StatusCode::getMessage($code), PHP_EOL);
     foreach ($response->getHeaders() as $key => $headers) {
         foreach ($headers as $header) {

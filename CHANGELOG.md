@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Resolve relative `composer exec farah-asset` paths against the registered Composer root package even when a different module owns the sitemap.
 - Merge optional asset-directory `config.yaml` files in module registration order. Read settings with `Module::getConfig()` or inject them into strategy constructors with `#[InjectConfig]`.
 
 ### Changed

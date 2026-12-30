@@ -26,6 +26,23 @@ final class ScriptsTest extends TestCase {
         TestUtils::changeWorkingDirectoryToComposerRoot();
     }
     
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testComposerProjectTakesPrecedenceOverSiteForRelativeAssets(): void {
+        $bootstrap = <<<'PHP'
+            require 'vendor/autoload.php';
+            Slothsoft\Farah\Module\Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/test-module');
+            Slothsoft\Farah\Kernel::setCurrentSitemap('farah://example@site/sitemap');
+            require 'scripts/farah-asset';
+            PHP;
+        foreach (['/example-domain' => 'assets/example-domain.xml', 'farah://example@site/data' => 'test-files/test-module/data.xml'] as $url => $file) {
+            $process = new Process([PHP_BINARY, '-r', $bootstrap, '--', $url]);
+            $process->mustRun();
+            $this->assertSame('', $process->getErrorOutput());
+            $this->assertStringEqualsFile($file, $process->getOutput());
+        }
+    }
+    
     /**
      * @return array<array{0: string}>
      */

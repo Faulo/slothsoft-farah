@@ -437,7 +437,13 @@ composer install
 
 With DDEV, run `ddev composer install` after initializing the submodule. Composer uses the pinned checkout for Farah's own tests.
 
-Retrieve an asset by Farah URL:
+For asset paths, `farah-asset` uses Composer's root package as the module. For example, in `slothsoft/amber`, `/my-asset` resolves to `farah://slothsoft@amber/my-asset`. If the root package has no matching registered module, the CLI uses the normal sitemap or fallback authority. Qualified URLs always select their own module. This shorthand affects only the CLI argument.
+
+```bash
+composer exec farah-asset "/my-asset"
+```
+
+Retrieve a specific module's asset by Farah URL:
 
 ```bash
 composer exec farah-asset "farah://vendor@module/path/to/asset?arguments#stream-type"
