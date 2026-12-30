@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Merge optional asset-directory `config.yaml` files in module registration order. Read settings with `Module::getConfig()` or inject them into strategy constructors with `#[InjectConfig]`.
+
 ### Changed
 
 - Construct `UseInstructionCollection`, `LinkInstructionCollection` and `AssetFragmentDOMWriter` with their complete inputs. Link merges now return a new collection. See the [migration guide](README.md#php-api-migration-for-farah-20).

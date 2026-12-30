@@ -1,0 +1,5 @@
+example:
+  module:
+    labels: [ ]
+    nested: { }
+    format: invalid

@@ -68,11 +68,37 @@ These areas provide supported APIs for new or maintained Farah code. Individual 
 - `Slothsoft\Farah\Sites`
     - Domain and sitemap lookup model for page routing.
 - `Slothsoft\Farah\Configuration`
-    - Mutable configuration field wrappers for Farah URLs and assets.
+    - Module settings and constructor injection, plus configuration fields for Farah URLs and assets.
 - `assets/`
     - Farah's own module manifest, XML schemas, XSLT templates, sitemap generator assets, and JavaScript helper assets.
 - `scripts/farah-asset` and `scripts/farah-page`
     - Composer binaries for resolving a Farah asset URL or page URL from the command line.
+
+## Module configuration
+
+Place an optional `config.yaml` beside `manifest.xml`. Use the vendor and module names as the first two keys. A site can override a dependency by writing the same keys in its own file.
+
+```yaml
+example:
+  gallery:
+    itemsPerPage: 24
+```
+
+`Module::register()` loads settings in registration order. Later maps merge recursively, while scalars and lists replace earlier values. Use `[]` to clear a list. A dot separates path components. Register all modules with settings before the first configuration read, including reads during strategy construction. The first read freezes the merged settings for the process so shared strategies see consistent values.
+
+Use `Module::getConfig('example.gallery.itemsPerPage')` for direct access. A missing path throws `OutOfBoundsException`. The default asset builder can supply scalar, array and backed enum constructor arguments to any of its six strategy types.
+
+```php
+use Slothsoft\Farah\Configuration\InjectConfig;
+
+// Inside a strategy class
+public function __construct(
+    #[InjectConfig('example.gallery.itemsPerPage')] private int $itemsPerPage
+) {
+}
+```
+
+Classes constructed directly receive ordinary constructor arguments. Keep request data out of settings because strategies are shared across assets.
 
 ## HTTP Content Type
 

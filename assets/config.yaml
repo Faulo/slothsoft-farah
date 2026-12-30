@@ -1,0 +1,8 @@
+slothsoft:
+  farah:
+    translation:
+      mode: linked
+      supportedLanguages: [ ]
+    tracking:
+      enabled: false
+      exceptionUris: [ ]

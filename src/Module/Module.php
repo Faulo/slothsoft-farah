@@ -11,6 +11,7 @@ use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\FileWriterInterface;
 use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 use Slothsoft\Core\ServerEnvironment;
+use Slothsoft\Farah\Configuration\Configuration;
 use Slothsoft\Farah\Exception\ModuleNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
@@ -81,6 +82,7 @@ final class Module {
         }
         $module = self::getInstance();
         $manifest = $module->createManifest($authority, $assetDirectory, $strategies);
+        $module->configuration->load($assetDirectory);
         $module->setManifest($authority, $manifest);
         if ($makeDefault) {
             $module->defaultModule = $authority;
@@ -160,9 +162,17 @@ final class Module {
         return $rootDirectory;
     }
     
+    /** Read a dotted path from the registered modules' merged config.yaml files. */
+    public static function getConfig(string $path): mixed {
+        return self::getInstance()->configuration->get($path);
+    }
+    
+    private readonly Configuration $configuration;
+    
     private readonly ManifestContainer $manifests;
     
     private function __construct() {
+        $this->configuration = new Configuration();
         $this->manifests = new ManifestContainer();
     }
     

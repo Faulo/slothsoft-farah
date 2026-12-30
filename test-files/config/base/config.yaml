@@ -1,0 +1,9 @@
+example:
+  module:
+    enabled: true
+    labels: [ one, two ]
+    optional: null
+    format: xml
+    nested:
+      keep: 3
+      change: 4

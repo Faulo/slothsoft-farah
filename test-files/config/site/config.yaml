@@ -1,0 +1,9 @@
+example:
+  module:
+    labels: [ three ]
+    nested:
+      change: 5
+slothsoft:
+  farah:
+    translation:
+      supportedLanguages: [ en-us, de-de ]
