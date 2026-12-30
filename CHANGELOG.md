@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC4] - 2026-12-30
+
 ### Changed
 
 - Require `slothsoft/core` 1.17.3 and `php-ds/php-ds` 2.0.1 or later within their major versions. Upgrade the optional native `ext-ds` extension to 2.x or disable it before updating.
@@ -1508,7 +1510,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC3...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC4...HEAD
+[2.0.0-RC4]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC3...2.0.0-RC4
 [2.0.0-RC3]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC2...2.0.0-RC3
 [2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC1...2.0.0-RC2
 [2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0-RC1
