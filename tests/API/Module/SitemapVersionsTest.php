@@ -27,6 +27,28 @@ use Slothsoft\Farah\Sites\Domain;
  * @internal
  */
 final class SitemapVersionsTest extends TestCase {
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testGeneratorUsesConfiguredLanguagesForEachPage(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/routing');
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions');
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'https://example.test/'));
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/sitemap-generator');
+        $document = Module::resolveToDOMWriter($url)->toDocument();
+        $pages = $document->getElementsByTagNameNS(DOMHelper::NS_SITEMAP, 'url');
+        $this->assertGreaterThan(1, $pages->length);
+        foreach ($pages as $page) {
+            $location = $page->getElementsByTagName('loc')->item(0)?->textContent;
+            $this->assertNotEmpty($location);
+            $links = [];
+            foreach ($page->getElementsByTagNameNS(DOMHelper::NS_HTML, 'link') as $link) {
+                $this->assertSame('alternate', $link->getAttribute('rel'));
+                $links[$link->getAttribute('hreflang')] = $link->getAttribute('href');
+            }
+            $this->assertSame(['x-default' => $location, 'fr-fr' => "$location?lang=fr-fr", 'de-de' => "$location?lang=de-de", 'en-us' => "$location?lang=en-us"], $links);
+        }
+    }
+    
     /** @return iterable<string, array{string, string, string}> */
     public static function versions(): iterable {
         yield 'unversioned' => ['', DOMHelper::NS_FARAH_SITES, ''];
@@ -41,7 +63,9 @@ final class SitemapVersionsTest extends TestCase {
     #[RunInSeparateProcess]
     public function testVersionSelectsOutputWithoutChangingSources(string $version, string $namespace, string $outputVersion): void {
         Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', 'test-files/sitemap-versions');
-        $sourceUrl = FarahUrl::createFromReference('farah://test@sitemap-versions/' . ($version === '2.0' ? 'configuration' : 'legacy'));
+        $sourceUrl = FarahUrl::createFromReference('farah://test@sitemap-versions/' . ($version === '2.0'
+                ? 'configuration'
+                : 'legacy'));
         $source = Module::resolveToDOMWriter($sourceUrl)->toDocument();
         $sourceRoot = $source->documentElement;
         $this->assertInstanceOf(DOMElement::class, $sourceRoot);
@@ -93,6 +117,7 @@ final class SitemapVersionsTest extends TestCase {
         $json = Module::resolveToResult($url->withFragment('json'))->lookupStringWriter()->toString();
         $this->assertContains('/section/child/nested/', json_decode($json, true, 512, JSON_THROW_ON_ERROR));
         $google = Module::resolveToDOMWriter(FarahUrl::createFromReference('farah://slothsoft@farah/sitemap-generator'))->toDocument();
+        $this->assertSame(0, $google->getElementsByTagNameNS(DOMHelper::NS_HTML, 'link')->length);
         $googleXml = $google->saveXML();
         $this->assertNotFalse($googleXml);
         $this->assertStringContainsString('https://example.test/section/child/', $googleXml);

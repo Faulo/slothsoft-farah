@@ -20,11 +20,13 @@
     <custom-asset name="current-sitemap" executable-builder="Slothsoft\Farah\Internal\SitemapBuilder" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter">
         <use-manifest name="json" ref="..#json" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter" />
     </custom-asset>
+    <custom-asset name="current-config" executable-builder="Slothsoft\Farah\Internal\ConfigBuilder" parameter-filter="Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\DenyAllParameterFilter" />
     <custom-asset name="current-request" executable-builder="Slothsoft\Farah\Internal\RequestBuilder" />
 
     <directory name="sitemap-generator" parameter-filter="Slothsoft\Farah\Internal\SitemapParameterFilter">
         <resource name="template" type="application/xslt+xml" use="template" />
         <resource name="prettify" type="application/xslt+xml" />
+        <use-document name="config" ref="/current-config" />
         <use-document ref="/current-sitemap" name="sites" parameter-filter="Slothsoft\Farah\Internal\SitemapNormalizationParameterFilter" />
     </directory>
 

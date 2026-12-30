@@ -100,6 +100,26 @@ public function __construct(
 
 Classes constructed directly receive ordinary constructor arguments. Keep request data out of settings because strategies are shared across assets.
 
+### Configuration in XSLT
+
+**All settings in `config.yaml` are public.** The `farah://slothsoft@farah/current-config` asset exposes the entire merged configuration as XML, including site overrides. Keep passwords, tokens and other private data in the deployment environment or a separate secret store. Farah does not redact individual keys.
+
+Include the configuration in a transformation with this manifest instruction.
+
+```xml
+<use-document name="config" ref="farah://slothsoft@farah/current-config" />
+```
+
+The document has an unnamespaced `config` root. Every mapping member uses `entry` with its exact key in `@key`, including MIME types and domain names. Sequences contain ordered `item` elements. The `type` attribute distinguishes `map`, `list`, `string`, `integer`, `float`, `boolean` and `null`, even when empty. Scalar values are text. Compare booleans to the string `'true'` in XPath 1.0.
+
+```xml
+<xsl:variable name="config" select="/*/sfm:document-info[@name='config']/config" />
+<xsl:variable name="farah" select="$config/entry[@key='slothsoft']/entry[@key='farah']" />
+<xsl:variable name="languages" select="$farah/entry[@key='translation']/entry[@key='supportedLanguages']/item" />
+```
+
+Here `sfm` denotes `http://schema.slothsoft.net/farah/module`. The XML reflects the same settings as `Module::getConfig()`. Query parameters have no effect.
+
 ### Routing
 
 Set the site defaults in its own `assets/config.yaml`. For example, a site registered as `example@blog` can use the following settings.
@@ -115,7 +135,7 @@ slothsoft:
 
 - `defaultModuleAuthority` defaults to `slothsoft@farah`. Set this to a registered authority for unqualified asset URLs when no sitemap is active. Reusable packages should leave this setting alone and use qualified URLs for cross-module references.
 - `sitemap` defaults to `null`. Move the absolute Farah URL from the site's `Kernel::setCurrentSitemap()` call here. A runtime override takes precedence until cleared. An explicit `sitemap` argument on `/current-sitemap` still wins.
-- `defaultPageStream` defaults to `null`, leaving each asset's default representation intact. Set it to `html` for HTML5 pages. An explicit stream on the page reference wins, followed by a stream supplied to the `LookupPageStrategy` constructor, then this setting. Remove the Docker `FARAH_PAGE_TYPE` override to let YAML select the stream. Direct asset requests are unaffected.
+- `defaultPageStream` defaults to `null`, leaving each asset's default representation intact. Use `html` for HTML5 or `xml` for XML serialization of documents. A named stream such as `json` requires support from the target asset. An explicit stream on the page reference wins, followed by a stream supplied to the `LookupPageStrategy` constructor, then this setting. Remove the Docker `FARAH_PAGE_TYPE` override to let YAML select the stream. Direct asset requests are unaffected.
 
 Remove the `makeDefault` argument from both registration methods and replace `Module::setDefaultModule()` with `routing.defaultModuleAuthority`. Complete registration before looking up the default authority or configured sitemap, since these operations read configuration.
 
@@ -149,6 +169,8 @@ slothsoft:
 ```
 
 The default language list is empty, which disables automatic translation. Farah checks the request's `lang` parameter, the language cookie and the `Accept-Language` header, then falls back to the first supported language. Set the current request before resolving assets. A language change clears cached assets. A writer already obtained retains its language.
+
+For sites with two or more supported languages, `/sitemap-generator` emits an `x-default` alternate and a `?lang=…` alternate for each language in configuration order. The generator ignores the legacy `sfd:languages` sitemap attribute.
 
 | Mode | Template output |
 |---|---|

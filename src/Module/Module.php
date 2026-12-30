@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Module;
 
+use DOMDocument;
 use OutOfBoundsException;
 use Slothsoft\Core\FileSystem;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -143,6 +144,11 @@ final readonly class Module {
     /** Read a dotted path from the registered modules' merged config.yaml files. */
     public static function getConfig(string $path): mixed {
         return self::getInstance()->configuration->get($path);
+    }
+    
+    /** @internal */
+    public static function createConfigDocument(): DOMDocument {
+        return self::getInstance()->configuration->toDocument();
     }
     
     private Configuration $configuration;

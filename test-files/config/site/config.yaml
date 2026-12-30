@@ -1,6 +1,12 @@
 example:
   module:
     labels: [ three ]
+    sample:
+      'a/b & c': '<text> & "quotes"'
+      emptyMap: { }
+      emptyList: [ ]
+      blank: ''
+      nestedList: [ { ratio: 0.125 }, false, 'false', null ]
     nested:
       change: 5
 slothsoft:

@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah\Configuration;
 
+use DOMDocument;
+use DOMElement;
 use LogicException;
 use OutOfBoundsException;
 use stdClass;
@@ -55,6 +57,46 @@ final class Configuration {
             $value = $value->$key;
         }
         return self::toValue($value);
+    }
+    
+    public function toDocument(): DOMDocument {
+        $this->frozen = true;
+        $document = new DOMDocument();
+        $document->appendChild(self::element($document, 'config', $this->settings));
+        return $document;
+    }
+    
+    private static function element(DOMDocument $document, string $name, mixed $value): DOMElement {
+        $element = $document->createElement($name);
+        if ($value instanceof stdClass) {
+            $element->setAttribute('type', 'map');
+            foreach (get_object_vars($value) as $key => $child) {
+                $entry = self::element($document, 'entry', $child);
+                $entry->setAttribute('key', (string) $key);
+                $element->appendChild($entry);
+            }
+        } elseif (is_array($value)) {
+            $element->setAttribute('type', 'list');
+            foreach ($value as $child) {
+                $element->appendChild(self::element($document, 'item', $child));
+            }
+        } elseif ($value === null) {
+            $element->setAttribute('type', 'null');
+        } else {
+            $element->setAttribute('type', match (true) {
+                is_bool($value) => 'boolean',
+                is_int($value) => 'integer',
+                is_float($value) => 'float',
+                default => 'string'
+            });
+            $text = match ($value) {
+                true => 'true',
+                false => 'false',
+                default => (string) $value
+            };
+            $element->appendChild($document->createTextNode($text));
+        }
+        return $element;
     }
     
     private static function toValue(mixed $value): mixed {
