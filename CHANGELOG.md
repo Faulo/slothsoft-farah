@@ -7,116 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+## [2.0.0] - 2026-12-30
 
-- Require Core 1.17.4 or newer within 1.x. Support Guzzle PSR-7 3, PSR HTTP Message 2, Symfony YAML 8 and PHPUnit 10–13 alongside compatible older dependencies.
-
-### Fixed
-
-- Pass the numeric HTTP version to Guzzle when creating custom requests. This fixes request creation with Guzzle PSR-7 3 and preserves the original server parameters.
-- Apply the intended timestamp tolerance in the browser tests and update data providers and mock expectations for newer PHPUnit versions.
-
-## [2.0.0-RC4] - 2026-12-30
-
-### Changed
-
-- Require `slothsoft/core` 1.17.3 and `php-ds/php-ds` 2.0.1 or later within their major versions. Upgrade the optional native `ext-ds` extension to 2.x or disable it before updating.
-- Farah URLs and their components implement `Ds\Key` in place of `Ds\Hashable`. Equivalent values still share cache entries. Asset child traversal now uses `Ds\Seq` internally.
-
-## [2.0.0-RC3] - 2026-12-30
+See the [upgrade checklist](README.md#upgrading-from-1x-to-20) before updating a site or module.
 
 ### Added
 
-- Resolve relative `composer exec farah-asset` paths against the registered Composer root package even when a different module owns the sitemap.
-- Expose the merged public settings as XML at [`/current-config`](README.md#configuration-in-xslt). Under `<config>`, each element names its value type and `@name` holds its mapping key. Keep private values out of `config.yaml`.
-- Merge optional asset-directory `config.yaml` files in module registration order. Read settings with `Module::getConfig()` or inject them into strategy constructors with `#[InjectConfig]`.
+- Merge public `config.yaml` files in module registration order. Read settings through `Module::getConfig()`, inject them into strategy constructors with `#[InjectConfig]` or use [`/current-config` in XSLT](README.md#configuration-in-xslt). Keep private data out of these files.
+- Add sitemap configuration schema 2.0 and a separate runtime sitemap namespace. Legacy configurations retain their output vocabulary. The sitemap generator uses configured languages for alternate links.
+- Add enum, enum list and Farah URL sanitizers. Use `FarahUrl::getQueryArguments()` for the normalized query.
+- Add the manifest `reference-resolver` attribute for custom targets, including stream-specific references. Use `ManifestVocabulary` for manifest constants and `FarahUrlStreamIdentifier` factories for stream selectors.
 
 ### Changed
 
-- Drop the unused Laminas Router and HTTP dependencies. Module settings now require Symfony YAML.
-- Set the fallback authority, sitemap and default page stream under [`slothsoft.farah.routing`](README.md#routing). Registration no longer selects the last module. Remove `makeDefault` and `Module::setDefaultModule()`. The fallback is `slothsoft@farah`.
-- Configure HTTP cache lifetimes under [`slothsoft.farah.http.cache`](README.md#http-cache-policy). This replaces `HTTPResponse::cacheDurations()`, `HTTPResponse::inventCacheDuration()` and the legacy `cache-duration` setting.
-- Generate sitemap alternate links from `translation.supportedLanguages` for multilingual sites, including v2 sitemaps.
-- Configure tracking under `slothsoft.farah.tracking` in `assets/config.yaml`. The request handler now honors `exceptionUris`. See the [tracking migration guide](README.md#tracking).
-- Configure translation through `slothsoft.farah.translation`. Linked dictionaries are the default. Sites with legacy markup should opt into `legacy` or `both`. Use `Translator` for custom writers and per-render language overrides. See the [translation migration guide](README.md#translation).
-- Construct `UseInstructionCollection`, `LinkInstructionCollection` and `AssetFragmentDOMWriter` with their complete inputs. Link merges now return a new collection. See the [migration guide](README.md#php-api-migration-for-farah-20).
-- Supply named streams to `MapResultBuilder` at construction. The stream map and the built-in strategy configuration are fixed for the lifetime of an executable.
-- Share manifest strategies within each default asset builder. Separate default module registrations now instantiate independent strategies.
+- Require Core 1.17.4 or newer in 1.x and the DS 2 polyfill starting at 2.0.1. Upgrade native `ext-ds` to 2.x or disable it. URLs and their components implement `Ds\Key` and asset children use `Ds\Seq`.
+- Support Guzzle PSR-7 2 and 3, PSR HTTP Message 1 and 2, and Symfony YAML 7 and 8. Drop the unused Laminas Router and HTTP dependencies. Development uses Farah Testing 2 and supports PHPUnit 10 through 13.
+- Configure [routing](README.md#routing), [HTTP caching](README.md#http-cache-policy), [translation](README.md#translation) and [tracking](README.md#tracking) in YAML. Replace bootstrap setters and the registration order default. Unqualified assets default to `slothsoft@farah`. The `farah-asset` CLI uses the registered Composer root package when available.
+- Use linked dictionaries by default. Select `legacy` or `both` for older templates. XSLT dictionary lookups are scoped to the current transformation.
+- Pass a Farah URL to `Kernel::setCurrentSitemap()`. The getter returns a URL including its arguments and stream. Sitemap executables capture the sitemap and scheme when parameters are sanitized.
+- [Bind native asset arguments](README.md#migrating-asset-parameters-to-farah-20) in parameter filters. Executable builders receive the typed arguments as a required third parameter. Missing fields are sanitized before cache lookup. Explicit values, including empty strings, override manifest defaults.
+- Make URL components immutable. Normalize query values and paths for serialization, equality and caching. Reject ambiguous delimiters and inherit the base query only for empty and fragment-only references.
+- [Normalize stream identifiers](README.md#migrating-stream-selection-to-farah-20) in result builders and implement `AssetInterface::resolveReference()` for custom assets. Construct `AssetStrategies` with a reference resolver.
+- Construct readonly instruction collections, strategy bundles and stream maps with their complete inputs. Link merges return a new collection. Strategies are shared within a default asset builder. [Internal implementation classes](README.md#php-api-migration-for-farah-20) are outside the public compatibility guarantee.
+
+### Removed
+
+- Remove `FromReferenceExecutableBuilder`, `ProxyInstructionBuilder`, `ProxyResultBuilder` and `ProxyStreamBuilder`. Manifest references now resolve at the asset layer.
+- Remove the unimplemented `<closure>` element from the module 1.1 schema.
 
 ### Fixed
 
-- Preserve the authority and stream of a `farah://` URI in PSR-7 asset requests even when the request uses a generic URI implementation.
-- Resolve linked dictionaries without requiring a local `/dictionary`. Limit linked XSLT lookups to each transformation and keep cached translations separate across language changes.
-- Preserve standalone links when a document is embedded elsewhere. Parent output includes each inherited link once regardless of rendering order or aliases.
-- Resolve relative URL defaults and implicit page domains against the current site and request on each use.
-- Keep interrupted asset traversals from caching incomplete child lists. Release submanifest assets when clearing the cache and retain error details without keeping exceptions alive.
-
-## [2.0.0-RC2] - 2026-12-29
-
-### Added
-
-- Use `ManifestVocabulary` for module manifest constants and `FarahUrlStreamIdentifier::createXml()` and `createHtml()` for pooled stream selectors.
-- Configure asset references with the optional `reference-resolver` manifest attribute. Stream references can expose another asset's content while keeping the local URL and cache entry.
-
-### Changed
-
-- Remove the unused `<closure>` element from the module 1.1 schema. It had no executable implementation.
-- Mark 44 implementation types `@internal`, including built-in manifest strategies, file result builders, link decorators, and stream wrappers. Internal types are excluded from the compatibility guarantee. See the [PHP API migration guide](README.md#php-api-migration-for-farah-20) for replacements for the former `Manifest` constants and `Executable` stream selectors.
-- Add `AssetInterface::resolveReference()` for one-step lookup. Custom assets must implement this method. Explicit stream overrides now apply before following a reference to a transformation template.
-- Replace `ResultBuilderStrategyInterface::isDifferentFromDefault()` with `normalizeStreamIdentifier()`. Executables handle reference selection internally.
-- Remove `FromReferenceExecutableBuilder`, `ProxyInstructionBuilder`, `ProxyResultBuilder` and `ProxyStreamBuilder`. Configure references on assets instead. Direct callers of `AssetStrategies` must supply a reference resolver. See the README for migration instructions.
-
-### Fixed
-
-- Rebuild cached manifests and sub-manifests when the normalized asset format changes, even if the XML files are unchanged.
-- Share cached results for equivalent selectors, including XML files with embedded includes and proxies with a named default. Preserve explicit overrides that change a proxy's representation.
-- Keep proxy results distinct while sharing the target's cached writers. Expose the selected template's canonical URL and writers through `#xsl-template`.
-- Use the canonical real URL as the document URI for default XML representations, including transformed documents and XML parsed from chunks.
-
-## [2.0.0-RC1] - 2026-12-23
-
-### Added
-
-- Add sitemap configuration schema 2.0 and runtime sitemap schema 1.0 (`sfr`). Configuration v2 opts into the runtime namespace; older configurations retain their output vocabulary and schema version.
-- Add `FarahUrl::getQueryArguments()` for parsed query arguments, matching `withQueryArguments()`.
-- Add enum, enum list, and Farah URL sanitizers for asset filters. Filters can also use Core's nested array fields.
-
-### Changed
-
-- Restrict v2 runtime sitemap output to its schema vocabulary with fixed default-runtime and `sfm` namespace declarations. Preserve defined attributes and `xml:lang`; discard unknown elements, foreign metadata, and non-element content. Remove generic prefix handling and schema-location rewriting; legacy normalization is unchanged.
-- Isolate legacy and v2 sitemap normalization in independent `LegacySitemapNormalizer` and `RuntimeSitemapNormalizer` classes. Keep version selection in `SitemapNormalizer` and separate include expansion and regression tests to protect legacy compatibility during runtime optimization.
-- Generate v2 runtime sitemaps as escaped XML in one read-only traversal and parse the result once, avoiding intermediate DOM annotations and per-node output construction. Clone input only for include expansion; preserve legacy normalization.
-- Give current-sitemap typed `sitemap` and `scheme` arguments. Resolve Kernel defaults during sanitation and include them in canonical executable URLs; default to HTTPS when no supported request scheme is configured. Writers consume those captured inputs without reading Kernel.
-- Store Kernel's current sitemap as a `FarahUrl` instead of an asset. Keep the existing static method names, accept URL objects/strings or null, and resolve the complete configured URL, including arguments and stream, when loading its document.
-- Separate the stateless sitemap executable builder from `SitemapWriter`, which owns each executable's canonical URL and memoized document shared by XML and JSON representations.
-- Demonstrate custom DTO binding in the bundled font-face generator and download example. Font references sanitize to `FarahUrl` values in readonly `FontFaceArguments`; empty references resolve to the generator URL. Download executable and result builders consume readonly `DownloadArchiveArguments` with a separate result-builder instance per executable. Retain canonical arguments for URLs, cache paths, and request serialization.
-- Make asset, executable, manifest, and result strategy bundles readonly with promoted constructor properties. Omit the instruction builder to select `NullInstructionBuilder`; explicitly passing null is no longer accepted.
-- Make fixed-configuration leaf writers, result builders, and stream adapters readonly; protect constructor-only private settings and mark pipeline cache containers and manifest element construction as internal.
-- Mirror source types in unit-test paths, restore existence-test stubs, and keep integration suites under `tests/API`.
-- Move expressible parameter types into native signatures, make nullable asset parameters explicit, document source interfaces, and configure PHPUnit tests with attributes and static data providers.
-- Run the development test suite on PHPUnit 10.5.
-- Require `slothsoft/core` 1.17.1 or newer. Declared nested array fields receive sanitizer defaults, including when input is missing, empty, or invalid.
-- For Farah 2.0, filters bind typed sanitizer results to `AssetArgumentsInterface` DTOs and executable builders receive the DTO as a required third argument.
-- `FarahUrlArguments` serializes native scalars, `Stringable` objects, backed enums, and nested arrays for both direct callers and asset lookups. Null values encode as empty strings and remain null in DTOs. Float query encoding follows PHP's runtime `precision` setting. Sanitizers define cache identity before DTO binding and executable lookup.
-- Sanitize missing asset parameters through `apply(null)` before cache lookup, allowing sanitizers to resolve contextual defaults.
-- Make `FarahUrlArguments` readonly and normalize values together with the query string. Empty arrays are omitted recursively, and sparse indices and nested list entries survive a round trip.
-- Make Farah URL authorities, paths, and stream identifiers readonly. Authorities reject extra `@` separators, and path fragments are joined and normalized as one path.
-- Use the canonical Farah URL string for caching, equality, and hashing. Vendor and module names reject `@`, `/`, `:`, `?`, and `#`. Asset paths reject raw `?` and `#`.
-- Inherit context query arguments only for empty and fragment-only Farah URL references. Page routing applies sitemap and request parameters as explicit defaults.
-
-### Fixed
-
-- Capture sitemap and scheme defaults in the bundled sitemap aliases' cache keys so aliases follow Kernel configuration changes.
-- Set DOM result document URIs to the resolved Farah URL, preserving shared source documents.
-- Expand sitemap includes without releasing their imported root prematurely on PHP 8.2, and canonicalize unused current-sitemap arguments so routing annotations share one derived document.
-- Reuse a proxy target's cached result instance, preserving its canonical stream and resolved URL across equivalent references.
-- Give current-sitemap documents their canonical Farah URI and clone configured source documents before annotating them. Keep sitemap writer state scoped to each executable.
-- Read HTTP response headers from stream metadata in integration tests to avoid PHP 8.5's deprecated response-header variable.
-- Give explicit asset arguments priority over manifest-supplied parameters, including explicit empty values.
+- Preserve explicit stream overrides, canonical document URIs and proxy-local URLs. Equivalent selectors share cached writers and metadata.
+- Preserve standalone document links when embedding documents and invalidate cached assets on language changes. Interrupted child traversals no longer cache partial lists.
+- Rebuild cached manifests and submanifests when the normalized format changes. Release submanifest assets when clearing the cache.
+- Preserve the authority and stream of generic PSR-7 Farah URIs. Pass numeric HTTP versions to Guzzle while retaining the original server parameters.
 
 ### Deprecated
 
-- Deprecate `FarahUrl::getArguments()` in favor of `getQueryArguments()`. The old accessor forwards to the new method and returns the same argument object.
+- Use `FarahUrl::getQueryArguments()` in place of `FarahUrl::getArguments()`. Both return the same argument object.
 
 ## [1.31.0] - 2026-12-06
 
@@ -1519,11 +1447,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC4...HEAD
-[2.0.0-RC4]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC3...2.0.0-RC4
-[2.0.0-RC3]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC2...2.0.0-RC3
-[2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0-RC1...2.0.0-RC2
-[2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0-RC1
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0
 [1.31.0]: https://github.com/Faulo/slothsoft-farah/compare/1.30.3...1.31.0
 [1.30.3]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...1.30.3
 [1.30.2]: https://github.com/Faulo/slothsoft-farah/compare/1.30.1...1.30.2
