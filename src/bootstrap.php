@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah;
 
-use Slothsoft\Core\Calendar\Seconds;
 use Slothsoft\Core\IO\Psr7\ChunkedFilteredStreamFactory;
 use Slothsoft\Core\IO\Psr7\ZlibFilteredStreamFactory;
 use Slothsoft\Core\StreamWrapper\StreamWrapperRegistrar;
@@ -19,9 +18,3 @@ ContentCoding::registerEncodingFilter('deflate', new ZlibFilteredStreamFactory(Z
 TransferCoding::registerEncodingFilter('chunked-disabled', new ChunkedFilteredStreamFactory());
 
 Module::registerWithXmlManifestAndDefaultAssets('slothsoft@farah', dirname(__DIR__) . DIRECTORY_SEPARATOR . 'assets');
-
-HTTPResponse::cacheDurations()['image'] = Seconds::MINUTE;
-HTTPResponse::cacheDurations()['text/css'] = Seconds::MINUTE;
-HTTPResponse::cacheDurations()['application/font'] = Seconds::MINUTE;
-HTTPResponse::cacheDurations()['application/javascript'] = Seconds::MINUTE;
-HTTPResponse::cacheDurations()['application/xml'] = Seconds::MINUTE;

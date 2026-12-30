@@ -119,6 +119,23 @@ slothsoft:
 
 Remove the `makeDefault` argument from both registration methods and replace `Module::setDefaultModule()` with `routing.defaultModuleAuthority`. Complete registration before looking up the default authority or configured sitemap, since these operations read configuration.
 
+### HTTP cache policy
+
+Farah sends `Cache-Control: must-revalidate, max-age=…` for asset responses. Set lifetimes in seconds. The longest matching MIME type prefix wins, including an explicit age of zero. Unmatched types use `defaultMaxAge` (zero by default). Farah sets 60 seconds for `image`, `text/css`, `application/font`, `application/javascript` and `application/xml`.
+
+```yaml
+slothsoft:
+  farah:
+    http:
+      cache:
+        defaultMaxAge: 0
+        maxAgeByMimeType:
+          image: 86400
+          image/svg+xml: 3600
+```
+
+This example keeps Farah's other prefixes. Replace calls to `HTTPResponse::cacheDurations()` and the `cache-duration` entry in `HTTPResponse::setHttpConfig()` with these settings.
+
 ### Translation
 
 Replace `Dictionary::setSupportedLanguages('en-us', 'de-de')` in the site bootstrap with the following in `assets/config.yaml`.

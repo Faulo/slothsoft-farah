@@ -9,7 +9,6 @@ use Exception;
 use LogicException;
 use RuntimeException;
 use Slothsoft\Core\Calendar\Seconds;
-use Slothsoft\Core\CascadingDictionary;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\FileSystem;
 use Slothsoft\Core\IO\FileInfo;
@@ -18,6 +17,7 @@ use Slothsoft\Core\IO\Memory;
 use Slothsoft\Core\MimeTypeDictionary;
 use Slothsoft\Farah\Exception\ExceptionContext;
 use Slothsoft\Farah\Exception\StreamTimedOutException;
+use Slothsoft\Farah\Http\CachePolicy;
 
 /**
  * Legacy HTTP response emitter for headers, body streams, ranges, and content negotiation.
@@ -27,18 +27,6 @@ use Slothsoft\Farah\Exception\StreamTimedOutException;
  * @deprecated Included for historical compatibility only. This API is deprecated and should not be used in new code.
  */
 final class HTTPResponse {
-    
-    public static function cacheDurations(): CascadingDictionary {
-        static $field;
-        if ($field === null) {
-            $field = new CascadingDictionary();
-        }
-        return $field;
-    }
-    
-    public static function inventCacheDuration(string $mimeType): int {
-        return self::cacheDurations()[$mimeType] ?? self::$httpConfig['cache-duration'];
-    }
     
     const CHUNK_EOL = "\r\n";
     
@@ -80,11 +68,10 @@ final class HTTPResponse {
     
     const STATUS_HTTP_VERSION_NOT_SUPPORTED = 505;
     
-    /** @var array{'date-format': string, 'doc-timestamp': bool, 'cache-duration': int, 'input-size': int, 'download-size': int, 'file-size': int, 'chunk-size': int, 'gzip-level': int} */
+    /** @var array{'date-format': string, 'doc-timestamp': bool, 'input-size': int, 'download-size': int, 'file-size': int, 'chunk-size': int, 'gzip-level': int} */
     protected static array $httpConfig = [
         'date-format' => 'D, d M Y H:i:s \\G\\M\\T',
         'doc-timestamp' => false, // "rendering took X seconds and Y MB"
-        'cache-duration' => 0, // max-age, Sekunden
         'input-size' => Memory::ONE_MEGABYTE, // maximum $env['RESPONSE_INPUT'] size
         'download-size' => 10 * Memory::ONE_MEGABYTE, // if above, force download
         'file-size' => 16 * Memory::ONE_MEGABYTE, // maximum setFile-load
@@ -680,7 +667,7 @@ final class HTTPResponse {
         switch ($this->bodyType) {
             case self::BODY_STRING:
             case self::BODY_FILE:
-                $cacheDuration = self::inventCacheDuration($this->mime);
+                $cacheDuration = CachePolicy::maxAge($this->mime);
                 $this->addHeader('cache-control', 'must-revalidate, max-age=%d', [
                     $cacheDuration
                 ]);

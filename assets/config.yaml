@@ -4,6 +4,15 @@ slothsoft:
       defaultModuleAuthority: slothsoft@farah
       sitemap: null
       defaultPageStream: null
+    http:
+      cache:
+        defaultMaxAge: 0
+        maxAgeByMimeType:
+          image: 60
+          text/css: 60
+          application/font: 60
+          application/javascript: 60
+          application/xml: 60
     translation:
       mode: linked
       supportedLanguages: [ ]

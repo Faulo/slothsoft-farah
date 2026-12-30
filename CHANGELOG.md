@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Set the fallback authority, sitemap and default page stream under [`slothsoft.farah.routing`](README.md#routing). Registration no longer selects the last module. Remove `makeDefault` and `Module::setDefaultModule()`. The fallback is `slothsoft@farah`.
+- Configure HTTP cache lifetimes under [`slothsoft.farah.http.cache`](README.md#http-cache-policy). This replaces `HTTPResponse::cacheDurations()`, `HTTPResponse::inventCacheDuration()` and the legacy `cache-duration` setting.
 - Configure tracking under `slothsoft.farah.tracking` in `assets/config.yaml`. The request handler now honors `exceptionUris`. See the [tracking migration guide](README.md#tracking).
 - Configure translation through `slothsoft.farah.translation`. Linked dictionaries are the default. Sites with legacy markup should opt into `legacy` or `both`. Use `Translator` for custom writers and per-render language overrides. See the [translation migration guide](README.md#translation).
 - Construct `UseInstructionCollection`, `LinkInstructionCollection` and `AssetFragmentDOMWriter` with their complete inputs. Link merges now return a new collection. See the [migration guide](README.md#php-api-migration-for-farah-20).

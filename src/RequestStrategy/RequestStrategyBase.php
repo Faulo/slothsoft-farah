@@ -15,6 +15,7 @@ use Slothsoft\Farah\Exception\HttpDownloadException;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\Exception\ModuleNotFoundException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Http\CachePolicy;
 use Slothsoft\Farah\Http\CodingInterface;
 use Slothsoft\Farah\Http\ContentCoding;
 use Slothsoft\Farah\Http\MessageFactory;
@@ -24,7 +25,6 @@ use Slothsoft\Farah\Http\StatusCode;
 use Slothsoft\Farah\Http\TransferCoding;
 use Slothsoft\Farah\Http\WebScheme;
 use Slothsoft\Farah\HTTPRequest;
-use Slothsoft\Farah\HTTPResponse;
 use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Security\BannedManager;
@@ -91,7 +91,7 @@ abstract class RequestStrategyBase implements RequestStrategyInterface {
                     ? $fileMime
                     : "$fileMime; charset=$fileCharset";
                 
-                $cacheDuration = HTTPResponse::inventCacheDuration($fileMime);
+                $cacheDuration = CachePolicy::maxAge($fileMime);
                 $headers['cache-control'] = "must-revalidate, max-age=$cacheDuration";
                 
                 if ($fileTime > 0) {

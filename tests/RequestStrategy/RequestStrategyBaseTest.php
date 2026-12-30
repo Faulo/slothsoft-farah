@@ -17,6 +17,7 @@ use Slothsoft\Core\IO\Writable\FilteredStreamWriterInterface;
 use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Http\CachePolicy;
 use Slothsoft\Farah\Http\ContentCoding;
 use Slothsoft\Farah\Http\StatusCode;
 use Slothsoft\Farah\Module\Module;
@@ -31,6 +32,20 @@ use Slothsoft\Farah\Module\Result\StreamBuilderStrategy\StreamBuilderStrategyInt
  * @internal
  */
 final class RequestStrategyBaseTest extends TestCase {
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testSiteCachePolicyMergesMimePrefixesAndControlsResponse(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('example@site', 'test-files/config/routing');
+        Module::registerWithXmlManifestAndDefaultAssets('test@downloads', 'test-files/http-downloads');
+        $this->assertSame(12, CachePolicy::maxAge('text/html'));
+        $this->assertSame(60, CachePolicy::maxAge('text/css'));
+        $this->assertSame(300, CachePolicy::maxAge('image/jpeg'));
+        $this->assertSame(0, CachePolicy::maxAge('image/svg+xml'));
+        $response = (new LookupAssetStrategy())->process(new ServerRequest('GET', 'https://localhost/test@downloads/layout'));
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('must-revalidate, max-age=90', $response->getHeaderLine('Cache-Control'));
+    }
     
     #[Test]
     public function testClassExists(): void {
