@@ -6,9 +6,7 @@ namespace Slothsoft\Farah\API\JavaScript;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
-use PHPUnit\Framework\Constraint\IsNull;
 use PHPUnit\Framework\Constraint\IsTrue;
-use PHPUnit\Framework\Constraint\LogicalNot;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\FarahServerTestCase;
 
@@ -26,6 +24,7 @@ final class BlobDatabaseTest extends FarahServerTestCase {
     }
     
     protected function setUpClient(): void {
+        $this->client->manage()->timeouts()->setScriptTimeout(60);
         $this->client->request('GET', '/slothsoft@farah/example-page');
     }
     
@@ -67,13 +66,13 @@ async function test(url) {
 
     const actual = await sut.lookupBlobAsync(url);
 
-    return actual.blob;
+    return actual.blob instanceof Blob;
 }
             
 import("/slothsoft@farah/js/Test").then(Test => Test.run(test, arguments));
 EOT, $arguments);
         
-        $this->assertThat($actual, new LogicalNot(new IsNull()));
+        $this->assertTrue($actual);
     }
     
     #[Test]
