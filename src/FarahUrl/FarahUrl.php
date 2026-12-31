@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Farah\FarahUrl;
 
 use Ds\Key;
+use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\UriInterface;
 use Slothsoft\Farah\Exception\IncompleteUrlException;
 use Slothsoft\Farah\Exception\MalformedUrlException;
@@ -138,6 +139,15 @@ final readonly class FarahUrl implements UriInterface, Key {
     
     public function __toString(): string {
         return $this->id;
+    }
+    
+    /** Root-relative asset reference, including the query and any stream fragment. */
+    public function toAssetHref(): UriInterface {
+        return Uri::fromParts([
+            'path' => sprintf('/%s@%s%s', $this->getUserInfo(), $this->getHost(), $this->getPath()),
+            'query' => $this->getQuery(),
+            'fragment' => $this->getFragment()
+        ]);
     }
     
     public function getAssetAuthority(): FarahUrlAuthority {

@@ -33,6 +33,13 @@ final class FarahUrlTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
+    public function testAssetHrefIncludesQueryAndStreamWithoutResolvingTheAsset(): void {
+        $url = FarahUrl::createFromReference('farah://example@downloads/api/build?branch=feature%2Fski%2Btest#json');
+        $this->assertSame('/example@downloads/api/build?branch=feature%2Fski%2Btest#json', (string) $url->toAssetHref());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
     public function testQueryArgumentsAccessorPreservesParsedValuesAndLegacyAlias(): void {
         $url = FarahUrl::createFromReference('farah://slothsoft@farah/asset?empty&query[name]=font&query[formats][2]=woff2#xml');
         $arguments = $url->getQueryArguments();

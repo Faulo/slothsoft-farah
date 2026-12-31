@@ -5,6 +5,7 @@ namespace Slothsoft\Farah;
 
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\ServerRequest;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,8 +14,11 @@ use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use Slothsoft\Core\Configuration\ConfigurationRequiredException;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Http\StatusCode;
 use Slothsoft\Farah\Module\Module;
+use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\Farah\RequestStrategy\RequestStrategyInterface;
 use Slothsoft\Farah\ResponseStrategy\ResponseStrategyInterface;
 
@@ -86,6 +90,55 @@ final class KernelTest extends TestCase {
         $this->assertFalse(Kernel::hasCurrentSitemap());
         $this->expectException(ConfigurationRequiredException::class);
         Kernel::getCurrentSitemap();
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testPublicOriginUsesTheConfiguredDomainAndCurrentScheme(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', __DIR__ . '/../test-files/sitemap-versions');
+        Kernel::setCurrentSitemap('farah://test@sitemap-versions/legacy');
+        $this->assertSame('https://example.test', (string) Kernel::getPublicOrigin());
+        
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'http://user@internal.test:8080/path?debug=1'));
+        $this->assertSame('http://example.test', (string) Kernel::getPublicOrigin());
+        
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'https://internal.test:80/'));
+        $this->assertSame('https://example.test', (string) Kernel::getPublicOrigin());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testPublicAssetUrlRoundTripsThroughHttpLookup(): void {
+        Module::registerWithXmlManifestAndDefaultAssets('test@sitemap-versions', __DIR__ . '/../test-files/sitemap-versions');
+        Kernel::setCurrentSitemap('farah://test@sitemap-versions/configuration');
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'http://internal.test:8080/other?debug=1'));
+        $args = FarahUrlArguments::createFromValueList(['branch' => 'feature/ski+test', 'version' => 'abcdef0']);
+        $url = FarahUrl::createFromReference('farah://test@sitemap-versions/payload')->withQueryArguments($args);
+        
+        $public = Kernel::createPublicAssetUrl($url);
+        $this->assertSame('http://example.test/test@sitemap-versions/payload?branch=feature%2Fski%2Btest&version=abcdef0', (string) $public);
+        $request = MessageFactory::createCustomRequest('GET', $public);
+        $strategy = new LookupAssetStrategy();
+        $this->assertSame($url, $strategy->createUrl($request));
+        $response = $strategy->process($request);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringStartsWith('application/xml', $response->getHeaderLine('Content-Type'));
+        $this->assertXmlStringEqualsXmlString('<payload/>', (string) $response->getBody());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testPublicOriginRequiresASitemap(): void {
+        Kernel::setCurrentRequest(new ServerRequest('GET', 'https://internal.test/'));
+        $this->expectException(ConfigurationRequiredException::class);
+        Kernel::getPublicOrigin();
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testPublicAssetUrlRejectsStreamFragmentsBeforeSitemapLookup(): void {
+        $this->expectException(InvalidArgumentException::class);
+        Kernel::createPublicAssetUrl(FarahUrl::createFromReference('farah://slothsoft@farah/current-sitemap#json'));
     }
     
     #[Test]

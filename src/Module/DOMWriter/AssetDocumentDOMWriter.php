@@ -46,7 +46,7 @@ final readonly class AssetDocumentDOMWriter implements DOMWriterInterface {
         $node->setAttribute('version', '1.1');
         $node->setAttribute('name', $this->name);
         $node->setAttribute('url', $url);
-        $node->setAttribute('href', AssetHref::fromUrl($this->url));
+        $node->setAttribute('href', (string) $this->url->toAssetHref());
         
         $node->appendChild($childNode);
         

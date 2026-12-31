@@ -3,8 +3,11 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Farah;
 
+use GuzzleHttp\Psr7\Uri;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
 use ReflectionClass;
 use Slothsoft\Core\Configuration\ConfigurationField;
 use Slothsoft\Core\Configuration\ConfigurationRequiredException;
@@ -15,6 +18,7 @@ use Slothsoft\Farah\Http\StatusCode;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\RequestStrategy\RequestStrategyInterface;
 use Slothsoft\Farah\ResponseStrategy\ResponseStrategyInterface;
+use Slothsoft\Farah\Sites\Domain;
 use Slothsoft\Farah\Tracking\Manager;
 use Slothsoft\Farah\Translation\LanguageResolver;
 use Throwable;
@@ -64,6 +68,30 @@ final class Kernel {
     
     public static function clearCurrentSitemap(): void {
         self::setCurrentSitemap(null);
+    }
+    
+    /** The configured sitemap's domain with the current web scheme, defaulting to HTTPS. */
+    public static function getPublicOrigin(): UriInterface {
+        // Require an explicit sitemap before /current-sitemap can supply its localhost fallback.
+        self::getCurrentSitemap();
+        $domain = Domain::createWithDefaultSitemap()->getDomainNode();
+        if ($domain->getAttribute(Domain::ATTR_NAME) === '') {
+            throw new ConfigurationRequiredException('Configure a domain name in the current sitemap.');
+        }
+        $url = new Uri($domain->getAttribute('url'));
+        return Uri::fromParts([
+            'scheme' => $url->getScheme(),
+            'host' => $url->getHost()
+        ]);
+    }
+    
+    /** Build an absolute HTTP(S) link without resolving the target asset. */
+    public static function createPublicAssetUrl(FarahUrl $url): UriInterface {
+        if ($url->getFragment() !== '') {
+            throw new InvalidArgumentException('HTTP requests cannot select a Farah stream using a URL fragment.');
+        }
+        $href = $url->toAssetHref();
+        return self::getPublicOrigin()->withPath($href->getPath())->withQuery($href->getQuery());
     }
     
     private static function currentPage(): FarahUrlConfigurationField {

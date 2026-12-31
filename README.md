@@ -164,6 +164,23 @@ slothsoft:
 
 Remove the `makeDefault` argument from both registration methods and replace `Module::setDefaultModule()` with `routing.defaultModuleAuthority`. Complete registration before looking up the default authority or configured sitemap, since these operations read configuration.
 
+### Public asset URLs
+
+Pass a complete Farah URL to `Kernel::createPublicAssetUrl()` to link directly to an asset. The returned PSR-7 URI keeps the module, path and query arguments. Generating the link does not execute the target or follow a proxy.
+
+```php
+use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\Kernel;
+
+$asset = FarahUrl::createFromReference('farah://example@blog/download?version=abc123');
+$href = (string) $asset->toAssetHref(); // /example@blog/download?version=abc123
+$url = (string) Kernel::createPublicAssetUrl($asset); // https://blog.example/example@blog/download?version=abc123
+```
+
+In this example the sitemap declares `<domain name="blog.example">` and the request uses HTTPS. `Kernel::getPublicOrigin()` returns `https://blog.example`. Only the HTTP or HTTPS scheme comes from the request. The host comes from the sitemap, with no port or user information. Without a web request the scheme defaults to HTTPS. Both Kernel methods require a configured sitemap with a domain name and throw `ConfigurationRequiredException` if it is missing.
+
+`toAssetHref()` works without a sitemap and preserves fragments for use in document metadata. Browsers omit fragments from HTTP requests, so `createPublicAssetUrl()` throws `InvalidArgumentException` for a nonempty stream fragment. To link to a named stream, use a proxy that selects it by default, such as `farah://slothsoft@farah/current-sitemap/json`.
+
 ### HTTP cache policy
 
 Farah sends `Cache-Control: must-revalidate, max-age=…` for asset responses. Set lifetimes in seconds. The longest matching MIME type prefix wins, including an explicit age of zero. Unmatched types use `defaultMaxAge` (zero by default). Farah sets 60 seconds for `image`, `text/css`, `application/font`, `application/javascript` and `application/xml`.

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
+### Added
+
+- Generate [public asset URLs](README.md#public-asset-urls) with `Kernel::createPublicAssetUrl()` and read the site's origin with `Kernel::getPublicOrigin()`. Both use the sitemap domain and the request scheme, defaulting to HTTPS. Use `FarahUrl::toAssetHref()` for root-relative references.
+
 ## [2.0.0] - 2026-12-30
 
 See the [upgrade checklist](README.md#upgrading-from-1x-to-20) before updating a site or module.
@@ -1447,7 +1453,8 @@ See the [upgrade checklist](README.md#upgrading-from-1x-to-20) before updating a
 
 - Initial stable release of the manifest-driven Farah asset, transformation, response, stream, sitemap, and CLI APIs.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah/compare/2.1.0...HEAD
+[2.1.0]: https://github.com/Faulo/slothsoft-farah/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/Faulo/slothsoft-farah/compare/1.31.0...2.0.0
 [1.31.0]: https://github.com/Faulo/slothsoft-farah/compare/1.30.3...1.31.0
 [1.30.3]: https://github.com/Faulo/slothsoft-farah/compare/1.30.2...1.30.3

@@ -36,7 +36,7 @@ final readonly class AssetManifestDOMWriter implements DOMWriterInterface {
         $node->setAttribute('version', '1.1');
         $node->setAttribute('name', $this->name);
         $node->setAttribute('url', $id);
-        $node->setAttribute('href', AssetHref::fromUrl($this->url));
+        $node->setAttribute('href', (string) $this->url->toAssetHref());
         
         return $node;
     }

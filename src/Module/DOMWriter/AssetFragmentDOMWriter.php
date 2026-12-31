@@ -33,7 +33,7 @@ final readonly class AssetFragmentDOMWriter implements DOMWriterInterface {
         $node->setAttribute('version', '1.1');
         $node->setAttribute('name', $name);
         $node->setAttribute('url', $id);
-        $node->setAttribute('href', AssetHref::fromUrl($this->url));
+        $node->setAttribute('href', (string) $this->url->toAssetHref());
         
         $targetDoc->appendChild($node);
         
