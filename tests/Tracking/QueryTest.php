@@ -112,8 +112,7 @@ final class QueryTest extends TestCase {
             }
             
             $this->assertStringStartsWith('SELECT ', $sql);
-            $this->assertNotEmpty($this->queryResults, 'Unexpected tracking query.');
-            return array_shift($this->queryResults);
+            return array_shift($this->queryResults) ?? $this->fail('Unexpected tracking query.');
         });
         $client = Manager::getClient();
         (new ReflectionProperty(Client::class, 'sqli'))->setValue($client, $connection);
