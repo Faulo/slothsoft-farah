@@ -46,7 +46,7 @@
         "ext-mysqli": "*",
         "phpstan/phpstan": "^2.4.1",
         "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
-        "slothsoft/farah-testing": "^2.0@dev",
+        "slothsoft/farah-testing": "^dev-main",
         "symfony/polyfill-php83": "^1.44.1"
     },
     "suggest": {
@@ -61,9 +61,9 @@
         ]
     },
     "keywords": [
-        "slothsoft",
+        "docs",
         "farah-module",
-        "docs"
+        "slothsoft"
     ],
     "autoload-dev": {
         "psr-4": {

@@ -4,19 +4,15 @@ on: [ push ]
 
 jobs:
   run-tests:
-    name: ${{ matrix.os }} / PHP ${{ matrix.php }} (${{ matrix.composer }}, ${{ matrix.ds || 'polyfill' }})
+    name: ${{ matrix.os }} / PHP ${{ matrix.php }} (${{ matrix.composer }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ "ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025" ]
         composer: [ "lowest", "stable" ]
-        php: [ "8.2", "8.3", "8.4", "8.5" ]
+        php: [ "8.2", "8.3", "8.4", "8.5", "8.6" ]
         extensions: [ "curl, dom, fileinfo, filter, iconv, json, libxml, mbstring, mysqli, pcre, phar, sockets, tokenizer, xmlwriter, xsl, zip, zlib" ]
-        include:
-          - os: ubuntu-24.04
-            composer: stable
-            ds: ds-2.0.0
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -29,13 +25,9 @@ jobs:
           phpts: nts
         with:
           php-version: ${{ matrix.php }}
-          extensions: ${{ matrix.extensions }}, ${{ matrix.ds || ':ds' }}
+          extensions: ${{ matrix.extensions }}
           tools: composer:v2
           coverage: none
-
-      - name: Verify native DS
-        if: matrix.ds
-        run: php --ri ds
 
       - name: Cache Composer dependencies
         uses: actions/cache@v6
