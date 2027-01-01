@@ -26,11 +26,11 @@
     ],
     "require": {
         "php": ">=8.2",
-        "php-ds/php-ds": "^2.0.1",
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-sockets": "*",
         "ext-zlib": "*",
+        "php-ds/php-ds": "^2.0.1",
         "psr/http-message": "^1.1 || ^2",
         "slothsoft/blob": "^1.1.11",
         "slothsoft/core": "^1.17.5",
@@ -43,9 +43,9 @@
         "ext-ds": "<2.0"
     },
     "require-dev": {
+        "ext-mysqli": "*",
         "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
         "phpstan/phpstan": "^2.4.1",
-        "ext-mysqli": "*",
         "slothsoft/farah-testing": "@dev",
         "symfony/polyfill-php83": "^1.44.1"
     },
