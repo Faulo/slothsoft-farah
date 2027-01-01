@@ -16,8 +16,9 @@ use PHPUnit\Framework\TestCase;
  * @todo auto-generated
  */
 final class FontFaceArgumentsTest extends TestCase {
+    
     #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(FontFaceArguments::class));
+        $this->assertTrue(class_exists(FontFaceArguments::class), 'Failed to load class ' . FontFaceArguments::class . '.');
     }
 }
